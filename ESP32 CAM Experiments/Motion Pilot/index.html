@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MotionPilot</title>
+
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#f4f7fb;color:#222;font:16px/1.7 Arial,Helvetica,sans-serif}
+
+/* HEADER */
+.header{position:relative;display:flex;flex-direction:column;min-height:230px;padding:25px 0 0;background:#2563eb;color:white;text-align:center}
+.header-logo{position:absolute;top:15px;left:20px;width:135px;max-height:75px;height:auto;padding:5px;background:white;border-radius:5px;object-fit:contain}
+.header-content{margin:auto 0;padding:35px 165px}
+.header h1{margin:0 0 8px;font-size:34px}
+.header p{margin:0;font-size:17px}
+.header-buttons{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:12px 25px;background:rgba(0,0,0,.12)}
+.header-left-buttons,.header-right-buttons{display:flex;align-items:center;gap:10px}
+.header-nav-btn{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:9px 14px;background:white;color:#1e3a8a;border:1px solid #dbeafe;border-radius:7px;font-size:13px;font-weight:bold;text-decoration:none;white-space:nowrap}
+.header-nav-btn:hover{background:#dbeafe}
+.home-icon-btn{width:40px;height:38px;padding:8px}
+.home-icon-btn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* NAVIGATION */
+nav{position:sticky;top:0;z-index:20;display:flex;justify-content:center;flex-wrap:wrap;gap:16px;padding:13px 15px;background:white;border-bottom:1px solid #ddd}
+nav a{color:#1e3a8a;text-decoration:none;font-size:14px;font-weight:bold}
+nav a:hover{color:#2563eb}
+
+/* MAIN CONTENT */
+.container{width:90%;max-width:1050px;margin:35px auto}
+.section{margin-bottom:24px;padding:28px;background:white;border:1px solid #ddd;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.06);scroll-margin-top:100px}
+.section h2{margin:0 0 18px;padding-bottom:8px;color:#1e3a8a;font-size:25px;border-bottom:2px solid #dbeafe}
+.section h3{color:#1e3a8a}
+ul,ol{padding-left:24px}
+li{margin-bottom:8px}
+
+/* THUMBNAIL */
+.project-thumbnail{text-align:center;padding:20px}
+.project-thumbnail img{display:block;width:100%;max-width:760px;max-height:420px;height:auto;margin:0 auto;object-fit:contain;border-radius:10px}
+
+/* COMPONENT CARDS */
+.components-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.component-card{padding:20px;background:white;border:1px solid #e2e8f0;border-radius:12px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.component-card img{display:block;width:100%;max-width:180px;height:140px;margin:0 auto 15px;object-fit:contain}
+.component-card h4{margin:0 0 8px;color:#1e3a8a;font-size:17px}
+.component-card p{margin:0;color:#475569;font-size:14px}
+
+/* TABLES */
+.table-wrap{overflow-x:auto}
+table{width:100%;min-width:600px;border-collapse:collapse}
+th,td{padding:12px;border:1px solid #ddd;text-align:left}
+th{background:#2563eb;color:white}
+tr:nth-child(even){background:#f8fafc}
+.note{margin-top:15px;padding:14px 16px;background:#eff6ff;border-left:5px solid #2563eb;border-radius:6px}
+
+/* CIRCUIT AND WORKING */
+.circuit-img{display:block;width:100%;max-width:760px;height:auto;margin:20px auto;padding:10px;border:1px solid #e2e8f0;border-radius:10px;object-fit:contain}
+.flow{text-align:center;color:#1e3a8a;font-size:18px;font-weight:bold;line-height:2}
+.flow-step{padding:5px 10px}
+.flow-arrow{color:#2563eb;font-size:22px}
+
+/* CODE EXPLORER */
+.eyebrow{margin:0 0 4px;color:#2563eb;font-size:13px;font-weight:bold;letter-spacing:.08em;text-transform:uppercase}
+.lesson-title{margin:0 0 8px!important;padding:0!important;border:0!important;color:#1e3a8a!important;font-size:32px!important}
+.intro{margin:0 0 22px;color:#526875}
+.code-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:20px;align-items:start}
+.code-panel{min-width:0;overflow:hidden;background:white;border:1px solid #bfdbfe;border-radius:14px;box-shadow:0 4px 14px rgba(37,99,235,.10)}
+.code-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:15px 20px;background:#2563eb;color:white}
+.filename{font:bold 14px Consolas,Monaco,monospace;overflow-wrap:anywhere}
+.copy-button{min-height:40px;padding:8px 14px;background:white;color:#2563eb;border:1px solid #bfdbfe;border-radius:8px;font-weight:bold;cursor:pointer}
+.copy-button:hover{background:#eff6ff}
+.code-body{height:600px;padding:16px 0;overflow:auto;background:white}
+.code-line{display:flex;min-width:max-content;min-height:24px;padding-right:20px;white-space:pre;font:13px/24px Consolas,Monaco,monospace;color:#1e293b;border-bottom:1px solid #f1f5f9}
+.code-line.selected{background:#dbeafe;box-shadow:inset 4px 0 #2563eb}
+.line-number{min-width:52px;padding-right:15px;color:#64748b;text-align:right;user-select:none}
+
+/* CODE EXPLANATION */
+.guide{min-width:0;padding:22px;background:white;border:1px solid #dce6e9;border-radius:14px}
+.guide h2{margin:0 0 8px;padding:0;border:0;font-size:21px}
+.guide>p{color:#526875}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}
+.step{display:flex;align-items:center;gap:8px;min-height:65px;padding:10px;background:white;color:#1e3a8a;border:1px solid #dce6e9;border-radius:9px;font-size:13px;font-weight:bold;text-align:left;cursor:pointer}
+.step:hover{border-color:#60a5fa}
+.step.active{background:#eff6ff;border-color:#60a5fa}
+.step-number{color:#2563eb;font-size:12px;flex-shrink:0}
+.explanation{min-height:130px;padding:16px;background:#eff6ff;border-radius:9px}
+.explanation h3{margin:0 0 7px;color:#1e3a8a;font-size:17px}
+.explanation p{margin:0;color:#526875}
+.guide details{margin-top:15px;border-top:1px solid #dce6e9}
+.guide summary{padding:13px 0;color:#2563eb;font-weight:bold;cursor:pointer}
+.tip{margin-top:20px;padding:14px 17px;background:#eff6ff;border-radius:9px}
+
+/* EXPECTED OUTPUT */
+.output-box{margin:15px 0;padding:16px;background:#f8fafc;border:1px solid #dbeafe;border-radius:9px}
+.output-box pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.8 Consolas,Monaco,monospace}
+
+/* DASHBOARD IMAGE */
+.dashboard-image{display:flex;justify-content:center;align-items:center;width:100%;padding:20px}
+.dashboard-image img{display:block;width:100%;max-width:550px;height:auto;margin:0 auto;object-fit:contain;border-radius:10px}
+
+/* FOOTER */
+footer{text-align:center;padding:25px 20px;background:#0f172a;color:#cbd5e1}
+footer strong{color:white}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+    .header-content{padding:65px 20px 35px}
+    .components-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+@media(max-width:850px){
+    .code-layout{grid-template-columns:1fr}
+    .code-body{height:450px}
+}
+
+@media(max-width:600px){
+    .header{padding:15px 0 0}
+    .header-logo{top:12px;left:12px;width:95px;max-height:60px}
+    .header-content{padding:85px 12px 25px}
+    .header h1{font-size:25px}
+    .header p{font-size:15px}
+    .header-buttons{padding:10px 8px;gap:8px}
+    .header-left-buttons,.header-right-buttons{gap:5px}
+    .header-nav-btn{min-height:36px;padding:8px 7px;font-size:11px}
+    .home-icon-btn{width:36px;height:36px;padding:7px}
+    .container{width:92%}
+    .section{padding:20px}
+    .steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .components-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .component-card{padding:10px}
+    .component-card img{height:100px}
+    nav{gap:11px}
+}
+
+/* CENTER COMPONENT CARDS */
+.components-grid{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:20px;
+}
+
+.component-card{
+    flex:0 0 calc((100% - 60px) / 4);
+    min-width:0;
+}
+
+@media(max-width:900px){
+    .component-card{
+        flex-basis:calc((100% - 20px) / 2);
+    }
+}
+
+@media(max-width:600px){
+    .components-grid{
+        gap:10px;
+    }
+
+    .component-card{
+        flex-basis:calc((100% - 10px) / 2);
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header class="header">
+
+    <img src="../../Simusoft logo white background.jpeg"
+         alt="SimuSoft Company Logo"
+         class="header-logo">
+
+    <div class="header-content">
+        <h1>SIMUDIY Exploration Kit</h1>
+        <p>Motion Pilot</p>
+    </div>
+
+    <div class="header-buttons">
+
+        <div class="header-left-buttons">
+
+            <a href="../index.html" class="header-nav-btn">← Back</a>
+
+            <a href="../../index.html"
+               class="header-nav-btn home-icon-btn"
+               title="Home"
+               aria-label="Home">
+
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 10.5L12 3l9 7.5"></path>
+                    <path d="M5 9.5V21h14V9.5"></path>
+                    <path d="M9 21v-7h6v7"></path>
+                </svg>
+
+            </a>
+
+        </div>
+
+        <div class="header-right-buttons">
+
+            <a href="../../Arduino Experiments/index.html"
+               class="header-nav-btn">Arduino</a>
+
+            <a href="../../ESP32 CAM Experiments/index.html"
+               class="header-nav-btn">ESP</a>
+
+            <a href="../../R-Pi Experiments/index.html"
+               class="header-nav-btn">R-Pi</a>
+
+        </div>
+
+    </div>
+
+</header>
+
+
+<!-- NAVIGATION -->
+<nav>
+
+    <a href="../index.html">← ESP32 Experiments</a>
+    <a href="#aim">Aim</a>
+    <a href="#about">About</a>
+    <a href="#components">Components</a>
+    <a href="#connections">Connections</a>
+    <a href="#circuit">Circuit</a>
+    <a href="#working">Working</a>
+    <a href="#procedure">Procedure</a>
+    <a href="#code">Code</a>
+    <a href="#output">Output</a>
+    <a href="#dashboard">Dashboard</a>
+    <a href="#result">Result</a>
+    <a href="#learn">Learn</a>
+
+</nav>
+
+
+<main class="container">
+
+
+<!-- THUMBNAIL -->
+<section class="section project-thumbnail">
+
+    <img src="MotionPilot.png" alt="MotionPilot thumbnail">
+
+</section>
+
+
+<!-- AIM -->
+<section class="section" id="aim">
+
+    <h2>Aim</h2>
+
+    <p>
+        To measure motion using an MPU6050 sensor and an ESP32,
+        estimate roll, pitch and yaw, and visualize the orientation
+        of an airplane graphic in real time on a browser-based dashboard.
+    </p>
+
+</section>
+
+
+<!-- ABOUT -->
+<section class="section" id="about">
+
+    <h2>About the Experiment</h2>
+
+    <p>
+        The MPU6050 combines a three-axis accelerometer and a
+        three-axis gyroscope. The ESP32 reads its registers using I²C
+        and estimates roll and pitch with a complementary filter.
+        Yaw is estimated by integrating the Z-axis gyroscope rate.
+    </p>
+
+    <p>
+        The ESP32 hosts a local Wi-Fi dashboard that requests
+        orientation readings every 200 milliseconds. The airplane
+        banks with roll, moves vertically with pitch and moves
+        horizontally with yaw.
+    </p>
+
+</section>
+
+
+<!-- COMPONENTS -->
+<section class="section" id="components">
+
+    <h2>Components Required</h2>
+
+    <div class="components-grid">
+
+        <div class="component-card">
+            <img src="ESP32 DevKit.png" alt="ESP32 DevKit V1 ×1">
+            <h4>ESP32 DevKit V1 ×1</h4>
+            <p>Reads motion data and hosts the dashboard.</p>
+        </div>
+
+        <div class="component-card">
+            <img src="MPU6050 Accelerometer Gyroscope.png" alt="MPU6050 GY-521 ×1">
+            <h4>MPU6050 GY-521 ×1</h4>
+            <p>Measures acceleration and angular velocity.</p>
+        </div>
+
+        <div class="component-card">
+            <img src="Breadboard.png" alt="Breadboard ×1 (Optional)">
+            <h4>Breadboard ×1 (Optional)</h4>
+            <p>Supports the circuit assembly.</p>
+        </div>
+
+        <div class="component-card">
+            <img src="Jumper Wires.png" alt="Jumper Wires">
+            <h4>Jumper Wires</h4>
+            <p>Connects the sensor to the ESP32.</p>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- CONNECTIONS -->
+<section class="section" id="connections">
+
+    <h2>Circuit Connections</h2>
+
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>MPU6050 GY-521 Pin</th>
+                    <th>ESP32 Pin</th>
+                    <th>Purpose</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr>
+                    <td>VCC</td>
+                    <td>3V3</td>
+                    <td>Sensor supply</td>
+                </tr>
+
+                <tr>
+                    <td>GND</td>
+                    <td>GND</td>
+                    <td>Common ground</td>
+                </tr>
+
+                <tr>
+                    <td>SDA</td>
+                    <td>GPIO 21</td>
+                    <td>I²C data</td>
+                </tr>
+
+                <tr>
+                    <td>SCL</td>
+                    <td>GPIO 22</td>
+                    <td>I²C clock</td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="note">
+        Keep the module at I²C address 0x68.
+        Power off the board before wiring.
+    </div>
+
+</section>
+
+
+<!-- CIRCUIT -->
+<section class="section" id="circuit">
+
+    <h2>Circuit Diagram</h2>
+
+    <img class="circuit-img"
+         src="MotionPilot Circuit.png"
+         alt="MotionPilot circuit diagram">
+
+</section>
+
+
+<!-- WORKING -->
+<section class="section" id="working">
+
+    <h2>Working Principle</h2>
+
+    <div class="flow">
+
+        Read MPU6050 Accelerometer and Gyroscope
+
+        <br>↓<br>
+
+        Apply Gyroscope Calibration
+
+        <br>↓<br>
+
+        Calculate Roll, Pitch and Yaw
+
+        <br>↓<br>
+
+        Send Orientation Values through Wi-Fi
+
+        <br>↓<br>
+
+        Update Live Airplane Dashboard
+
+    </div>
+
+    <p>
+        The ESP32 samples the sensor approximately every 10 milliseconds.
+        The complementary filter combines gyroscope measurements with
+        accelerometer-based angles for roll and pitch. Yaw is integrated
+        from the Z-axis rate and can drift because the MPU6050 has
+        no magnetometer.
+    </p>
+
+</section>
+
+
+<!-- PROCEDURE -->
+<section class="section" id="procedure">
+
+    <h2>Procedure</h2>
+
+    <ol>
+
+        <li>Connect the MPU6050 to the ESP32 according to the circuit diagram.</li>
+
+        <li>Open Arduino IDE and install ESP32 board support if required.</li>
+
+        <li>
+            Create a new sketch named
+            <code>ESP32_Motion_Tracker.ino</code>
+            and paste the complete code below.
+            No third-party MPU6050 library is required.
+        </li>
+
+        <li>
+            For physical hardware, replace
+            <code>Wokwi-GUEST</code>
+            and the empty password with your local 2.4 GHz Wi-Fi credentials.
+        </li>
+
+        <li>Select the appropriate ESP32 board and COM port. Verify and upload the code.</li>
+
+        <li>Keep the MPU6050 stationary during gyroscope calibration.</li>
+
+        <li>Open Serial Monitor at 115200 baud and note the dashboard IP address.</li>
+
+        <li>Open that address using a browser connected to the same local network.</li>
+
+        <li>Move the sensor gently and observe the live roll, pitch and yaw values and the airplane graphic.</li>
+
+    </ol>
+
+</section>
+
+
+<!-- CODE -->
+<section class="section" id="code">
+
+    <p class="eyebrow">ESP32 Experiment · Code Review</p>
+
+    <h2 class="lesson-title">Explore the Code</h2>
+
+    <p class="intro">
+        Click an explanation tab to highlight its matching Arduino source block.
+        Copy Code copies the complete
+        <code>ESP32_Motion_Tracker.ino</code>
+        program, from the supplied experiment document.
+    </p>
+
+    <div class="code-layout">
+
+        <article class="code-panel">
+
+            <div class="code-top">
+
+                <span class="filename">ESP32_Motion_Tracker.ino</span>
+
+                <button type="button"
+                        class="copy-button"
+                        onclick="copyCode()">
+                    Copy Code
+                </button>
+
+            </div>
+
+            <div class="code-body" id="code-body">
+                <code id="code-lines"></code>
+            </div>
+
+        </article>
+
+
+        <article class="guide">
+
+            <h2>Understand it step by step</h2>
+
+            <p>Select a tab to highlight the corresponding source section.</p>
+
+            <div class="steps" id="steps-list"></div>
+
+            <div class="explanation"
+                 id="explanation"
+                 aria-live="polite">
+            </div>
+
+            <details>
+
+                <summary>Check Your Understanding</summary>
+
+                <p>
+                    SDA: GPIO21. SCL: GPIO22. I²C address: 0x68.
+                    Roll and pitch use a complementary filter;
+                    yaw is integrated from the Z-axis gyroscope.
+                </p>
+
+            </details>
+
+        </article>
+
+    </div>
+
+    <p class="tip">
+        <strong>Calibration:</strong>
+        Keep the sensor still at startup.
+        Yaw drift is expected without a magnetometer.
+        This is an educational motion visualization,
+        not an aircraft control system.
+    </p>
+
+</section>
+
+
+<!-- OUTPUT -->
+<section class="section" id="output">
+
+    <h2>Expected Output</h2>
+
+    <p>
+        The Serial Monitor displays the Wi-Fi connection status
+        and dashboard URL. The <code>/data</code> endpoint returns
+        roll, pitch, yaw and sensor status as JSON.
+    </p>
+
+    <div class="output-box">
+
+        <pre>{"roll":3.28,"pitch":3.98,"yaw":-10.18,"sensor":true}</pre>
+
+    </div>
+
+    <p>The values above are examples only.</p>
+
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>Motion</th>
+                    <th>Dashboard Response</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                <tr>
+                    <td>Roll</td>
+                    <td>Airplane rotates or banks</td>
+                </tr>
+
+                <tr>
+                    <td>Pitch</td>
+                    <td>Airplane moves vertically</td>
+                </tr>
+
+                <tr>
+                    <td>Yaw</td>
+                    <td>Airplane moves horizontally</td>
+                </tr>
+
+                <tr>
+                    <td>Sensor read failure</td>
+                    <td>Invalid sensor data status</td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+
+<!-- DASHBOARD -->
+<section class="section" id="dashboard">
+
+    <h2>Dashboard</h2>
+
+    <div class="dashboard-image">
+
+        <img src="MotionPilot Dashboard.png"
+             alt="MotionPilot live orientation dashboard">
+
+    </div>
+
+    <p>
+        The dashboard displays the connection status, roll, pitch
+        and yaw in degrees, and an animated airplane.
+        Open the IP address printed in Serial Monitor to access
+        the live dashboard.
+    </p>
+
+</section>
+
+
+<!-- RESULT -->
+<section class="section" id="result">
+
+    <h2>Result</h2>
+
+    <p>
+        The experiment demonstrates wireless orientation visualization
+        using an ESP32 and MPU6050, with live roll, pitch and yaw estimates
+        and a motion-responsive airplane graphic.
+    </p>
+
+</section>
+
+
+<!-- LEARN -->
+<section class="section" id="learn">
+
+    <h2>What You Learn</h2>
+
+    <ul>
+
+        <li>Using a three-axis accelerometer and gyroscope.</li>
+
+        <li>Communicating with the MPU6050 over I²C.</li>
+
+        <li>Calibrating gyroscope offsets.</li>
+
+        <li>Estimating roll and pitch using a complementary filter.</li>
+
+        <li>Understanding gyroscope-based yaw and drift.</li>
+
+        <li>Hosting a Wi-Fi web server and serving JSON data.</li>
+
+        <li>Updating a browser dashboard with live sensor readings.</li>
+
+    </ul>
+
+</section>
+
+
+</main>
+
+
+<!-- FOOTER -->
+<footer>
+
+    <strong>SIMUDIY Exploration Kit</strong>
+
+    <div>MotionPilot</div>
+
+</footer>
+
+
+<!-- COMPLETE ARDUINO PROGRAM -->
+<textarea id="python-program" hidden>
+#include &lt;WiFi.h&gt;
+#include &lt;WebServer.h&gt;
+#include &lt;Wire.h&gt;
+#include &lt;math.h&gt;
+
+const char* WIFI_SSID = "Wokwi-GUEST";
+const char* WIFI_PASSWORD = "";
+
+#define SDA_PIN 21
+#define SCL_PIN 22
+#define MPU_ADDR 0x68
+
+WebServer server(80);
+
+float roll = 0, pitch = 0, yaw = 0;
+float gxOffset = 0, gyOffset = 0, gzOffset = 0;
+bool sensorOK = false;
+unsigned long lastMicros = 0;
+
+const char PAGE[] PROGMEM = R"HTML(
+&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+&lt;meta charset="UTF-8"&gt;
+&lt;meta name="viewport" content="width=device-width,initial-scale=1"&gt;
+&lt;title&gt;ESP32 Motion Tracker&lt;/title&gt;
+&lt;style&gt;
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:#edf4f8;color:#17364f;font-family:Arial,sans-serif}
+header,.card,.panel{border-radius:14px;padding:20px}
+header{background:#153c59;color:white}
+h1{margin:0 0 8px}
+.values{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.card,.panel{background:white;border:1px solid #d8e4ed;box-shadow:0 4px 14px #193b5010}
+.card small{font-weight:bold;color:#637c90}
+.num{font-size:30px;font-weight:bold;margin-top:10px}
+#r{color:#f04455}#p{color:#1680d0}#y{color:#00a181}
+.panel{text-align:center}
+.stage{height:300px;margin-top:18px;border-radius:12px;background:linear-gradient(#e7f8ff,#cce5f5);display:flex;align-items:center;justify-content:center;overflow:hidden}
+#plane{width:230px;height:230px;transform-origin:50% 50%;transition:transform .12s linear;filter:drop-shadow(0 8px 5px #4567)}
+button{padding:12px 18px;border:0;border-radius:8px;background:#147fc0;color:white;font-weight:bold}
+@media(max-width:650px){.values{grid-template-columns:1fr}.stage{height:240px}}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header&gt;
+&lt;h1&gt;✈ ESP32 Motion Tracker&lt;/h1&gt;
+MPU6050 - Live orientation dashboard
+&lt;p id="status"&gt;Connection: Connecting...&lt;/p&gt;
+&lt;/header&gt;
+&lt;div class="values"&gt;
+&lt;div class="card"&gt;&lt;small&gt;ROLL&lt;/small&gt;&lt;div id="r" class="num"&gt;--&lt;/div&gt;&lt;/div&gt;
+&lt;div class="card"&gt;&lt;small&gt;PITCH&lt;/small&gt;&lt;div id="p" class="num"&gt;--&lt;/div&gt;&lt;/div&gt;
+&lt;div class="card"&gt;&lt;small&gt;YAW&lt;/small&gt;&lt;div id="y" class="num"&gt;--&lt;/div&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="panel"&gt;
+&lt;h2&gt;Live Airplane Orientation&lt;/h2&gt;
+&lt;div class="stage"&gt;
+&lt;svg id="plane" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg"&gt;
+&lt;g stroke="#075278" stroke-width="2" stroke-linejoin="round"&gt;
+&lt;path d="M120 18 Q101 48 109 96 L35 130 L39 148 L111 133 L112 174 L81 194 L92 204 L120 187 L148 204 L159 194 L128 174 L129 133 L201 148 L205 130 L131 96 Q139 48 120 18Z" fill="#168ec2"/&gt;
+&lt;path d="M120 18 Q108 43 116 87 L120 187 L124 87 Q132 43 120 18Z" fill="#59d1ed"/&gt;
+&lt;path d="M120 44 Q101 64 120 78 Q139 64 120 44Z" fill="#123c59" stroke="none"/&gt;
+&lt;path d="M112 174 L81 194 L92 204 L120 187 L148 204 L159 194 L128 174Z" fill="#ff9a45"/&gt;
+&lt;/g&gt;
+&lt;/svg&gt;
+&lt;/div&gt;
+&lt;p id="detail"&gt;Waiting for sensor data...&lt;/p&gt;
+&lt;button onclick="updateData()"&gt;Reconnect dashboard&lt;/button&gt;
+&lt;/div&gt;
+&lt;script&gt;
+function updateData(){
+  var request = new XMLHttpRequest();
+  request.open("GET", "/data?t=" + new Date().getTime(), true);
+  request.timeout = 3000;
+
+  request.onload = function(){
+    if(request.status !== 200){
+      document.getElementById("status").textContent = "Connection: HTTP error";
+      return;
+    }
+
+    try {
+      var d = JSON.parse(request.responseText);
+      if(d.sensor !== true) throw new Error("Sensor unavailable");
+
+      document.getElementById("r").textContent = Number(d.roll).toFixed(1) + " deg";
+      document.getElementById("p").textContent = Number(d.pitch).toFixed(1) + " deg";
+      document.getElementById("y").textContent = Number(d.yaw).toFixed(1) + " deg";
+
+      var bank = Math.max(-75, Math.min(75, Number(d.roll)));
+      var nose = Math.max(-45, Math.min(45, Number(d.pitch)));
+      var heading = Math.max(-60, Math.min(60, Number(d.yaw)));
+
+      document.getElementById("plane").style.transform =
+        "translate(" + (heading * 0.65) + "px," +
+        (-nose * 0.45) + "px) rotate(" + bank + "deg)";
+
+      document.getElementById("status").textContent = "Connection: Connected";
+      document.getElementById("detail").textContent = "Live sensor data received";
+    } catch(error) {
+      document.getElementById("status").textContent = "Connection: Invalid sensor data";
+      document.getElementById("detail").textContent = error.message;
+    }
+  };
+
+  request.onerror = function(){
+    document.getElementById("status").textContent = "Connection: Request failed";
+  };
+
+  request.ontimeout = function(){
+    document.getElementById("status").textContent = "Connection: Timed out";
+  };
+
+  request.send();
+}
+setInterval(updateData, 200);
+window.onload = updateData;
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+)HTML";
+
+bool writeReg(uint8_t reg, uint8_t val) {
+  Wire.beginTransmission(MPU_ADDR);
+  Wire.write(reg);
+  Wire.write(val);
+  return Wire.endTransmission() == 0;
+}
+
+bool readRaw(int16_t &amp;ax, int16_t &amp;ay, int16_t &amp;az,
+             int16_t &amp;gx, int16_t &amp;gy, int16_t &amp;gz) {
+  Wire.beginTransmission(MPU_ADDR);
+  Wire.write(0x3B);
+  if (Wire.endTransmission(false) != 0) return false;
+  if (Wire.requestFrom((uint8_t)MPU_ADDR, (uint8_t)14) != 14) return false;
+
+  uint8_t b[14];
+  for (int i=0; i&lt;14; i++) b[i] = Wire.read();
+
+  ax = (int16_t)((b[0]&lt;&lt;8)|b[1]);
+  ay = (int16_t)((b[2]&lt;&lt;8)|b[3]);
+  az = (int16_t)((b[4]&lt;&lt;8)|b[5]);
+  gx = (int16_t)((b[8]&lt;&lt;8)|b[9]);
+  gy = (int16_t)((b[10]&lt;&lt;8)|b[11]);
+  gz = (int16_t)((b[12]&lt;&lt;8)|b[13]);
+  return true;
+}
+
+void calibrateGyro() {
+  long sx=0, sy=0, sz=0;
+  int count=0;
+  Serial.println("Keep MPU6050 still for calibration...");
+  for(int i=0; i&lt;400; i++) {
+    int16_t ax,ay,az,gx,gy,gz;
+    if(readRaw(ax,ay,az,gx,gy,gz)) {
+      sx+=gx; sy+=gy; sz+=gz; count++;
+    }
+    delay(5);
+  }
+  if(count) {
+    gxOffset=(float)sx/count;
+    gyOffset=(float)sy/count;
+    gzOffset=(float)sz/count;
+  }
+}
+
+void handleRoot() {
+  server.sendHeader("Cache-Control","no-store");
+  server.send_P(200,"text/html",PAGE);
+}
+
+void handleData() {
+  String json = "{\"roll\":" + String(roll,2) +
+                ",\"pitch\":" + String(pitch,2) +
+                ",\"yaw\":" + String(yaw,2) +
+                ",\"sensor\":" + String(sensorOK ? "true" : "false") + "}";
+  server.sendHeader("Cache-Control","no-store");
+  server.send(200,"application/json",json);
+}
+
+void setup() {
+  Serial.begin(115200);
+  Wire.begin(SDA_PIN,SCL_PIN);
+  Wire.setClock(400000);
+
+  if(writeReg(0x6B,0x00)) {
+    delay(100);
+    writeReg(0x1B,0x00);
+    writeReg(0x1C,0x00);
+    calibrateGyro();
+  } else {
+    Serial.println("MPU6050 not detected at 0x68");
+  }
+
+  WiFi.mode(WIFI_STA);
+  WiFi.setSleep(false);
+  WiFi.begin(WIFI_SSID,WIFI_PASSWORD);
+
+  Serial.print("Connecting to Wi-Fi");
+  unsigned long start=millis();
+  while(WiFi.status()!=WL_CONNECTED &amp;&amp; millis()-start&lt;20000) {
+    delay(500);
+    Serial.print(".");
+  }
+
+  if(WiFi.status()==WL_CONNECTED) {
+    Serial.println("\nWi-Fi connected");
+    Serial.print("Dashboard: http://");
+    Serial.println(WiFi.localIP());
+  } else {
+    Serial.println("\nWi-Fi connection failed; check credentials");
+  }
+
+  server.on("/",HTTP_GET,handleRoot);
+  server.on("/data",HTTP_GET,handleData);
+  server.begin();
+}
+
+void loop() {
+  server.handleClient();
+
+  static unsigned long previous=0;
+  if(millis()-previous&gt;=10) {
+    previous=millis();
+    int16_t ax,ay,az,gx,gy,gz;
+    if(readRaw(ax,ay,az,gx,gy,gz)) {
+      sensorOK=true;
+
+      unsigned long now=micros();
+      static unsigned long last=0;
+      float dt=last ? (now-last)/1000000.0f : 0.01f;
+      last=now;
+      if(dt&lt;=0 || dt&gt;0.2f) dt=0.01f;
+
+      float axg=ax/16384.0f;
+      float ayg=ay/16384.0f;
+      float azg=az/16384.0f;
+
+      float ar=atan2(ayg,azg)*180.0f/PI;
+      float ap=atan2(-axg,sqrt(ayg*ayg+azg*azg))*180.0f/PI;
+
+      float rx=(gx-gxOffset)/131.0f;
+      float ry=(gy-gyOffset)/131.0f;
+      float rz=(gz-gzOffset)/131.0f;
+
+      roll=0.96f*(roll+rx*dt)+0.04f*ar;
+      pitch=0.96f*(pitch+ry*dt)+0.04f*ap;
+      yaw+=rz*dt;
+      if(yaw&gt;180) yaw-=360;
+      if(yaw&lt;-180) yaw+=360;
+    } else {
+      sensorOK=false;
+    }
+  }
+  delay(1);
+}
+</textarea>
+
+
+<!-- CODE EXPLORER SCRIPT -->
+<script>
+
+const program = document
+    .getElementById("python-program")
+    .value
+    .trim();
+
+const lines = program.split("\n");
+
+const steps = [
+    {
+        "number": "01",
+        "title": "Libraries and Wi-Fi",
+        "marker": "#include <WiFi.h>",
+        "text": "Includes the built-in libraries and configures network credentials."
+    },
+    {
+        "number": "02",
+        "title": "Pins and Variables",
+        "marker": "#define SDA_PIN 21",
+        "text": "Defines I²C pins, the MPU6050 address, angle variables and web server."
+    },
+    {
+        "number": "03",
+        "title": "Web Dashboard",
+        "marker": "const char PAGE[] PROGMEM = R\"HTML(",
+        "text": "Stores the supplied HTML, CSS and browser polling code in flash memory."
+    },
+    {
+        "number": "04",
+        "title": "I²C Register Access",
+        "marker": "bool writeReg(uint8_t reg, uint8_t val) {",
+        "text": "Writes sensor settings and reads fourteen bytes of motion registers."
+    },
+    {
+        "number": "05",
+        "title": "Gyroscope Calibration",
+        "marker": "void calibrateGyro() {",
+        "text": "Averages stationary sensor readings to estimate gyroscope offsets."
+    },
+    {
+        "number": "06",
+        "title": "Web Routes",
+        "marker": "void handleRoot() {",
+        "text": "Serves the HTML page and returns live angles and sensor status as JSON."
+    },
+    {
+        "number": "07",
+        "title": "Setup",
+        "marker": "void setup() {",
+        "text": "Initializes I²C, configures and calibrates the sensor, connects to Wi-Fi and starts the server."
+    },
+    {
+        "number": "08",
+        "title": "Main Loop",
+        "marker": "void loop() {",
+        "text": "Handles HTTP requests, reads motion data, computes angles and wraps yaw within ±180 degrees."
+    }
+];
+
+
+function escapeHtml(value) {
+
+    return value
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+
+}
+
+
+function displayCode() {
+
+    const container = document.getElementById("code-lines");
+
+    container.innerHTML = lines.map(function(line, index) {
+
+        return (
+            '<span class="code-line" id="line-' + (index + 1) + '">' +
+                '<span class="line-number">' + (index + 1) + '</span>' +
+                '<span>' + escapeHtml(line) + '</span>' +
+            '</span>'
+        );
+
+    }).join("");
+
+}
+
+
+function findMarker(marker) {
+
+    return lines.findIndex(function(line) {
+
+        return line.trim() === marker;
+
+    });
+
+}
+
+
+const ranges = steps.map(function(step, index) {
+
+    const start = lines.indexOf(step.marker);
+
+    const next = index + 1 < steps.length
+        ? lines.indexOf(steps[index + 1].marker)
+        : lines.length;
+
+    const end = next - 1;
+
+    return {
+        start: start,
+        end: end,
+        valid: start >= 0 && end >= start
+    };
+
+});
+
+
+function createSteps() {
+
+    const container = document.getElementById("steps-list");
+
+    steps.forEach(function(step, index) {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+
+        button.className = "step";
+
+
+        const number = document.createElement("span");
+
+        number.className = "step-number";
+
+        number.textContent = step.number;
+
+
+        const title = document.createElement("span");
+
+        title.textContent = step.title;
+
+
+        button.append(number, title);
+
+        button.addEventListener("click", function() {
+
+            showStep(index);
+
+        });
+
+
+        container.appendChild(button);
+
+    });
+
+}
+
+
+function showStep(index) {
+
+    document.querySelectorAll(".step").forEach(function(button, i) {
+
+        button.classList.toggle("active", i === index);
+
+    });
+
+
+    document.querySelectorAll(".code-line").forEach(function(line) {
+
+        line.classList.remove("selected");
+
+    });
+
+
+    const step = steps[index];
+
+    const range = ranges[index];
+
+    const explanation = document.getElementById("explanation");
+
+
+    explanation.replaceChildren();
+
+
+    const heading = document.createElement("h3");
+
+    heading.textContent = (index + 1) + ". " + step.title;
+
+
+    const paragraph = document.createElement("p");
+
+    paragraph.textContent = step.text;
+
+
+    explanation.append(heading, paragraph);
+
+
+    if (!range.valid) {
+
+        paragraph.textContent = "Matching code markers not found.";
+
+        return;
+
+    }
+
+
+    for (let i = range.start; i <= range.end; i++) {
+
+        const element = document.getElementById("line-" + (i + 1));
+
+        if (element) {
+
+            element.classList.add("selected");
+
+        }
+
+    }
+
+
+    const firstLine = document.getElementById("line-" + (range.start + 1));
+
+    const codeBody = document.getElementById("code-body");
+
+
+    if (firstLine && codeBody) {
+
+        const offset =
+            firstLine.getBoundingClientRect().top -
+            codeBody.getBoundingClientRect().top;
+
+
+        codeBody.scrollTo({
+
+            top: codeBody.scrollTop + offset - 20,
+
+            behavior: "smooth"
+
+        });
+
+    }
+
+}
+
+
+async function copyCode() {
+
+    const button = document.querySelector(".copy-button");
+
+
+    function copied() {
+
+        button.textContent = "Copied!";
+
+
+        setTimeout(function() {
+
+            button.textContent = "Copy Code";
+
+        }, 1500);
+
+    }
+
+
+    function fallback() {
+
+        const field = document.createElement("textarea");
+
+        field.value = program;
+
+        field.style.position = "fixed";
+
+        field.style.opacity = "0";
+
+
+        document.body.appendChild(field);
+
+        field.select();
+
+
+        let success = false;
+
+
+        try {
+
+            success = document.execCommand("copy");
+
+        } catch (error) {
+
+            success = false;
+
+        }
+
+
+        field.remove();
+
+
+        if (success) {
+
+            copied();
+
+        } else {
+
+            button.textContent = "Copy failed";
+
+        }
+
+    }
+
+
+    if (navigator.clipboard && window.isSecureContext) {
+
+        try {
+
+            await navigator.clipboard.writeText(program);
+
+            copied();
+
+        } catch (error) {
+
+            fallback();
+
+        }
+
+    } else {
+
+        fallback();
+
+    }
+
+}
+
+
+displayCode();
+
+createSteps();
+
+showStep(0);
+
+</script>
+
+</body>
+</html>
