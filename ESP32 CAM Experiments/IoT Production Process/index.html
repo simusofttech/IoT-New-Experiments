@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32-Based IoT Production Process Deviation Monitoring and Alert System</title>
+
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#f4f7fb;color:#222;font:16px/1.7 Arial,Helvetica,sans-serif}
+
+/* HEADER */
+.header{position:relative;display:flex;flex-direction:column;min-height:230px;padding:25px 0 0;background:#2563eb;color:white;text-align:center}
+.header-logo{position:absolute;top:15px;left:20px;width:135px;max-height:75px;height:auto;padding:5px;background:white;border-radius:5px;object-fit:contain}
+.header-content{margin:auto 0;padding:35px 165px}
+.header h1{margin:0 0 8px;font-size:34px}
+.header p{margin:0;font-size:17px}
+.header-buttons{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:12px 25px;background:rgba(0,0,0,.12)}
+.header-left-buttons,.header-right-buttons{display:flex;align-items:center;gap:10px}
+.header-nav-btn{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:9px 14px;background:white;color:#1e3a8a;border:1px solid #dbeafe;border-radius:7px;font-size:13px;font-weight:bold;text-decoration:none;white-space:nowrap}
+.header-nav-btn:hover{background:#dbeafe}
+.home-icon-btn{width:40px;height:38px;padding:8px}
+.home-icon-btn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* NAVIGATION */
+nav{position:sticky;top:0;z-index:20;display:flex;justify-content:center;flex-wrap:wrap;gap:16px;padding:13px 15px;background:white;border-bottom:1px solid #ddd}
+nav a{color:#1e3a8a;text-decoration:none;font-size:14px;font-weight:bold}
+nav a:hover{color:#2563eb}
+
+/* MAIN CONTENT */
+.container{width:90%;max-width:1050px;margin:35px auto}
+.section{margin-bottom:24px;padding:28px;background:white;border:1px solid #ddd;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.06);scroll-margin-top:100px}
+.section h2{margin:0 0 18px;padding-bottom:8px;color:#1e3a8a;font-size:25px;border-bottom:2px solid #dbeafe}
+.section h3{color:#1e3a8a}
+ul,ol{padding-left:24px}
+li{margin-bottom:8px}
+
+/* THUMBNAIL */
+.project-thumbnail{text-align:center;padding:20px}
+.project-thumbnail img{display:block;width:100%;max-width:760px;max-height:420px;height:auto;margin:0 auto;object-fit:contain;border-radius:10px}
+
+/* CENTERED COMPONENT CARDS */
+.components-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:20px}
+.component-card{flex:0 0 calc((100% - 60px) / 4);min-width:0;padding:20px;background:white;border:1px solid #e2e8f0;border-radius:12px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.component-card img{display:block;width:100%;max-width:180px;height:140px;margin:0 auto 15px;object-fit:contain}
+.component-card h4{margin:0 0 8px;color:#1e3a8a;font-size:17px}
+.component-card p{margin:0;color:#475569;font-size:14px}
+
+/* TABLES */
+.table-wrap{overflow-x:auto}
+table{width:100%;min-width:600px;border-collapse:collapse}
+th,td{padding:12px;border:1px solid #ddd;text-align:left}
+th{background:#2563eb;color:white}
+tr:nth-child(even){background:#f8fafc}
+.note{margin-top:15px;padding:14px 16px;background:#eff6ff;border-left:5px solid #2563eb;border-radius:6px}
+
+/* CIRCUIT AND WORKING */
+.circuit-img{display:block;width:100%;max-width:760px;height:auto;margin:20px auto;padding:10px;border:1px solid #e2e8f0;border-radius:10px;object-fit:contain}
+.flow{text-align:center;color:#1e3a8a;font-size:18px;font-weight:bold;line-height:2}
+.flow-step{padding:5px 10px}
+.flow-arrow{color:#2563eb;font-size:22px}
+
+/* CODE EXPLORER */
+.eyebrow{margin:0 0 4px;color:#2563eb;font-size:13px;font-weight:bold;letter-spacing:.08em;text-transform:uppercase}
+.lesson-title{margin:0 0 8px!important;padding:0!important;border:0!important;color:#1e3a8a!important;font-size:32px!important}
+.intro{margin:0 0 22px;color:#526875}
+.code-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:20px;align-items:start}
+.code-panel{min-width:0;overflow:hidden;background:white;border:1px solid #bfdbfe;border-radius:14px;box-shadow:0 4px 14px rgba(37,99,235,.10)}
+.code-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:15px 20px;background:#2563eb;color:white}
+.filename{font:bold 14px Consolas,Monaco,monospace;overflow-wrap:anywhere}
+.copy-button{min-height:40px;padding:8px 14px;background:white;color:#2563eb;border:1px solid #bfdbfe;border-radius:8px;font-weight:bold;cursor:pointer}
+.copy-button:hover{background:#eff6ff}
+.code-body{height:600px;padding:16px 0;overflow:auto;background:white}
+.code-line{display:flex;min-width:max-content;min-height:24px;padding-right:20px;white-space:pre;font:13px/24px Consolas,Monaco,monospace;color:#1e293b;border-bottom:1px solid #f1f5f9}
+.code-line.selected{background:#dbeafe;box-shadow:inset 4px 0 #2563eb}
+.line-number{min-width:52px;padding-right:15px;color:#64748b;text-align:right;user-select:none}
+
+/* CODE EXPLANATION */
+.guide{min-width:0;padding:22px;background:white;border:1px solid #dce6e9;border-radius:14px}
+.guide h2{margin:0 0 8px;padding:0;border:0;font-size:21px}
+.guide>p{color:#526875}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}
+.step{display:flex;align-items:center;gap:8px;min-height:65px;padding:10px;background:white;color:#1e3a8a;border:1px solid #dce6e9;border-radius:9px;font-size:13px;font-weight:bold;text-align:left;cursor:pointer}
+.step:hover{border-color:#60a5fa}
+.step.active{background:#eff6ff;border-color:#60a5fa}
+.step-number{color:#2563eb;font-size:12px;flex-shrink:0}
+.explanation{min-height:130px;padding:16px;background:#eff6ff;border-radius:9px}
+.explanation h3{margin:0 0 7px;color:#1e3a8a;font-size:17px}
+.explanation p{margin:0;color:#526875}
+.guide details{margin-top:15px;border-top:1px solid #dce6e9}
+.guide summary{padding:13px 0;color:#2563eb;font-weight:bold;cursor:pointer}
+.tip{margin-top:20px;padding:14px 17px;background:#eff6ff;border-radius:9px}
+
+/* EXPECTED OUTPUT */
+.output-box{margin:15px 0;padding:16px;background:#f8fafc;border:1px solid #dbeafe;border-radius:9px}
+.output-box pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.8 Consolas,Monaco,monospace}
+
+/* DASHBOARD IMAGE */
+.dashboard-image{display:flex;justify-content:center;align-items:center;width:100%;padding:20px}
+.dashboard-image img{display:block;width:100%;max-width:550px;height:auto;margin:0 auto;object-fit:contain;border-radius:10px}
+
+/* FOOTER */
+footer{text-align:center;padding:25px 20px;background:#0f172a;color:#cbd5e1}
+footer strong{color:white}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+    .header-content{padding:65px 20px 35px}
+    .component-card{flex-basis:calc((100% - 20px) / 2)}
+}
+
+@media(max-width:850px){
+    .code-layout{grid-template-columns:1fr}
+    .code-body{height:450px}
+}
+
+@media(max-width:600px){
+    .header{padding:15px 0 0}
+    .header-logo{top:12px;left:12px;width:95px;max-height:60px}
+    .header-content{padding:85px 12px 25px}
+    .header h1{font-size:25px}
+    .header p{font-size:15px}
+    .header-buttons{padding:10px 8px;gap:8px}
+    .header-left-buttons,.header-right-buttons{gap:5px}
+    .header-nav-btn{min-height:36px;padding:8px 7px;font-size:11px}
+    .home-icon-btn{width:36px;height:36px;padding:7px}
+    .container{width:92%}
+    .section{padding:20px}
+    .steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .components-grid{gap:10px}
+    .component-card{flex-basis:calc((100% - 10px) / 2);padding:10px}
+    .component-card img{height:100px}
+    nav{gap:11px}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+    <img src="../../Simusoft logo white background.jpeg" alt="SimuSoft Company Logo" class="header-logo">
+
+    <div class="header-content">
+        <h1>SIMUDIY Exploration Kit</h1>
+        <p>IoT Production Process Deviation Monitoring and Alert System</p>
+    </div>
+
+    <div class="header-buttons">
+        <div class="header-left-buttons">
+            <a href="../index.html" class="header-nav-btn">← Back</a>
+            <a href="../../index.html" class="header-nav-btn home-icon-btn" title="Home" aria-label="Home">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 10.5L12 3l9 7.5"></path>
+                    <path d="M5 9.5V21h14V9.5"></path>
+                    <path d="M9 21v-7h6v7"></path>
+                </svg>
+            </a>
+        </div>
+
+        <div class="header-right-buttons">
+            <a href="../../Arduino Experiments/index.html" class="header-nav-btn">Arduino</a>
+            <a href="../../ESP32 CAM Experiments/index.html" class="header-nav-btn">ESP</a>
+            <a href="../../R-Pi Experiments/index.html" class="header-nav-btn">R-Pi</a>
+        </div>
+    </div>
+</header>
+
+<!-- NAVIGATION -->
+<nav>
+    <a href="../index.html">← ESP32 Experiments</a>
+    <a href="#aim">Aim</a>
+    <a href="#about">About</a>
+    <a href="#components">Components</a>
+    <a href="#connections">Connections</a>
+    <a href="#circuit">Circuit</a>
+    <a href="#working">Working</a>
+    <a href="#procedure">Procedure</a>
+    <a href="#code">Code</a>
+    <a href="#output">Output</a>
+    <a href="#dashboard">Dashboard</a>
+    <a href="#result">Result</a>
+    <a href="#learn">Learn</a>
+</nav>
+
+<main class="container">
+
+    <!-- EXPERIMENT THUMBNAIL -->
+    <section class="section project-thumbnail">
+        <img src="IoT Production Process.png" alt="IoT Production Process Deviation Monitoring and Alert System thumbnail">
+    </section>
+
+    <!-- AIM -->
+    <section class="section" id="aim">
+        <h2>Aim</h2>
+        <p>To monitor temperature, humidity, a potentiometer-based process input and light level, compare their readings with acceptable limits, and indicate deviations using an OLED, a live Wi-Fi dashboard, LEDs and a buzzer.</p>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="section" id="about">
+        <h2>About the Experiment</h2>
+        <p>The ESP32 reads a DHT22, a potentiometer and an LDR voltage divider. A 128×64 SSD1306 OLED displays temperature, humidity, process ADC and LDR ADC readings. The controller also hosts a local web dashboard that refreshes approximately every two seconds.</p>
+        <p>The dashboard provides minimum and maximum LDR ADC sliders. These change the acceptable alarm range; they do not change the physical light intensity. The supplied sketch keeps the green LED ON during NORMAL. A deviation or DHT error turns the green LED OFF, turns the red LED ON and activates the buzzer.</p>
+    </section>
+
+    <!-- COMPONENTS -->
+    <section class="section" id="components">
+        <h2>Components Required</h2>
+
+        <div class="components-grid">
+            <div class="component-card">
+                <img src="ESP32 DevKit.png" alt="ESP32 DevKit (×1)">
+                <h4>ESP32 DevKit (×1)</h4>
+                <p>Reads sensors and hosts the local Wi-Fi dashboard.</p>
+            </div>
+
+            <div class="component-card">
+                <img src="DHT22.png" alt="DHT22 Sensor (×1)">
+                <h4>DHT22 Sensor (×1)</h4>
+                <p>Measures temperature and relative humidity.</p>
+            </div>
+
+            <div class="component-card">
+                <img src="Potentiometer.png" alt="Potentiometer (×1)">
+                <h4>Potentiometer (×1)</h4>
+                <p>Simulates an adjustable process input.</p>
+            </div>
+
+            <div class="component-card">
+                <img src="LDR.png" alt="LDR / Photoresistor (×1)">
+                <h4>LDR / Photoresistor (×1)</h4>
+                <p>Senses relative light level using a voltage divider.</p>
+            </div>
+
+            <div class="component-card">
+                <img src="10k ohm resistor.png" alt="10kΩ Resistor (×1)">
+                <h4>10kΩ Resistor (×1)</h4>
+                <p>Forms the fixed leg of the LDR divider.</p>
+            </div>
+
+            <div class="component-card">
+                <img src="OLED.png" alt="SSD1306 OLED 128×64 (×1)">
+                <h4>SSD1306 OLED 128×64 (×1)</h4>
+                <p>Displays live sensor readings.</p>
+            </div>
+
+            <div class="component-card">
+                <img src="Green LED.png" alt="Green LED (×1)">
+                <h4>Green LED (×1)</h4>
+                <p>Indicates NORMAL status.</p>
+            </div>
+
+            <div class="component-card">
+                <img src="Red LED.png" alt="Red LED (×1)">
+                <h4>Red LED (×1)</h4>
+                <p>Indicates a process deviation or sensor error.</p>
+            </div>
+
+            <div class="component-card">
+                <img src="220 Ohm Resistor.png" alt="220Ω Resistor (×2)">
+                <h4>220Ω Resistor (×2)</h4>
+                <p>Limits current through the two LEDs.</p>
+            </div>
+
+            <div class="component-card">
+                <img src="Buzzer.png" alt="Passive Buzzer (×1)">
+                <h4>Buzzer (×1)</h4>
+                <p>Produces the PWM-driven audible alert.</p>
+            </div>
+
+            <div class="component-card">
+                <img src="Breadboard.png" alt="Breadboard (×1)">
+                <h4>Breadboard (×1)</h4>
+                <p>Supports circuit assembly.</p>
+            </div>
+
+            <div class="component-card">
+                <img src="Jumper Wires.png" alt="Jumper Wires">
+                <h4>Jumper Wires</h4>
+                <p>Connects signal, power and ground lines.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONNECTIONS -->
+    <section class="section" id="connections">
+        <h2>Circuit Connections</h2>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Component / Terminal</th>
+                        <th>ESP32 Connection</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>DHT22 VCC / GND</td>
+                        <td>3.3V / GND</td>
+                        <td>Use a compatible module; check its data pull-up arrangement.</td>
+                    </tr>
+                    <tr>
+                        <td>DHT22 DATA</td>
+                        <td>GPIO4</td>
+                        <td>DHT22 selected in the sketch.</td>
+                    </tr>
+                    <tr>
+                        <td>Potentiometer outer terminals</td>
+                        <td>3.3V / GND</td>
+                        <td>Keep ADC voltage within the ESP32 input range.</td>
+                    </tr>
+                    <tr>
+                        <td>Potentiometer wiper</td>
+                        <td>GPIO35</td>
+                        <td>Process ADC input.</td>
+                    </tr>
+                    <tr>
+                        <td>LDR first terminal</td>
+                        <td>3.3V</td>
+                        <td>Upper leg of the divider.</td>
+                    </tr>
+                    <tr>
+                        <td>LDR second terminal / divider midpoint</td>
+                        <td>GPIO32</td>
+                        <td>Join to one end of the 10kΩ resistor.</td>
+                    </tr>
+                    <tr>
+                        <td>10kΩ resistor other end</td>
+                        <td>GND</td>
+                        <td>Lower leg of the divider.</td>
+                    </tr>
+                    <tr>
+                        <td>OLED SDA</td>
+                        <td>GPIO21</td>
+                        <td>I²C data.</td>
+                    </tr>
+                    <tr>
+                        <td>OLED SCL</td>
+                        <td>GPIO22</td>
+                        <td>I²C clock.</td>
+                    </tr>
+                    <tr>
+                        <td>OLED VCC / GND</td>
+                        <td>3.3V / GND</td>
+                        <td>Verify the module supply requirement.</td>
+                    </tr>
+                    <tr>
+                        <td>Green LED anode through 220Ω</td>
+                        <td>GPIO26</td>
+                        <td>LED cathode to GND.</td>
+                    </tr>
+                    <tr>
+                        <td>Red LED anode through 220Ω</td>
+                        <td>GPIO27</td>
+                        <td>LED cathode to GND.</td>
+                    </tr>
+                    <tr>
+                        <td>Passive buzzer signal / positive</td>
+                        <td>GPIO25</td>
+                        <td>Use a driver if required by its current rating.</td>
+                    </tr>
+                    <tr>
+                        <td>Buzzer negative / ground</td>
+                        <td>GND</td>
+                        <td>Common ground with ESP32.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- CIRCUIT -->
+    <section class="section" id="circuit">
+        <h2>Circuit Diagram</h2>
+        <img class="circuit-img" src="IoT Production Process Circuit.png" alt="IoT Production Process Deviation Monitoring and Alert System circuit diagram">
+    </section>
+
+    <!-- WORKING -->
+    <section class="section" id="working">
+        <h2>Working Principle</h2>
+
+        <div class="flow">
+            Read DHT22, Potentiometer and LDR
+            <br>↓<br>
+            Compare Readings with Configured Limits
+            <br>↓<br>
+            Update OLED and Web Dashboard
+            <br>↓<br>
+            NORMAL: Green LED ON
+            <br>↓<br>
+            Deviation: Red LED ON and Buzzer Sounds
+        </div>
+
+        <p>The sketch averages ten LDR ADC readings and uses 12-bit ADC values from 0 to 4095. Any out-of-range parameter or DHT read error triggers the deviation outputs. Limits are inclusive: only readings below the minimum or above the maximum cause a range deviation.</p>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Acceptable Range</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Temperature</td>
+                        <td>15.0–35.0 °C</td>
+                    </tr>
+                    <tr>
+                        <td>Humidity</td>
+                        <td>20.0–80.0%</td>
+                    </tr>
+                    <tr>
+                        <td>Process ADC</td>
+                        <td>100–3800</td>
+                    </tr>
+                    <tr>
+                        <td>LDR ADC</td>
+                        <td>100–4000 by default; adjustable on the dashboard</td>
+                    </tr>
+                    <tr>
+                        <td>Sampling interval</td>
+                        <td>Approximately 2 seconds</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- PROCEDURE -->
+    <section class="section" id="procedure">
+        <h2>Procedure</h2>
+
+        <ol>
+            <li>Assemble the circuit with power disconnected, following the connection table.</li>
+            <li>Select the correct ESP32 board and COM port in Arduino IDE.</li>
+            <li>Install U8g2 and the Adafruit DHT sensor library, including Adafruit Unified Sensor if requested.</li>
+            <li>Copy the complete sketch below into <code>Production_Process_Monitor.ino</code>.</li>
+            <li>Replace <code>YOUR_WIFI_SSID</code> and <code>YOUR_WIFI_PASSWORD</code> with the real network credentials.</li>
+            <li>Compile and upload the sketch, then open Serial Monitor at 115200 baud.</li>
+            <li>Open the printed IP address in a browser on the same accessible local network.</li>
+            <li>Observe temperature, humidity, Process ADC, LDR ADC and overall status.</li>
+            <li>Change the potentiometer position and the light falling on the LDR.</li>
+            <li>Set minimum and maximum acceptable LDR values, then click Apply LDR Limits. Minimum must be lower than maximum.</li>
+            <li>Check that NORMAL turns the green LED ON and that a deviation turns the red LED and buzzer ON.</li>
+        </ol>
+    </section>
+
+    <!-- EXPLORE THE CODE -->
+    <section class="section" id="code">
+        <p class="eyebrow">ESP32 Experiment · Code Review</p>
+        <h2 class="lesson-title">Explore the Code</h2>
+        <p class="intro">Click an explanation tab to highlight its matching source block. Copy Code copies the complete <code>Production_Process_Monitor.ino</code> sketch.</p>
+
+        <div class="code-layout">
+            <article class="code-panel">
+                <div class="code-top">
+                    <span class="filename">Production_Process_Monitor.ino</span>
+                    <button type="button" class="copy-button" onclick="copyCode()">Copy Code</button>
+                </div>
+
+                <div class="code-body" id="code-body">
+                    <code id="code-lines"></code>
+                </div>
+            </article>
+
+            <article class="guide">
+                <h2>Understand it step by step</h2>
+                <p>Select a tab to highlight the corresponding source section.</p>
+
+                <div class="steps" id="steps-list"></div>
+                <div class="explanation" id="explanation" aria-live="polite"></div>
+
+                <details>
+                    <summary>Check Your Understanding</summary>
+                    <p>LDR input: GPIO32. Process input: GPIO35. OLED SDA/SCL: GPIO21/GPIO22. Buzzer: GPIO25. Sliders change alarm limits, not the physical light level.</p>
+                </details>
+            </article>
+        </div>
+
+        <p class="tip"><strong>Readings:</strong> If the LDR remains at 0 or 4095, check the divider midpoint, 3.3V and GND. Applied limits are stored in RAM and return to their sketch defaults after restart.</p>
+    </section>
+
+    <!-- EXPECTED OUTPUT -->
+    <section class="section" id="output">
+        <h2>Expected Output</h2>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Condition</th>
+                        <th>Green LED</th>
+                        <th>Red LED</th>
+                        <th>Buzzer</th>
+                        <th>Dashboard</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>All readings within limits</td>
+                        <td>ON steadily</td>
+                        <td>OFF</td>
+                        <td>Silent</td>
+                        <td>NORMAL</td>
+                    </tr>
+                    <tr>
+                        <td>Any reading outside limits</td>
+                        <td>OFF</td>
+                        <td>ON</td>
+                        <td>Sounds</td>
+                        <td>PROCESS DEVIATION</td>
+                    </tr>
+                    <tr>
+                        <td>DHT read error</td>
+                        <td>OFF</td>
+                        <td>ON</td>
+                        <td>Sounds</td>
+                        <td>DHT SENSOR ERROR</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p>The OLED shows temperature, humidity, Process ADC and Light ADC. During a DHT error, it displays DHT SENSOR ERROR in place of the temperature/humidity values. Overall status and light classification appear on the web dashboard.</p>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section class="section" id="dashboard">
+        <h2>Dashboard</h2>
+
+        <div class="dashboard-image">
+            <img src="IoT Production Process Dashboard.png" alt="IoT Production Process Deviation Monitoring and Alert System dashboard">
+        </div>
+    </section>
+
+    <!-- RESULT -->
+    <section class="section" id="result">
+        <h2>Result</h2>
+        <p>The system demonstrates live process monitoring, adjustable LDR alarm thresholds and visual/audible deviation alerts. Sensor readings appear locally on the OLED and remotely on the ESP32-hosted web dashboard.</p>
+    </section>
+
+    <!-- WHAT YOU LEARN -->
+    <section class="section" id="learn">
+        <h2>What You Learn</h2>
+
+        <ul>
+            <li>Reading DHT22 temperature and humidity.</li>
+            <li>Using ESP32 ADC inputs and an LDR voltage divider.</li>
+            <li>Comparing sensor values with acceptable ranges.</li>
+            <li>Displaying values on an I²C OLED.</li>
+            <li>Hosting a web dashboard with JSON data.</li>
+            <li>Applying adjustable thresholds from browser controls.</li>
+            <li>Controlling LED indicators and a PWM buzzer.</li>
+        </ul>
+    </section>
+
+</main>
+
+<footer>
+    <strong>SIMUDIY Exploration Kit</strong>
+    <div>ESP32-Based IoT Production Process Deviation Monitoring and Alert System</div>
+</footer>
+
+<textarea id="python-program" hidden>
+#include &lt;WiFi.h&gt;
+#include &lt;WebServer.h&gt;
+#include &lt;Wire.h&gt;
+#include &lt;U8g2lib.h&gt;
+#include &lt;DHT.h&gt;
+#include &lt;esp_arduino_version.h&gt;
+// =====================================================
+// PHYSICAL ESP32 WIFI SETTINGS
+// =====================================================
+const char* WIFI_SSID = "YOUR_WIFI_SSID";
+const char* WIFI_PASSWORD = "YOUR_WIFI_PASSWORD";
+WebServer server(80);
+// =====================================================
+// PIN CONFIGURATION
+// =====================================================
+#define DHT_PIN       4
+#define DHT_TYPE      DHT22
+#define POT_PIN       35
+#define LDR_PIN       32
+#define BUZZER_PIN    25
+#define GREEN_LED_PIN 26
+#define RED_LED_PIN   27
+#define BUZZER_CHANNEL 0
+U8G2_SSD1306_128X64_NONAME_F_HW_I2C
+u8g2(U8G2_R0, U8X8_PIN_NONE);
+DHT dht(DHT_PIN, DHT_TYPE);
+// =====================================================
+// PROCESS LIMITS
+// =====================================================
+const float TEMP_MIN_C = 15.0;
+const float TEMP_MAX_C = 35.0;
+const float HUM_MIN_PCT = 20.0;
+const float HUM_MAX_PCT = 80.0;
+const int POT_MIN_RAW = 100;
+const int POT_MAX_RAW = 3800;
+// Adjustable LDR limits
+int LDR_MIN_RAW = 100;
+int LDR_MAX_RAW = 4000;
+// =====================================================
+// LIVE DATA
+// =====================================================
+float temperatureC = NAN;
+float humidityPct = NAN;
+int processRaw = 0;
+int lightRaw = 0;
+bool sensorError = false;
+bool deviation = false;
+bool buzzerReady = false;
+String statusText = "STARTING";
+String lightStatus = "READING";
+unsigned long lastSampleMs = 0;
+const unsigned long SAMPLE_INTERVAL_MS = 2000;
+// =====================================================
+// BUZZER PWM: CORE 2.x / 3.x
+// =====================================================
+void initializeBuzzer() {
+#if ESP_ARDUINO_VERSION_MAJOR &gt;= 3
+  buzzerReady = ledcAttach(BUZZER_PIN, 2000, 8);
+#else
+  buzzerReady = ledcSetup(BUZZER_CHANNEL, 2000, 8) &gt; 0;
+  if (buzzerReady) {
+    ledcAttachPin(BUZZER_PIN, BUZZER_CHANNEL);
+  }
+#endif
+  if (buzzerReady) {
+#if ESP_ARDUINO_VERSION_MAJOR &gt;= 3
+    ledcWriteTone(BUZZER_PIN, 0);
+#else
+    ledcWriteTone(BUZZER_CHANNEL, 0);
+#endif
+    Serial.println("Buzzer PWM initialized");
+  } else {
+    Serial.println("Buzzer PWM initialization failed");
+  }
+}
+void buzzerOn() {
+  if (!buzzerReady) return;
+#if ESP_ARDUINO_VERSION_MAJOR &gt;= 3
+  ledcWriteTone(BUZZER_PIN, 2000);
+#else
+  ledcWriteTone(BUZZER_CHANNEL, 2000);
+#endif
+}
+void buzzerOff() {
+  if (!buzzerReady) return;
+#if ESP_ARDUINO_VERSION_MAJOR &gt;= 3
+  ledcWriteTone(BUZZER_PIN, 0);
+#else
+  ledcWriteTone(BUZZER_CHANNEL, 0);
+#endif
+}
+// =====================================================
+// WEB DASHBOARD
+// =====================================================
+const char INDEX_HTML[] PROGMEM = R"HTML(
+&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+&lt;meta name="viewport" content="width=device-width,initial-scale=1"&gt;
+&lt;title&gt;Production Process Monitor&lt;/title&gt;
+&lt;style&gt;
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:#eef2f7;color:#172033
+}
+header{
+ background:#142b4a;color:white;
+ padding:20px 12px;text-align:center
+}
+main{max-width:900px;margin:20px auto;padding:0 14px}
+.status{
+ padding:16px;border-radius:12px;text-align:center;
+ font-weight:bold;font-size:19px;background:#fff1c2;color:#765000
+}
+.grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));
+ gap:12px;margin-top:15px
+}
+.card{
+ background:white;padding:18px;border-radius:12px;
+ box-shadow:0 3px 12px #0001
+}
+.label{color:#657187;font-size:14px}
+.value{font-size:26px;font-weight:bold;margin-top:10px}
+.panel{
+ background:white;padding:20px;margin-top:15px;
+ border-radius:12px;box-shadow:0 3px 12px #0001
+}
+input[type=range]{width:100%;cursor:pointer}
+.rangevalue{font-weight:bold;color:#1769aa}
+button{
+ border:0;border-radius:8px;padding:12px 16px;
+ background:#1769aa;color:white;font-size:15px;cursor:pointer
+}
+.note{font-size:13px;color:#657187;line-height:1.5}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header&gt;
+ &lt;h2&gt;Production Process Monitor&lt;/h2&gt;
+ &lt;div&gt;ESP32 Live IoT Dashboard&lt;/div&gt;
+&lt;/header&gt;
+&lt;main&gt;
+ &lt;div id="status" class="status"&gt;Connecting to ESP32...&lt;/div&gt;
+ &lt;div class="grid"&gt;
+  &lt;div class="card"&gt;
+   &lt;div class="label"&gt;Temperature&lt;/div&gt;
+   &lt;div id="temp" class="value"&gt;--&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="card"&gt;
+   &lt;div class="label"&gt;Humidity&lt;/div&gt;
+   &lt;div id="hum" class="value"&gt;--&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="card"&gt;
+   &lt;div class="label"&gt;Process ADC&lt;/div&gt;
+   &lt;div id="pot" class="value"&gt;--&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="card"&gt;
+   &lt;div class="label"&gt;LDR ADC&lt;/div&gt;
+   &lt;div id="ldr" class="value"&gt;--&lt;/div&gt;
+  &lt;/div&gt;
+ &lt;/div&gt;
+ &lt;div class="panel"&gt;
+  &lt;h3&gt;LDR Light Threshold Control&lt;/h3&gt;
+  &lt;p class="note"&gt;
+   Adjust the acceptable sensor reading range.
+   This changes the alarm limits, not the physical light intensity.
+  &lt;/p&gt;
+  &lt;label for="minSlider"&gt;Minimum acceptable LDR ADC&lt;/label&gt;
+  &lt;p class="rangevalue"&gt;&lt;span id="minValue"&gt;100&lt;/span&gt;&lt;/p&gt;
+  &lt;input id="minSlider" type="range" min="0" max="4095"
+         step="25" value="100"&gt;
+  &lt;br&gt;&lt;br&gt;
+  &lt;label for="maxSlider"&gt;Maximum acceptable LDR ADC&lt;/label&gt;
+  &lt;p class="rangevalue"&gt;&lt;span id="maxValue"&gt;4000&lt;/span&gt;&lt;/p&gt;
+  &lt;input id="maxSlider" type="range" min="0" max="4095"
+         step="25" value="4000"&gt;
+  &lt;br&gt;&lt;br&gt;
+  &lt;button onclick="applyLimits()"&gt;Apply LDR Limits&lt;/button&gt;
+  &lt;p id="message" class="note"&gt;Current settings are loaded from ESP32.&lt;/p&gt;
+  &lt;p&gt;Light classification: &lt;b id="lightStatus"&gt;Reading...&lt;/b&gt;&lt;/p&gt;
+ &lt;/div&gt;
+ &lt;p class="note"&gt;
+ Dashboard refreshes every 2 seconds. ADC readings range from 0 to 4095.
+ &lt;/p&gt;
+&lt;/main&gt;
+&lt;script&gt;
+const minSlider = document.getElementById('minSlider');
+const maxSlider = document.getElementById('maxSlider');
+minSlider.addEventListener('input', () =&gt; {
+ document.getElementById('minValue').textContent = minSlider.value;
+});
+maxSlider.addEventListener('input', () =&gt; {
+ document.getElementById('maxValue').textContent = maxSlider.value;
+});
+async function applyLimits(){
+ const min = Number(minSlider.value);
+ const max = Number(maxSlider.value);
+ if(min &gt;= max){
+  document.getElementById('message').textContent =
+    'Error: minimum must be lower than maximum.';
+  return;
+ }
+ try{
+  const response = await fetch(
+    '/limits?min=' + min + '&amp;max=' + max,
+    {cache:'no-store'}
+  );
+  const data = await response.json();
+  document.getElementById('message').textContent = data.message;
+  if(response.ok) updateData();
+ }catch(e){
+  document.getElementById('message').textContent =
+    'Failed to update. Check Wi-Fi connection.';
+ }
+}
+async function updateData(){
+ try{
+  const response = await fetch('/data', {cache:'no-store'});
+  const d = await response.json();
+  document.getElementById('temp').textContent =
+   d.temperature === null ? 'Sensor error' : d.temperature.toFixed(1)+' °C';
+  document.getElementById('hum').textContent =
+   d.humidity === null ? 'Sensor error' : d.humidity.toFixed(1)+' %';
+  document.getElementById('pot').textContent = d.processRaw;
+  document.getElementById('ldr').textContent = d.lightRaw;
+  document.getElementById('lightStatus').textContent = d.lightStatus;
+  const status = document.getElementById('status');
+  status.textContent = d.status;
+  status.style.background = d.deviation ? '#ffe0e0' : '#d9f7e5';
+  status.style.color = d.deviation ? '#9e1717' : '#126337';
+  // Update sliders when the user is not adjusting them.
+  if(document.activeElement !== minSlider){
+   minSlider.value = d.ldrMin;
+   document.getElementById('minValue').textContent = d.ldrMin;
+  }
+  if(document.activeElement !== maxSlider){
+   maxSlider.value = d.ldrMax;
+   document.getElementById('maxValue').textContent = d.ldrMax;
+  }
+ }catch(e){
+  document.getElementById('status').textContent =
+   'Waiting for ESP32 data...';
+ }
+}
+updateData();
+setInterval(updateData, 2000);
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+)HTML";
+// =====================================================
+// SENSOR READING AND DEVIATION CHECK
+// =====================================================
+void sampleSensors() {
+  float h = dht.readHumidity();
+  float t = dht.readTemperature();
+  sensorError = isnan(h) || isnan(t);
+  if (!sensorError) {
+    humidityPct = h;
+    temperatureC = t;
+  }
+  processRaw = analogRead(POT_PIN);
+  // Average 10 readings for a steadier LDR value
+  long total = 0;
+  for (int i = 0; i &lt; 10; i++) {
+    total += analogRead(LDR_PIN);
+    delay(2);
+  }
+  lightRaw = total / 10;
+  bool temperatureBad = false;
+  bool humidityBad = false;
+  if (!sensorError) {
+    temperatureBad =
+      temperatureC &lt; TEMP_MIN_C || temperatureC &gt; TEMP_MAX_C;
+    humidityBad =
+      humidityPct &lt; HUM_MIN_PCT || humidityPct &gt; HUM_MAX_PCT;
+  }
+  bool processBad =
+    processRaw &lt; POT_MIN_RAW || processRaw &gt; POT_MAX_RAW;
+  bool lightBad =
+    lightRaw &lt; LDR_MIN_RAW || lightRaw &gt; LDR_MAX_RAW;
+  if (lightRaw &lt; LDR_MIN_RAW) {
+    lightStatus = "LIGHT TOO LOW";
+  } else if (lightRaw &gt; LDR_MAX_RAW) {
+    lightStatus = "LIGHT TOO HIGH";
+  } else {
+    lightStatus = "LIGHT NORMAL";
+  }
+  deviation = sensorError || temperatureBad ||
+              humidityBad || processBad || lightBad;
+  if (sensorError) {
+    statusText = "DHT SENSOR ERROR";
+  } else if (deviation) {
+    statusText = "PROCESS DEVIATION";
+  } else {
+    statusText = "NORMAL";
+  }
+  digitalWrite(GREEN_LED_PIN, deviation ? LOW : HIGH);
+  digitalWrite(RED_LED_PIN, deviation ? HIGH : LOW);
+  if (deviation) buzzerOn();
+  else buzzerOff();
+  Serial.println("------------------------------");
+  if (sensorError) {
+    Serial.println("DHT sensor error");
+  } else {
+    Serial.printf("Temperature: %.1f C\n", temperatureC);
+    Serial.printf("Humidity: %.1f %%\n", humidityPct);
+  }
+  Serial.printf("Process ADC: %d\n", processRaw);
+  Serial.printf("LDR ADC: %d\n", lightRaw);
+  Serial.printf("LDR limits: %d to %d\n", LDR_MIN_RAW, LDR_MAX_RAW);
+  Serial.printf("Light status: %s\n", lightStatus.c_str());
+  Serial.printf("Overall status: %s\n", statusText.c_str());
+}
+// =====================================================
+// OLED
+// =====================================================
+void updateOLED() {
+  char line[32];
+  u8g2.clearBuffer();
+  u8g2.setFont(u8g2_font_6x10_tf);
+  u8g2.drawStr(0, 10, "PRODUCTION MONITOR");
+  u8g2.drawHLine(0, 13, 128);
+  if (sensorError) {
+    u8g2.drawStr(0, 24, "DHT SENSOR ERROR");
+  } else {
+    snprintf(line, sizeof(line), "Temp: %.1f C", temperatureC);
+    u8g2.drawStr(0, 24, line);
+    snprintf(line, sizeof(line), "Humidity: %.1f%%", humidityPct);
+    u8g2.drawStr(0, 35, line);
+  }
+  snprintf(line, sizeof(line), "Process: %d", processRaw);
+  u8g2.drawStr(0, 46, line);
+  snprintf(line, sizeof(line), "Light: %d", lightRaw);
+  u8g2.drawStr(0, 56, line);
+  u8g2.sendBuffer();
+}
+// =====================================================
+// WEB HANDLERS
+// =====================================================
+void handleRoot() {
+  server.send_P(200, "text/html", INDEX_HTML);
+}
+void handleData() {
+  String json = "{";
+  json += "\"temperature\":";
+  json += sensorError ? "null" : String(temperatureC, 1);
+  json += ",\"humidity\":";
+  json += sensorError ? "null" : String(humidityPct, 1);
+  json += ",\"processRaw\":" + String(processRaw);
+  json += ",\"lightRaw\":" + String(lightRaw);
+  json += ",\"ldrMin\":" + String(LDR_MIN_RAW);
+  json += ",\"ldrMax\":" + String(LDR_MAX_RAW);
+  json += ",\"lightStatus\":\"" + lightStatus + "\"";
+  json += ",\"deviation\":";
+  json += deviation ? "true" : "false";
+  json += ",\"status\":\"" + statusText + "\"}";
+  server.send(200, "application/json", json);
+}
+void handleLimits() {
+  if (!server.hasArg("min") || !server.hasArg("max")) {
+    server.send(400, "application/json",
+                "{\"message\":\"Missing LDR limits\"}");
+    return;
+  }
+  int newMin = server.arg("min").toInt();
+  int newMax = server.arg("max").toInt();
+  if (newMin &lt; 0 || newMax &gt; 4095 || newMin &gt;= newMax) {
+    server.send(400, "application/json",
+                "{\"message\":\"Invalid limits\"}");
+    return;
+  }
+  LDR_MIN_RAW = newMin;
+  LDR_MAX_RAW = newMax;
+  sampleSensors();
+  updateOLED();
+  server.send(200, "application/json",
+              "{\"message\":\"LDR limits applied successfully\"}");
+}
+// =====================================================
+// WIFI
+// =====================================================
+void connectWiFi() {
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  Serial.print("Connecting to Wi-Fi");
+  unsigned long start = millis();
+  while (WiFi.status() != WL_CONNECTED &amp;&amp;
+         millis() - start &lt; 15000) {
+    delay(300);
+    Serial.print(".");
+  }
+  Serial.println();
+  if (WiFi.status() == WL_CONNECTED) {
+    Serial.println("Wi-Fi connected!");
+    Serial.print("Open this IP in your browser: ");
+    Serial.println(WiFi.localIP());
+  } else {
+    Serial.println("Wi-Fi connection failed. Check credentials.");
+  }
+}
+// =====================================================
+// SETUP
+// =====================================================
+void setup() {
+  Serial.begin(115200);
+  pinMode(GREEN_LED_PIN, OUTPUT);
+  pinMode(RED_LED_PIN, OUTPUT);
+  pinMode(BUZZER_PIN, OUTPUT);
+  digitalWrite(GREEN_LED_PIN, LOW);
+  digitalWrite(RED_LED_PIN, LOW);
+  digitalWrite(BUZZER_PIN, LOW);
+  analogReadResolution(12);
+  Wire.begin(21, 22);
+  u8g2.begin();
+  dht.begin();
+  initializeBuzzer();
+  u8g2.clearBuffer();
+  u8g2.setFont(u8g2_font_6x10_tf);
+  u8g2.drawStr(0, 20, "Production Monitor");
+  u8g2.drawStr(0, 36, "Starting...");
+  u8g2.sendBuffer();
+  connectWiFi();
+  server.on("/", HTTP_GET, handleRoot);
+  server.on("/data", HTTP_GET, handleData);
+  server.on("/limits", HTTP_GET, handleLimits);
+  server.begin();
+  Serial.println("HTTP server started on port 80");
+  sampleSensors();
+  updateOLED();
+  lastSampleMs = millis();
+}
+// =====================================================
+// LOOP
+// =====================================================
+void loop() {
+  server.handleClient();
+  if (millis() - lastSampleMs &gt;= SAMPLE_INTERVAL_MS) {
+    lastSampleMs = millis();
+    sampleSensors();
+    updateOLED();
+  }
+  delay(5);
+}
+</textarea>
+
+<script>
+const program = document
+    .getElementById("python-program")
+    .value
+    .trim();
+
+const lines = program.split("\n");
+
+const steps = [
+    {
+        number: "01",
+        title: "Libraries and Wi-Fi",
+        marker: "#include <WiFi.h>",
+        text: "Loads libraries and configures editable Wi-Fi credentials."
+    },
+    {
+        number: "02",
+        title: "Pins and Devices",
+        marker: "#define DHT_PIN       4",
+        text: "Assigns sensor, ADC, OLED, LED and buzzer connections."
+    },
+    {
+        number: "03",
+        title: "Limits and Live Data",
+        marker: "const float TEMP_MIN_C = 15.0;",
+        text: "Defines acceptable ranges and live state variables."
+    },
+    {
+        number: "04",
+        title: "Buzzer PWM",
+        marker: "void initializeBuzzer() {",
+        text: "Supports buzzer tone output for ESP32 core 2.x and 3.x."
+    },
+    {
+        number: "05",
+        title: "Web Dashboard",
+        marker: 'const char INDEX_HTML[] PROGMEM = R"HTML(',
+        text: "Defines the dashboard cards, LDR controls and automatic updates."
+    },
+    {
+        number: "06",
+        title: "Sensors and Alerts",
+        marker: "void sampleSensors() {",
+        text: "Reads sensors, averages LDR readings and controls deviation outputs."
+    },
+    {
+        number: "07",
+        title: "OLED Display",
+        marker: "void updateOLED() {",
+        text: "Draws the latest readings or DHT error on the OLED."
+    },
+    {
+        number: "08",
+        title: "Web Handlers",
+        marker: "void handleRoot() {",
+        text: "Serves the page and JSON readings, and accepts valid LDR limits."
+    },
+    {
+        number: "09",
+        title: "Connect Wi-Fi",
+        marker: "void connectWiFi() {",
+        text: "Connects to the configured network and prints the IP address."
+    },
+    {
+        number: "10",
+        title: "Setup",
+        marker: "void setup() {",
+        text: "Initializes devices, web routes and the first readings."
+    },
+    {
+        number: "11",
+        title: "Main Loop",
+        marker: "void loop() {",
+        text: "Handles browser requests and samples every two seconds."
+    }
+];
+
+function escapeHtml(value) {
+    return value
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+}
+
+function displayCode() {
+    const container = document.getElementById("code-lines");
+
+    container.innerHTML = lines.map(function(line, index) {
+        return (
+            '<span class="code-line" id="line-' + (index + 1) + '">' +
+                '<span class="line-number">' + (index + 1) + '</span>' +
+                '<span>' + escapeHtml(line) + '</span>' +
+            '</span>'
+        );
+    }).join("");
+}
+
+const ranges = steps.map(function(step, index) {
+    const start = lines.indexOf(step.marker);
+
+    const next = index + 1 < steps.length
+        ? lines.indexOf(steps[index + 1].marker)
+        : lines.length;
+
+    const end = next - 1;
+
+    return {
+        start: start,
+        end: end,
+        valid: start >= 0 && end >= start
+    };
+});
+
+function createSteps() {
+    const container = document.getElementById("steps-list");
+
+    steps.forEach(function(step, index) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "step";
+
+        const number = document.createElement("span");
+        number.className = "step-number";
+        number.textContent = step.number;
+
+        const title = document.createElement("span");
+        title.textContent = step.title;
+
+        button.append(number, title);
+
+        button.addEventListener("click", function() {
+            showStep(index);
+        });
+
+        container.appendChild(button);
+    });
+}
+
+function showStep(index) {
+    document.querySelectorAll(".step").forEach(function(button, i) {
+        button.classList.toggle("active", i === index);
+    });
+
+    document.querySelectorAll(".code-line").forEach(function(line) {
+        line.classList.remove("selected");
+    });
+
+    const step = steps[index];
+    const range = ranges[index];
+    const explanation = document.getElementById("explanation");
+
+    explanation.replaceChildren();
+
+    const heading = document.createElement("h3");
+    heading.textContent = (index + 1) + ". " + step.title;
+
+    const paragraph = document.createElement("p");
+    paragraph.textContent = step.text;
+
+    explanation.append(heading, paragraph);
+
+    if (!range.valid) {
+        paragraph.textContent = "Matching code markers not found.";
+        return;
+    }
+
+    for (let i = range.start; i <= range.end; i++) {
+        const element = document.getElementById("line-" + (i + 1));
+
+        if (element) {
+            element.classList.add("selected");
+        }
+    }
+
+    const firstLine = document.getElementById("line-" + (range.start + 1));
+    const codeBody = document.getElementById("code-body");
+
+    if (firstLine && codeBody) {
+        const offset =
+            firstLine.getBoundingClientRect().top -
+            codeBody.getBoundingClientRect().top;
+
+        codeBody.scrollTo({
+            top: codeBody.scrollTop + offset - 20,
+            behavior: "smooth"
+        });
+    }
+}
+
+async function copyCode() {
+    const button = document.querySelector(".copy-button");
+
+    function copied() {
+        button.textContent = "Copied!";
+
+        setTimeout(function() {
+            button.textContent = "Copy Code";
+        }, 1500);
+    }
+
+    function fallback() {
+        const field = document.createElement("textarea");
+        field.value = program;
+        field.style.position = "fixed";
+        field.style.opacity = "0";
+
+        document.body.appendChild(field);
+        field.select();
+
+        let success = false;
+
+        try {
+            success = document.execCommand("copy");
+        } catch (error) {
+            success = false;
+        }
+
+        field.remove();
+
+        if (success) {
+            copied();
+        } else {
+            button.textContent = "Copy failed";
+        }
+    }
+
+    if (navigator.clipboard && window.isSecureContext) {
+        try {
+            await navigator.clipboard.writeText(program);
+            copied();
+        } catch (error) {
+            fallback();
+        }
+    } else {
+        fallback();
+    }
+}
+
+displayCode();
+createSteps();
+showStep(0);
+</script>
+
+</body>
+</html>
