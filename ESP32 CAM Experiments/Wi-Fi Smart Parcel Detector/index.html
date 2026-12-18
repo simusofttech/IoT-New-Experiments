@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wi-Fi Smart Parcel Detector</title>
+
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#f4f7fb;color:#222;font:16px/1.7 Arial,Helvetica,sans-serif}
+
+/* HEADER */
+.header{position:relative;display:flex;flex-direction:column;min-height:230px;padding:25px 0 0;background:#2563eb;color:white;text-align:center}
+.header-logo{position:absolute;top:15px;left:20px;width:135px;max-height:75px;height:auto;padding:5px;background:white;border-radius:5px;object-fit:contain}
+.header-content{margin:auto 0;padding:35px 165px}
+.header h1{margin:0 0 8px;font-size:34px}
+.header p{margin:0;font-size:17px}
+.header-buttons{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:12px 25px;background:rgba(0,0,0,.12)}
+.header-left-buttons,.header-right-buttons{display:flex;align-items:center;gap:10px}
+.header-nav-btn{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:9px 14px;background:white;color:#1e3a8a;border:1px solid #dbeafe;border-radius:7px;font-size:13px;font-weight:bold;text-decoration:none;white-space:nowrap}
+.header-nav-btn:hover{background:#dbeafe}
+.home-icon-btn{width:40px;height:38px;padding:8px}
+.home-icon-btn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* NAVIGATION */
+nav{position:sticky;top:0;z-index:20;display:flex;justify-content:center;flex-wrap:wrap;gap:16px;padding:13px 15px;background:white;border-bottom:1px solid #ddd}
+nav a{color:#1e3a8a;text-decoration:none;font-size:14px;font-weight:bold}
+nav a:hover{color:#2563eb}
+
+/* MAIN CONTENT */
+.container{width:90%;max-width:1050px;margin:35px auto}
+.section{margin-bottom:24px;padding:28px;background:white;border:1px solid #ddd;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.06);scroll-margin-top:100px}
+.section h2{margin:0 0 18px;padding-bottom:8px;color:#1e3a8a;font-size:25px;border-bottom:2px solid #dbeafe}
+.section h3{color:#1e3a8a}
+ul,ol{padding-left:24px}
+li{margin-bottom:8px}
+
+/* THUMBNAIL */
+.project-thumbnail{text-align:center;padding:20px}
+.project-thumbnail img{display:block;width:100%;max-width:760px;max-height:420px;height:auto;margin:0 auto;object-fit:contain;border-radius:10px}
+
+/* COMPONENTS */
+.components-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:20px}
+.component-card{flex:0 0 calc((100% - 60px) / 4);min-width:0;padding:20px;background:white;border:1px solid #e2e8f0;border-radius:12px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.component-card img{display:block;width:100%;max-width:180px;height:140px;margin:0 auto 15px;object-fit:contain}
+.component-card h4{margin:0 0 8px;color:#1e3a8a;font-size:17px}
+.component-card p{margin:0;color:#475569;font-size:14px}
+
+/* TABLES */
+.table-wrap{overflow-x:auto}
+table{width:100%;min-width:600px;border-collapse:collapse}
+th,td{padding:12px;border:1px solid #ddd;text-align:left}
+th{background:#2563eb;color:white}
+tr:nth-child(even){background:#f8fafc}
+.note{margin-top:15px;padding:14px 16px;background:#eff6ff;border-left:5px solid #2563eb;border-radius:6px}
+
+/* CIRCUIT AND WORKING */
+.circuit-img{display:block;width:100%;max-width:760px;height:auto;margin:20px auto;padding:10px;border:1px solid #e2e8f0;border-radius:10px;object-fit:contain}
+.flow{text-align:center;color:#1e3a8a;font-size:18px;font-weight:bold;line-height:2}
+.flow-step{padding:5px 10px}
+.flow-arrow{color:#2563eb;font-size:22px}
+
+/* CODE EXPLORER */
+.eyebrow{margin:0 0 4px;color:#2563eb;font-size:13px;font-weight:bold;letter-spacing:.08em;text-transform:uppercase}
+.lesson-title{margin:0 0 8px!important;padding:0!important;border:0!important;color:#1e3a8a!important;font-size:32px!important}
+.intro{margin:0 0 22px;color:#526875}
+.code-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:20px;align-items:start}
+.code-panel{min-width:0;overflow:hidden;background:white;border:1px solid #bfdbfe;border-radius:14px;box-shadow:0 4px 14px rgba(37,99,235,.10)}
+.code-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:15px 20px;background:#2563eb;color:white}
+.filename{font:bold 14px Consolas,Monaco,monospace;overflow-wrap:anywhere}
+.copy-button{min-height:40px;padding:8px 14px;background:white;color:#2563eb;border:1px solid #bfdbfe;border-radius:8px;font-weight:bold;cursor:pointer}
+.copy-button:hover{background:#eff6ff}
+.code-body{height:600px;padding:16px 0;overflow:auto;background:white}
+.code-line{display:flex;min-width:max-content;min-height:24px;padding-right:20px;white-space:pre;font:13px/24px Consolas,Monaco,monospace;color:#1e293b;border-bottom:1px solid #f1f5f9}
+.code-line.selected{background:#dbeafe;box-shadow:inset 4px 0 #2563eb}
+.line-number{min-width:52px;padding-right:15px;color:#64748b;text-align:right;user-select:none}
+
+/* CODE EXPLANATION */
+.guide{min-width:0;padding:22px;background:white;border:1px solid #dce6e9;border-radius:14px}
+.guide h2{margin:0 0 8px;padding:0;border:0;font-size:21px}
+.guide>p{color:#526875}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}
+.step{display:flex;align-items:center;gap:8px;min-height:65px;padding:10px;background:white;color:#1e3a8a;border:1px solid #dce6e9;border-radius:9px;font-size:13px;font-weight:bold;text-align:left;cursor:pointer}
+.step:hover{border-color:#60a5fa}
+.step.active{background:#eff6ff;border-color:#60a5fa}
+.step-number{color:#2563eb;font-size:12px;flex-shrink:0}
+.explanation{min-height:130px;padding:16px;background:#eff6ff;border-radius:9px}
+.explanation h3{margin:0 0 7px;color:#1e3a8a;font-size:17px}
+.explanation p{margin:0;color:#526875}
+.guide details{margin-top:15px;border-top:1px solid #dce6e9}
+.guide summary{padding:13px 0;color:#2563eb;font-weight:bold;cursor:pointer}
+.tip{margin-top:20px;padding:14px 17px;background:#eff6ff;border-radius:9px}
+
+/* EXPECTED OUTPUT */
+.output-box{margin:15px 0;padding:16px;background:#f8fafc;border:1px solid #dbeafe;border-radius:9px}
+.output-box pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.8 Consolas,Monaco,monospace}
+
+/* DASHBOARD */
+.dashboard-image{display:flex;justify-content:center;align-items:center;width:100%;padding:20px}
+.dashboard-image img{display:block;width:100%;max-width:550px;height:auto;margin:0 auto;object-fit:contain;border-radius:10px}
+
+/* FOOTER */
+footer{text-align:center;padding:25px 20px;background:#0f172a;color:#cbd5e1}
+footer strong{color:white}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+    .header-content{padding:65px 20px 35px}
+    .component-card{flex-basis:calc((100% - 20px) / 2)}
+}
+
+@media(max-width:850px){
+    .code-layout{grid-template-columns:1fr}
+    .code-body{height:450px}
+}
+
+@media(max-width:600px){
+    .header{padding:15px 0 0}
+    .header-logo{top:12px;left:12px;width:95px;max-height:60px}
+    .header-content{padding:85px 12px 25px}
+    .header h1{font-size:25px}
+    .header p{font-size:15px}
+    .header-buttons{padding:10px 8px;gap:8px}
+    .header-left-buttons,.header-right-buttons{gap:5px}
+    .header-nav-btn{min-height:36px;padding:8px 7px;font-size:11px}
+    .home-icon-btn{width:36px;height:36px;padding:7px}
+    .container{width:92%}
+    .section{padding:20px}
+    .steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .components-grid{gap:10px}
+    .component-card{flex-basis:calc((100% - 10px) / 2);padding:10px}
+    .component-card img{height:100px}
+    nav{gap:11px}
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header class="header">
+
+    <img src="../../Simusoft logo white background.jpeg"
+         alt="SimuSoft Company Logo"
+         class="header-logo">
+
+    <div class="header-content">
+        <h1>SIMUDIY Exploration Kit</h1>
+        <p>Wi-Fi Smart Parcel Detector</p>
+    </div>
+
+    <div class="header-buttons">
+
+        <div class="header-left-buttons">
+
+            <a href="../index.html" class="header-nav-btn">← Back</a>
+
+            <a href="../../index.html"
+               class="header-nav-btn home-icon-btn"
+               title="Home"
+               aria-label="Home">
+
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 10.5L12 3l9 7.5"></path>
+                    <path d="M5 9.5V21h14V9.5"></path>
+                    <path d="M9 21v-7h6v7"></path>
+                </svg>
+
+            </a>
+
+        </div>
+
+        <div class="header-right-buttons">
+
+            <a href="../../Arduino Experiments/index.html"
+               class="header-nav-btn">Arduino</a>
+
+            <a href="../../ESP32 CAM Experiments/index.html"
+               class="header-nav-btn">ESP</a>
+
+            <a href="../../R-Pi Experiments/index.html"
+               class="header-nav-btn">R-Pi</a>
+
+        </div>
+
+    </div>
+
+</header>
+
+
+<!-- NAVIGATION -->
+<nav>
+
+    <a href="../index.html">← ESP32 Experiments</a>
+    <a href="#aim">Aim</a>
+    <a href="#about">About</a>
+    <a href="#components">Components</a>
+    <a href="#connections">Connections</a>
+    <a href="#circuit">Circuit</a>
+    <a href="#working">Working</a>
+    <a href="#procedure">Procedure</a>
+    <a href="#code">Code</a>
+    <a href="#output">Output</a>
+    <a href="#dashboard">Dashboard</a>
+    <a href="#result">Result</a>
+    <a href="#learn">Learn</a>
+
+</nav>
+
+
+<main class="container">
+
+
+<!-- THUMBNAIL -->
+<section class="section project-thumbnail">
+
+    <img src="Wi-Fi Smart Parcel Detector.png"
+         alt="Wi-Fi Smart Parcel Detector">
+
+</section>
+
+
+<!-- AIM -->
+<section class="section" id="aim">
+
+    <h2>Aim</h2>
+
+    <p>
+        To detect the presence of a parcel using an ESP32-DevKitC
+        and an FSR402 force-sensitive resistor, and display the
+        detection status on an OLED and a live Wi-Fi dashboard.
+    </p>
+
+</section>
+
+
+<!-- ABOUT -->
+<section class="section" id="about">
+
+    <h2>About the Experiment</h2>
+
+    <p>
+        The Wi-Fi Smart Parcel Detector uses an FSR402 force-sensitive
+        resistor to detect whether a parcel is placed on a platform.
+        The ESP32 reads the sensor through a voltage-divider circuit
+        and compares the analog reading with a predefined threshold.
+    </p>
+
+    <p>
+        The OLED displays the current parcel status, ADC reading and
+        relative force percentage. The ESP32 also hosts a Wi-Fi dashboard
+        that allows users to monitor the parcel status through a web browser.
+    </p>
+
+</section>
+
+
+<!-- COMPONENTS -->
+<section class="section" id="components">
+
+    <h2>Components Required</h2>
+
+    <div class="components-grid">
+
+        <div class="component-card">
+            <img src="ESP32 DevKit.png" alt="ESP32 DevKitC ×1">
+            <h4>ESP32 DevKitC ×1</h4>
+            <p>Reads the sensor and hosts the Wi-Fi dashboard.</p>
+        </div>
+
+        <div class="component-card">
+            <img src="FSR402.png" alt="FSR402 Force Sensor ×1">
+            <h4>FSR402 Force Sensor ×1</h4>
+            <p>Detects force applied by a parcel.</p>
+        </div>
+
+        <div class="component-card">
+            <img src="10k ohm resistor.png" alt="10 kΩ Resistor ×1">
+            <h4>10 kΩ Resistor ×1</h4>
+            <p>Forms a voltage-divider circuit with the FSR.</p>
+        </div>
+
+        <div class="component-card">
+            <img src="OLED.png" alt="SSD1306 OLED 128×64 ×1">
+            <h4>SSD1306 OLED 128×64 ×1</h4>
+            <p>Displays parcel status and sensor readings.</p>
+        </div>
+
+        <div class="component-card">
+            <img src="Breadboard.png" alt="Breadboard ×1">
+            <h4>Breadboard ×1</h4>
+            <p>Supports circuit assembly and wiring.</p>
+        </div>
+
+        <div class="component-card">
+            <img src="Jumper Wires.png" alt="Jumper Wires">
+            <h4>Jumper Wires</h4>
+            <p>Connects the electronic components.</p>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- CONNECTIONS -->
+<section class="section" id="connections">
+
+    <h2>Circuit Connections</h2>
+
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Component / Pin</th>
+                    <th>ESP32 Connection</th>
+                    <th>Purpose</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr>
+                    <td>FSR402 Terminal 1</td>
+                    <td>3.3V</td>
+                    <td>Sensor supply</td>
+                </tr>
+
+                <tr>
+                    <td>FSR402 Terminal 2</td>
+                    <td>GPIO34 and one end of 10 kΩ resistor</td>
+                    <td>Analog sensor input</td>
+                </tr>
+
+                <tr>
+                    <td>10 kΩ Resistor Other End</td>
+                    <td>GND</td>
+                    <td>Voltage-divider lower leg</td>
+                </tr>
+
+                <tr>
+                    <td>OLED VCC</td>
+                    <td>3.3V</td>
+                    <td>Power supply</td>
+                </tr>
+
+                <tr>
+                    <td>OLED GND</td>
+                    <td>GND</td>
+                    <td>Common ground</td>
+                </tr>
+
+                <tr>
+                    <td>OLED SDA</td>
+                    <td>GPIO21</td>
+                    <td>I²C data</td>
+                </tr>
+
+                <tr>
+                    <td>OLED SCL</td>
+                    <td>GPIO22</td>
+                    <td>I²C clock</td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="note">
+        Connect the 10 kΩ resistor between the GPIO34 junction and GND.
+        Power off the ESP32 before making connections.
+    </div>
+
+</section>
+
+
+<!-- CIRCUIT -->
+<section class="section" id="circuit">
+
+    <h2>Circuit Diagram</h2>
+
+    <img class="circuit-img"
+         src="Wi-Fi Smart Parcel Detector Circuit.png"
+         alt="Wi-Fi Smart Parcel Detector Circuit Diagram">
+
+</section>
+
+
+<!-- WORKING -->
+<section class="section" id="working">
+
+    <h2>Working Principle</h2>
+
+    <div class="flow">
+
+        Read FSR402 Sensor
+
+        <br>↓<br>
+
+        Convert ADC Reading to Relative Force Percentage
+
+        <br>↓<br>
+
+        Compare Reading with Detection Threshold
+
+        <br>↓<br>
+
+        Detect Parcel Presence
+
+        <br>↓<br>
+
+        Update OLED Display
+
+        <br>↓<br>
+
+        Update Live Wi-Fi Dashboard
+
+    </div>
+
+    <p>
+        When a parcel is placed on the FSR402, its resistance decreases
+        and the analog voltage at GPIO34 increases. The ESP32 compares
+        the analog value with the detection threshold. If the reading
+        exceeds the threshold, the parcel is detected; otherwise,
+        the platform is considered empty.
+    </p>
+
+    <p>
+        The relative force percentage is calculated from the ADC
+        reading and is not a calibrated measurement of force or weight.
+    </p>
+
+</section>
+
+
+<!-- PROCEDURE -->
+<section class="section" id="procedure">
+
+    <h2>Procedure</h2>
+
+    <ol>
+
+        <li>Connect the FSR402 and 10 kΩ resistor to the ESP32 as shown in the circuit diagram.</li>
+
+        <li>Connect the SSD1306 OLED display using GPIO21 and GPIO22.</li>
+
+        <li>Open Arduino IDE and install the ESP32 board package.</li>
+
+        <li>Install the U8g2 library using Library Manager.</li>
+
+        <li>Copy the complete program provided below.</li>
+
+        <li>Enter your Wi-Fi network name and password in the program.</li>
+
+        <li>Select the appropriate ESP32 board and COM port.</li>
+
+        <li>Verify and upload the program.</li>
+
+        <li>Open Serial Monitor at a baud rate of 115200.</li>
+
+        <li>Note the IP address displayed in the Serial Monitor.</li>
+
+        <li>Open the IP address in a browser connected to the same Wi-Fi network.</li>
+
+        <li>Record the ADC readings with and without a parcel.</li>
+
+        <li>Adjust the detection threshold in the program and upload again if required.</li>
+
+        <li>Place and remove the parcel to observe the OLED and dashboard output.</li>
+
+    </ol>
+
+</section>
+
+
+<!-- CODE -->
+<section class="section" id="code">
+
+    <p class="eyebrow">ESP32 Experiment · Code Review</p>
+
+    <h2 class="lesson-title">Explore the Code</h2>
+
+    <p class="intro">
+        Click an explanation tab to highlight its matching Arduino
+        source block. Use the Copy Code button to copy the complete
+        <code>WiFi_Smart_Parcel_Detector.ino</code> program.
+    </p>
+
+    <div class="code-layout">
+
+        <article class="code-panel">
+
+            <div class="code-top">
+
+                <span class="filename">
+                    WiFi_Smart_Parcel_Detector.ino
+                </span>
+
+                <button type="button"
+                        class="copy-button"
+                        onclick="copyCode()">
+                    Copy Code
+                </button>
+
+            </div>
+
+            <div class="code-body" id="code-body">
+
+                <code id="code-lines"></code>
+
+            </div>
+
+        </article>
+
+        <article class="guide">
+
+            <h2>Understand it step by step</h2>
+
+            <p>Select a tab to highlight the corresponding source section.</p>
+
+            <div class="steps" id="steps-list"></div>
+
+            <div class="explanation"
+                 id="explanation"
+                 aria-live="polite">
+            </div>
+
+            <details>
+
+                <summary>Check Your Understanding</summary>
+
+                <p>
+                    FSR input: GPIO34.
+                    OLED SDA: GPIO21.
+                    OLED SCL: GPIO22.
+                    ADC range: 0–4095.
+                    A parcel is detected when the ADC value
+                    exceeds the configured threshold.
+                </p>
+
+            </details>
+
+        </article>
+
+    </div>
+
+    <p class="tip">
+        <strong>Calibration:</strong>
+        The initial detection threshold is 1000.
+        Adjust this value according to the actual sensor readings
+        obtained with an empty and loaded platform.
+    </p>
+
+</section>
+
+
+<!-- OUTPUT -->
+<section class="section" id="output">
+
+    <h2>Expected Output</h2>
+
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>Condition</th>
+                    <th>Example ADC Value</th>
+                    <th>OLED Display</th>
+                    <th>Dashboard Status</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                <tr>
+                    <td>Parcel Not Present</td>
+                    <td>445</td>
+                    <td>PLATFORM EMPTY</td>
+                    <td>PLATFORM EMPTY</td>
+                </tr>
+
+                <tr>
+                    <td>Parcel Present</td>
+                    <td>2510</td>
+                    <td>PARCEL FOUND</td>
+                    <td>PARCEL DETECTED</td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="output-box">
+        <pre>FSR: 445 | Force: 10% | Status: PLATFORM EMPTY
+FSR: 2510 | Force: 61% | Status: PARCEL DETECTED</pre>
+    </div>
+
+    <p>
+        The above values are examples. Actual readings depend
+        on the applied force and sensor mounting.
+    </p>
+
+</section>
+
+
+<!-- DASHBOARD -->
+<section class="section" id="dashboard">
+
+    <h2>Dashboard</h2>
+
+    <div class="dashboard-image">
+
+        <img src="Wi-Fi Smart Parcel Detector Dashboard.png"
+             alt="Wi-Fi Smart Parcel Detector Dashboard">
+
+    </div>
+
+    <p>
+        The Wi-Fi dashboard displays the parcel detection status,
+        relative force level, FSR sensor value, detection threshold
+        and online indicator. The readings are automatically
+        updated every 500 milliseconds. The image is an
+        illustrative preview using example readings.
+    </p>
+
+</section>
+
+
+<!-- RESULT -->
+<section class="section" id="result">
+
+    <h2>Result</h2>
+
+    <p>
+        The experiment demonstrates the detection of a parcel using
+        an FSR402 force sensor and ESP32. The parcel status and
+        sensor readings are displayed on the OLED and can be
+        monitored wirelessly through the web dashboard.
+    </p>
+
+</section>
+
+
+<!-- LEARN -->
+<section class="section" id="learn">
+
+    <h2>What You Learn</h2>
+
+    <ul>
+
+        <li>Working of an FSR402 force-sensitive resistor.</li>
+
+        <li>Working of a voltage-divider circuit.</li>
+
+        <li>Reading analog sensor values using the ESP32.</li>
+
+        <li>Threshold-based object presence detection.</li>
+
+        <li>Interfacing an SSD1306 OLED display.</li>
+
+        <li>Creating an ESP32 Wi-Fi web server.</li>
+
+        <li>Monitoring live sensor readings using a dashboard.</li>
+
+    </ul>
+
+</section>
+
+
+</main>
+
+
+<!-- FOOTER -->
+<footer>
+
+    <strong>SIMUDIY Exploration Kit</strong>
+
+    <div>Wi-Fi Smart Parcel Detector</div>
+
+</footer>
+
+
+<!-- COMPLETE ARDUINO PROGRAM -->
+<textarea id="python-program" hidden>
+#include &lt;WiFi.h&gt;
+#include &lt;WebServer.h&gt;
+#include &lt;Wire.h&gt;
+#include &lt;U8g2lib.h&gt;
+
+// WIFI SETTINGS
+const char* ssid = "YOUR_WIFI_NAME";
+const char* password = "YOUR_WIFI_PASSWORD";
+
+// PIN SETTINGS
+#define FSR_PIN 34
+#define OLED_SDA 21
+#define OLED_SCL 22
+
+// DETECTION THRESHOLD
+int threshold = 1000;
+
+// OLED DISPLAY
+U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(
+  U8G2_R0,
+  U8X8_PIN_NONE
+);
+
+// WEB SERVER
+WebServer server(80);
+
+// VARIABLES
+int fsrValue = 0;
+int forcePercent = 0;
+bool parcelDetected = false;
+unsigned long lastSensorRead = 0;
+
+// READ FSR
+void readFSR()
+{
+  fsrValue = analogRead(FSR_PIN);
+
+  forcePercent = map(
+    fsrValue,
+    0,
+    4095,
+    0,
+    100
+  );
+
+  forcePercent = constrain(
+    forcePercent,
+    0,
+    100
+  );
+
+  if (fsrValue &gt; threshold)
+  {
+    parcelDetected = true;
+  }
+  else
+  {
+    parcelDetected = false;
+  }
+}
+
+// OLED DISPLAY
+void updateOLED()
+{
+  oled.clearBuffer();
+
+  oled.setFont(u8g2_font_6x10_tf);
+  oled.drawStr(0, 9, "SMART PARCEL");
+
+  if (WiFi.status() == WL_CONNECTED)
+  {
+    oled.drawDisc(121, 6, 3);
+  }
+  else
+  {
+    oled.drawCircle(121, 6, 3);
+  }
+
+  oled.drawHLine(0, 12, 128);
+
+  if (parcelDetected)
+  {
+    oled.setFont(u8g2_font_7x13B_tf);
+    oled.drawStr(18, 29, "PARCEL FOUND");
+
+    oled.drawFrame(2, 18, 12, 10);
+    oled.drawLine(2, 18, 8, 22);
+    oled.drawLine(14, 18, 8, 22);
+  }
+  else
+  {
+    oled.setFont(u8g2_font_7x13B_tf);
+    oled.drawStr(13, 29, "PLATFORM EMPTY");
+  }
+
+  oled.setFont(u8g2_font_6x10_tf);
+
+  char forceText[20];
+
+  sprintf(
+    forceText,
+    "FORCE %d%%",
+    forcePercent
+  );
+
+  oled.drawStr(0, 43, forceText);
+
+  char adcText[20];
+
+  sprintf(
+    adcText,
+    "ADC %d",
+    fsrValue
+  );
+
+  oled.drawStr(80, 43, adcText);
+
+  oled.drawFrame(0, 48, 128, 8);
+
+  int barWidth = map(
+    forcePercent,
+    0,
+    100,
+    0,
+    124
+  );
+
+  if (barWidth &gt; 0)
+  {
+    oled.drawBox(2, 50, barWidth, 4);
+  }
+
+  oled.sendBuffer();
+}
+
+// WEB DASHBOARD
+void handleRoot()
+{
+  String html = R"rawliteral(
+
+&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+
+&lt;head&gt;
+
+&lt;meta charset="UTF-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+
+&lt;title&gt;Smart Parcel Detector&lt;/title&gt;
+
+&lt;style&gt;
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: linear-gradient(135deg, #0b1220, #17233a, #0f1b30);
+  color: white;
+  min-height: 100vh;
+}
+
+.container {
+  width: 100%;
+  max-width: 1100px;
+  margin: auto;
+  padding: 20px;
+}
+
+.header {
+  background: linear-gradient(135deg, #2a3850, #1d293d);
+  border-radius: 24px;
+  padding: 28px 20px;
+  text-align: center;
+  border: 1px solid rgba(255,255,255,0.13);
+  box-shadow: 0 15px 40px rgba(0,0,0,0.30);
+  margin-bottom: 22px;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.header p {
+  margin: 10px 0 0;
+  color: #aebbd0;
+  font-size: 17px;
+}
+
+.connection {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 7px 14px;
+  border-radius: 30px;
+  background: rgba(34,197,94,0.12);
+  border: 1px solid rgba(34,197,94,0.25);
+  color: #4ade80;
+  font-size: 13px;
+}
+
+.connection-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 10px rgba(34,197,94,0.8);
+}
+
+.status-card {
+  background: linear-gradient(145deg, #29364d, #202c40);
+  border-radius: 26px;
+  padding: 38px 20px;
+  text-align: center;
+  border: 1px solid rgba(255,255,255,0.12);
+  box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+  margin-bottom: 22px;
+}
+
+.parcel-icon {
+  position: relative;
+  width: 88px;
+  height: 78px;
+  margin: 0 auto 20px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.box-shape {
+  width: 58px;
+  height: 48px;
+  border: 4px solid #22c55e;
+  border-radius: 5px;
+  position: relative;
+}
+
+.box-shape:before {
+  content: "";
+  position: absolute;
+  width: 4px;
+  height: 46px;
+  background: #22c55e;
+  left: 24px;
+  top: -3px;
+}
+
+.box-shape:after {
+  content: "";
+  position: absolute;
+  width: 48px;
+  height: 4px;
+  background: #22c55e;
+  left: 1px;
+  top: 17px;
+  transform: rotate(-27deg);
+}
+
+.platform-shape {
+  width: 70px;
+  height: 12px;
+  border: 3px solid #f59e0b;
+  border-radius: 5px;
+  position: relative;
+}
+
+.platform-shape:before {
+  content: "";
+  position: absolute;
+  width: 3px;
+  height: 28px;
+  background: #f59e0b;
+  left: 15px;
+  top: 8px;
+}
+
+.platform-shape:after {
+  content: "";
+  position: absolute;
+  width: 3px;
+  height: 28px;
+  background: #f59e0b;
+  right: 15px;
+  top: 8px;
+}
+
+.status {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.detected {
+  color: #22c55e;
+}
+
+.empty {
+  color: #f59e0b;
+}
+
+.status-description {
+  margin-top: 10px;
+  color: #c2ccdc;
+  font-size: 15px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.card {
+  background: linear-gradient(145deg, #29364d, #202c40);
+  border-radius: 20px;
+  padding: 23px;
+  min-height: 160px;
+  border: 1px solid rgba(255,255,255,0.12);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.20);
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255,255,255,0.25);
+}
+
+.card-title {
+  color: #9fb0c8;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 15px;
+}
+
+.value {
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.bar-container {
+  width: 100%;
+  height: 13px;
+  background: #34445d;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-top: 17px;
+}
+
+.bar {
+  height: 100%;
+  width: 0%;
+  border-radius: 20px;
+  background: linear-gradient(90deg, #06b6d4, #22c55e);
+  transition: width 0.4s ease;
+}
+
+.wifi {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.wifi-dot {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 12px rgba(34,197,94,0.8);
+}
+
+.online {
+  color: #22c55e;
+}
+
+.footer {
+  text-align: center;
+  margin-top: 25px;
+  color: #71829d;
+  font-size: 13px;
+}
+
+@media(max-width:850px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media(max-width:550px) {
+  .container {
+    padding: 12px;
+  }
+
+  .header h1 {
+    font-size: 25px;
+  }
+
+  .header p {
+    font-size: 14px;
+  }
+
+  .status {
+    font-size: 24px;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .card {
+    min-height: 140px;
+  }
+}
+
+&lt;/style&gt;
+
+&lt;/head&gt;
+
+&lt;body&gt;
+
+&lt;div class="container"&gt;
+
+    &lt;div class="header"&gt;
+
+        &lt;h1&gt;Smart Parcel Detector&lt;/h1&gt;
+
+        &lt;p&gt;ESP32 &amp;nbsp;|&amp;nbsp; FSR402 &amp;nbsp;|&amp;nbsp; Wi-Fi Monitoring&lt;/p&gt;
+
+        &lt;div class="connection"&gt;
+
+            &lt;div class="connection-dot"&gt;&lt;/div&gt;
+
+            Wi-Fi Connected
+
+        &lt;/div&gt;
+
+    &lt;/div&gt;
+
+    &lt;div class="status-card"&gt;
+
+        &lt;div id="parcelIcon" class="parcel-icon"&gt;
+
+            &lt;div id="iconShape" class="platform-shape"&gt;&lt;/div&gt;
+
+        &lt;/div&gt;
+
+        &lt;div id="status" class="status empty"&gt;
+
+            PLATFORM EMPTY
+
+        &lt;/div&gt;
+
+        &lt;div class="status-description"&gt;
+
+            Real-time parcel detection
+
+        &lt;/div&gt;
+
+    &lt;/div&gt;
+
+    &lt;div class="grid"&gt;
+
+        &lt;div class="card"&gt;
+
+            &lt;div class="card-title"&gt;Force Level&lt;/div&gt;
+
+            &lt;div id="force" class="value"&gt;0%&lt;/div&gt;
+
+            &lt;div class="bar-container"&gt;
+
+                &lt;div id="bar" class="bar"&gt;&lt;/div&gt;
+
+            &lt;/div&gt;
+
+        &lt;/div&gt;
+
+        &lt;div class="card"&gt;
+
+            &lt;div class="card-title"&gt;FSR Sensor Value&lt;/div&gt;
+
+            &lt;div id="fsr" class="value"&gt;0&lt;/div&gt;
+
+        &lt;/div&gt;
+
+        &lt;div class="card"&gt;
+
+            &lt;div class="card-title"&gt;Detection Threshold&lt;/div&gt;
+
+            &lt;div class="value"&gt;
+
+)rawliteral";
+
+  html += String(threshold);
+
+  html += R"rawliteral(
+
+            &lt;/div&gt;
+
+        &lt;/div&gt;
+
+        &lt;div class="card"&gt;
+
+            &lt;div class="card-title"&gt;Wi-Fi Status&lt;/div&gt;
+
+            &lt;div class="wifi"&gt;
+
+                &lt;div class="wifi-dot"&gt;&lt;/div&gt;
+
+                &lt;div class="value online"&gt;ONLINE&lt;/div&gt;
+
+            &lt;/div&gt;
+
+        &lt;/div&gt;
+
+    &lt;/div&gt;
+
+    &lt;div class="footer"&gt;
+
+        Smart Parcel Detection System
+
+    &lt;/div&gt;
+
+&lt;/div&gt;
+
+&lt;script&gt;
+
+function updateData()
+{
+  fetch('/data')
+
+  .then(
+    response =&gt; response.json()
+  )
+
+  .then(
+    data =&gt;
+    {
+      document.getElementById('fsr').innerText =
+        data.fsr;
+
+      document.getElementById('force').innerText =
+        data.force + "%";
+
+      document.getElementById('bar').style.width =
+        data.force + "%";
+
+      const status =
+        document.getElementById('status');
+
+      const iconShape =
+        document.getElementById('iconShape');
+
+      if(data.parcel)
+      {
+        status.innerText = "PARCEL DETECTED";
+
+        status.className = "status detected";
+
+        iconShape.className = "box-shape";
+      }
+      else
+      {
+        status.innerText = "PLATFORM EMPTY";
+
+        status.className = "status empty";
+
+        iconShape.className = "platform-shape";
+      }
+    }
+  )
+
+  .catch(
+    error =&gt;
+    {
+      console.log(error);
+    }
+  );
+}
+
+setInterval(updateData, 500);
+
+updateData();
+
+&lt;/script&gt;
+
+&lt;/body&gt;
+
+&lt;/html&gt;
+
+)rawliteral";
+
+  server.send(
+    200,
+    "text/html; charset=UTF-8",
+    html
+  );
+}
+
+// JSON DATA
+void handleData()
+{
+  String json = "{";
+
+  json += "\"fsr\":";
+  json += fsrValue;
+
+  json += ",";
+
+  json += "\"force\":";
+  json += forcePercent;
+
+  json += ",";
+
+  json += "\"threshold\":";
+  json += threshold;
+
+  json += ",";
+
+  json += "\"parcel\":";
+
+  if (parcelDetected)
+  {
+    json += "true";
+  }
+  else
+  {
+    json += "false";
+  }
+
+  json += "}";
+
+  server.send(
+    200,
+    "application/json",
+    json
+  );
+}
+
+// SETUP
+void setup()
+{
+  Serial.begin(115200);
+
+  delay(1000);
+
+  Serial.println();
+  Serial.println("================================");
+  Serial.println("   WI-FI SMART PARCEL DETECTOR");
+  Serial.println("================================");
+
+  analogReadResolution(12);
+
+  pinMode(FSR_PIN, INPUT);
+
+  Wire.begin(OLED_SDA, OLED_SCL);
+
+  oled.begin();
+
+  oled.clearBuffer();
+
+  oled.setFont(u8g2_font_7x13B_tf);
+
+  oled.drawStr(8, 25, "SMART PARCEL");
+
+  oled.setFont(u8g2_font_6x10_tf);
+
+  oled.drawStr(22, 44, "Starting...");
+
+  oled.sendBuffer();
+
+  WiFi.mode(WIFI_STA);
+
+  WiFi.begin(ssid, password);
+
+  Serial.print("Connecting to Wi-Fi");
+
+  unsigned long startTime = millis();
+
+  while(
+    WiFi.status() != WL_CONNECTED &amp;&amp;
+    millis() - startTime &lt; 20000
+  )
+  {
+    delay(500);
+
+    Serial.print(".");
+  }
+
+  Serial.println();
+
+  if(WiFi.status() == WL_CONNECTED)
+  {
+    Serial.println("Wi-Fi Connected");
+
+    Serial.print("IP Address: ");
+
+    Serial.println(WiFi.localIP());
+
+    oled.clearBuffer();
+
+    oled.setFont(u8g2_font_6x10_tf);
+
+    oled.drawStr(0, 15, "WiFi Connected");
+
+    oled.drawStr(0, 30, "IP Address:");
+
+    String ip = WiFi.localIP().toString();
+
+    oled.drawStr(0, 45, ip.c_str());
+
+    oled.sendBuffer();
+
+    delay(2500);
+  }
+  else
+  {
+    Serial.println("Wi-Fi connection FAILED");
+
+    oled.clearBuffer();
+
+    oled.setFont(u8g2_font_6x10_tf);
+
+    oled.drawStr(0, 25, "WiFi FAILED");
+
+    oled.drawStr(0, 42, "Check credentials");
+
+    oled.sendBuffer();
+
+    delay(2000);
+  }
+
+  server.on("/", handleRoot);
+
+  server.on("/data", handleData);
+
+  server.begin();
+
+  Serial.println("Web server started");
+
+  Serial.println("Open the IP address in your browser");
+
+  Serial.println("================================");
+}
+
+// LOOP
+void loop()
+{
+  server.handleClient();
+
+  if(millis() - lastSensorRead &gt;= 100)
+  {
+    lastSensorRead = millis();
+
+    readFSR();
+
+    updateOLED();
+
+    Serial.print("FSR: ");
+
+    Serial.print(fsrValue);
+
+    Serial.print(" | Force: ");
+
+    Serial.print(forcePercent);
+
+    Serial.print("% | Status: ");
+
+    if(parcelDetected)
+    {
+      Serial.println("PARCEL DETECTED");
+    }
+    else
+    {
+      Serial.println("PLATFORM EMPTY");
+    }
+  }
+}
+</textarea>
+
+
+<!-- CODE EXPLORER SCRIPT -->
+<script>
+
+const program = document
+    .getElementById("python-program")
+    .value
+    .trim();
+
+const lines = program.split("\n");
+
+const steps = [
+
+    {
+        number: "01",
+        title: "Libraries and Wi-Fi",
+        marker: "#include <WiFi.h>",
+        text: "Loads the necessary libraries and defines the Wi-Fi network credentials."
+    },
+
+    {
+        number: "02",
+        title: "Pins and Variables",
+        marker: "#define FSR_PIN 34",
+        text: "Defines the FSR input pin, OLED communication pins, detection threshold and variables."
+    },
+
+    {
+        number: "03",
+        title: "Read FSR Sensor",
+        marker: "void readFSR()",
+        text: "Reads the ADC value from the FSR402, converts it to a relative percentage and compares the reading with the threshold."
+    },
+
+    {
+        number: "04",
+        title: "OLED Display",
+        marker: "void updateOLED()",
+        text: "Displays the parcel status, relative force percentage, ADC reading and Wi-Fi indicator on the OLED."
+    },
+
+    {
+        number: "05",
+        title: "Web Dashboard",
+        marker: "void handleRoot()",
+        text: "Creates the dashboard interface and updates the parcel status and sensor readings every 500 milliseconds."
+    },
+
+    {
+        number: "06",
+        title: "JSON Data",
+        marker: "void handleData()",
+        text: "Sends the FSR reading, relative force percentage, detection threshold and parcel status to the browser."
+    },
+
+    {
+        number: "07",
+        title: "Setup",
+        marker: "void setup()",
+        text: "Initializes the ADC and OLED, connects to Wi-Fi, displays the IP address and starts the web server."
+    },
+
+    {
+        number: "08",
+        title: "Main Loop",
+        marker: "void loop()",
+        text: "Continuously handles web requests, reads the force sensor every 100 milliseconds and updates the OLED and Serial Monitor."
+    }
+
+];
+
+
+function escapeHtml(value) {
+
+    return value
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+
+}
+
+
+function displayCode() {
+
+    const container = document.getElementById("code-lines");
+
+    container.innerHTML = lines.map(function(line, index) {
+
+        return (
+            '<span class="code-line" id="line-' + (index + 1) + '">' +
+                '<span class="line-number">' + (index + 1) + '</span>' +
+                '<span>' + escapeHtml(line) + '</span>' +
+            '</span>'
+        );
+
+    }).join("");
+
+}
+
+
+const ranges = steps.map(function(step, index) {
+
+    const start = lines.indexOf(step.marker);
+
+    const next = index + 1 < steps.length
+        ? lines.indexOf(steps[index + 1].marker)
+        : lines.length;
+
+    const end = next - 1;
+
+    return {
+        start: start,
+        end: end,
+        valid: start >= 0 && end >= start
+    };
+
+});
+
+
+function createSteps() {
+
+    const container = document.getElementById("steps-list");
+
+    steps.forEach(function(step, index) {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+
+        button.className = "step";
+
+
+        const number = document.createElement("span");
+
+        number.className = "step-number";
+
+        number.textContent = step.number;
+
+
+        const title = document.createElement("span");
+
+        title.textContent = step.title;
+
+
+        button.append(number, title);
+
+        button.addEventListener("click", function() {
+
+            showStep(index);
+
+        });
+
+        container.appendChild(button);
+
+    });
+
+}
+
+
+function showStep(index) {
+
+    document.querySelectorAll(".step").forEach(function(button, i) {
+
+        button.classList.toggle("active", i === index);
+
+    });
+
+
+    document.querySelectorAll(".code-line").forEach(function(line) {
+
+        line.classList.remove("selected");
+
+    });
+
+
+    const step = steps[index];
+
+    const range = ranges[index];
+
+    const explanation = document.getElementById("explanation");
+
+
+    explanation.replaceChildren();
+
+
+    const heading = document.createElement("h3");
+
+    heading.textContent = (index + 1) + ". " + step.title;
+
+
+    const paragraph = document.createElement("p");
+
+    paragraph.textContent = step.text;
+
+
+    explanation.append(heading, paragraph);
+
+
+    if (!range.valid) {
+
+        paragraph.textContent = "Matching code markers not found.";
+
+        return;
+
+    }
+
+
+    for (let i = range.start; i <= range.end; i++) {
+
+        const element = document.getElementById("line-" + (i + 1));
+
+        if (element) {
+
+            element.classList.add("selected");
+
+        }
+
+    }
+
+
+    const firstLine = document.getElementById("line-" + (range.start + 1));
+
+    const codeBody = document.getElementById("code-body");
+
+
+    if (firstLine && codeBody) {
+
+        const offset =
+            firstLine.getBoundingClientRect().top -
+            codeBody.getBoundingClientRect().top;
+
+
+        codeBody.scrollTo({
+
+            top: codeBody.scrollTop + offset - 20,
+
+            behavior: "smooth"
+
+        });
+
+    }
+
+}
+
+
+async function copyCode() {
+
+    const button = document.querySelector(".copy-button");
+
+
+    function copied() {
+
+        button.textContent = "Copied!";
+
+
+        setTimeout(function() {
+
+            button.textContent = "Copy Code";
+
+        }, 1500);
+
+    }
+
+
+    function fallback() {
+
+        const field = document.createElement("textarea");
+
+        field.value = program;
+
+        field.style.position = "fixed";
+
+        field.style.opacity = "0";
+
+
+        document.body.appendChild(field);
+
+        field.select();
+
+
+        let success = false;
+
+
+        try {
+
+            success = document.execCommand("copy");
+
+        } catch (error) {
+
+            success = false;
+
+        }
+
+
+        field.remove();
+
+
+        if (success) {
+
+            copied();
+
+        } else {
+
+            button.textContent = "Copy failed";
+
+        }
+
+    }
+
+
+    if (navigator.clipboard && window.isSecureContext) {
+
+        try {
+
+            await navigator.clipboard.writeText(program);
+
+            copied();
+
+        } catch (error) {
+
+            fallback();
+
+        }
+
+    } else {
+
+        fallback();
+
+    }
+
+}
+
+
+displayCode();
+
+createSteps();
+
+showStep(0);
+
+</script>
+
+</body>
+</html>
