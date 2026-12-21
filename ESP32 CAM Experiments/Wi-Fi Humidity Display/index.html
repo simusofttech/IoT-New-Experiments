@@ -1,764 +1,171 @@
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
-    <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <title>Wi-Fi IR Remote Decoder</title>
-
-    <style>
-
-        /* ==========================================
-           GENERAL PAGE STYLE
-        ========================================== */
-
-        * {
-            box-sizing: border-box;
-        }
-
-        html {
-            scroll-behavior: smooth;
-        }
-
-        body {
-            margin: 0;
-            font-family: Arial, Helvetica, sans-serif;
-            background: #f4f7fb;
-            color: #222;
-            line-height: 1.7;
-        }
-
-        /* ==========================================
-           HEADER
-        ========================================== */
-
-        .header {
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            min-height: 230px;
-            padding: 25px 0 0;
-            background: #2563eb;
-            color: white;
-            text-align: center;
-        }
-
-        .header-logo {
-            position: absolute;
-            top: 15px;
-            left: 20px;
-            width: 135px;
-            max-height: 75px;
-            height: auto;
-            padding: 5px;
-            object-fit: contain;
-            background: white;
-            border-radius: 5px;
-        }
-
-        .header-content {
-            margin: auto 0;
-            padding: 35px 165px;
-            text-align: center;
-        }
-
-        .header h1 {
-            margin: 0 0 8px;
-            font-size: 34px;
-        }
-
-        .header p {
-            margin: 0;
-            font-size: 17px;
-        }
-
-        .header-buttons {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 15px;
-            width: 100%;
-            padding: 12px 25px;
-            background: rgba(0, 0, 0, 0.12);
-        }
-
-        .header-left-buttons,
-        .header-right-buttons {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .header-nav-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 38px;
-            padding: 9px 14px;
-            background: white;
-            color: #1e3a8a;
-            border: 1px solid #dbeafe;
-            border-radius: 7px;
-            font-size: 13px;
-            font-weight: bold;
-            text-decoration: none;
-            white-space: nowrap;
-            transition: 0.25s ease;
-        }
-
-        .header-nav-btn:hover {
-            background: #dbeafe;
-            transform: translateY(-2px);
-        }
-
-        .home-icon-btn {
-            width: 40px;
-            height: 38px;
-            padding: 8px;
-        }
-
-        .home-icon-btn svg {
-            width: 21px;
-            height: 21px;
-            stroke: currentColor;
-            fill: none;
-            stroke-width: 2;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-        }
-
-        /* ==========================================
-           SECTION NAVIGATION
-        ========================================== */
-
-        nav {
-            position: sticky;
-            top: 0;
-            z-index: 20;
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 16px;
-            padding: 13px 15px;
-            background: white;
-            border-bottom: 1px solid #ddd;
-        }
-
-        nav a {
-            color: #1e3a8a;
-            font-size: 14px;
-            font-weight: bold;
-            text-decoration: none;
-        }
-
-        nav a:hover {
-            color: #2563eb;
-        }
-
-        /* ==========================================
-           MAIN CONTENT
-        ========================================== */
-
-        .container {
-            width: 90%;
-            max-width: 1050px;
-            margin: 35px auto;
-        }
-
-        .section {
-            margin-bottom: 24px;
-            padding: 28px;
-            background: white;
-            border: 1px solid #ddd;
-            border-radius: 10px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
-            scroll-margin-top: 100px;
-        }
-
-        .section h2 {
-            margin: 0 0 18px;
-            padding-bottom: 8px;
-            color: #1e3a8a;
-            font-size: 25px;
-            border-bottom: 2px solid #dbeafe;
-        }
-
-        .section h3 {
-            margin-top: 22px;
-            color: #1e3a8a;
-        }
-
-        ul,
-        ol {
-            padding-left: 24px;
-        }
-
-        li {
-            margin-bottom: 8px;
-        }
-
-        /* ==========================================
-           EXPERIMENT THUMBNAIL
-        ========================================== */
-
-        .project-thumbnail {
-            padding: 20px;
-            text-align: center;
-        }
-
-        .project-thumbnail img {
-            display: block;
-            width: 100%;
-            max-width: 760px;
-            max-height: 420px;
-            height: auto;
-            margin: 0 auto;
-            object-fit: contain;
-            border-radius: 10px;
-        }
-
-        /* ==========================================
-           COMPONENT CARDS
-        ========================================== */
-
-        .components-grid {
-            display: grid;
-            grid-template-columns:
-                repeat(auto-fit, minmax(220px, 1fr));
-            gap: 20px;
-        }
-
-        .component-card {
-            padding: 20px;
-            background: white;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            text-align: center;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-        }
-
-        .component-card img {
-            display: block;
-            width: 100%;
-            max-width: 180px;
-            height: 150px;
-            margin: 0 auto 15px;
-            object-fit: contain;
-        }
-
-        .component-card h4 {
-            margin: 0 0 8px;
-            color: #1e3a8a;
-            font-size: 17px;
-        }
-
-        .component-card p {
-            margin: 0;
-            color: #475569;
-            font-size: 14px;
-        }
-
-        /* ==========================================
-           TABLES
-        ========================================== */
-
-        .table-wrap {
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            min-width: 600px;
-            border-collapse: collapse;
-        }
-
-        th,
-        td {
-            padding: 12px;
-            border: 1px solid #ddd;
-            text-align: left;
-        }
-
-        th {
-            background: #2563eb;
-            color: white;
-        }
-
-        tr:nth-child(even) {
-            background: #f8fafc;
-        }
-
-        /* ==========================================
-           NOTES AND CIRCUIT
-        ========================================== */
-
-        .note {
-            margin-top: 15px;
-            padding: 14px 16px;
-            background: #eff6ff;
-            border-left: 5px solid #2563eb;
-            border-radius: 6px;
-        }
-
-        .circuit-img {
-            display: block;
-            width: 100%;
-            max-width: 760px;
-            margin: 20px auto 0;
-            padding: 10px;
-            background: white;
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
-        }
-
-        /* ==========================================
-           IR DATA CARDS
-        ========================================== */
-
-        .status-grid {
-            display: grid;
-            grid-template-columns:
-                repeat(4, minmax(0, 1fr));
-            gap: 15px;
-        }
-
-        .status-card {
-            padding: 18px;
-            background: #f8fbff;
-            border: 1px solid #bfdbfe;
-            border-radius: 12px;
-            text-align: center;
-        }
-
-        .status-card h3 {
-            margin: 0 0 8px;
-            font-size: 16px;
-        }
-
-        .status-value {
-            color: #2563eb;
-            font-size: 24px;
-            font-weight: bold;
-            overflow-wrap: anywhere;
-        }
-
-        /* ==========================================
-           WORKING FLOW
-        ========================================== */
-
-        .flow {
-            color: #1e3a8a;
-            text-align: center;
-            font-size: 18px;
-            font-weight: bold;
-            line-height: 2;
-        }
-
-        .flow-step {
-            padding: 5px 10px;
-        }
-
-        .flow-arrow {
-            color: #2563eb;
-            font-size: 22px;
-        }
-
-        /* ==========================================
-           INTERACTIVE CODE EXPLORER
-        ========================================== */
-
-        .eyebrow {
-            margin: 0 0 4px;
-            color: #2563eb;
-            font-size: 13px;
-            font-weight: bold;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-        }
-
-        .lesson-title {
-            margin: 0 0 8px !important;
-            padding: 0 !important;
-            border: 0 !important;
-            color: #1e3a8a !important;
-            font-size: 32px !important;
-        }
-
-        .intro {
-            margin: 0 0 22px;
-            color: #526875;
-        }
-
-        .code-layout {
-            display: grid;
-            grid-template-columns:
-                minmax(0, 1.45fr) minmax(300px, 1fr);
-            gap: 20px;
-            align-items: start;
-        }
-
-        .code-panel {
-            min-width: 0;
-            background: white;
-            border: 1px solid #bfdbfe;
-            border-radius: 14px;
-            overflow: hidden;
-            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.10);
-        }
-
-        .code-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 12px;
-            padding: 15px 20px;
-            background: #2563eb;
-            color: white;
-        }
-
-        .filename {
-            font: bold 14px Consolas, Monaco, monospace;
-            overflow-wrap: anywhere;
-        }
-
-        .copy-button {
-            min-height: 40px;
-            padding: 8px 14px;
-            background: white;
-            color: #2563eb;
-            border: 1px solid #bfdbfe;
-            border-radius: 8px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .copy-button:hover {
-            background: #eff6ff;
-        }
-
-        .code-body {
-            height: 600px;
-            overflow: auto;
-            padding: 16px 0;
-            background: white;
-        }
-
-        .code-line {
-            display: flex;
-            min-width: max-content;
-            min-height: 24px;
-            padding-right: 20px;
-            white-space: pre;
-            color: #1e293b;
-            font: 13px/24px Consolas, Monaco, monospace;
-            border-bottom: 1px solid #f1f5f9;
-        }
-
-        .code-line.selected {
-            background: #dbeafe;
-            box-shadow: inset 4px 0 #2563eb;
-        }
-
-        .line-number {
-            min-width: 52px;
-            padding-right: 15px;
-            color: #64748b;
-            text-align: right;
-            user-select: none;
-        }
-
-        /* ==========================================
-           EXPLANATION GUIDE
-        ========================================== */
-
-        .guide {
-            min-width: 0;
-            padding: 22px;
-            background: white;
-            border: 1px solid #dce6e9;
-            border-radius: 14px;
-        }
-
-        .guide h2 {
-            margin: 0 0 8px;
-            padding: 0;
-            border: 0;
-            font-size: 21px;
-        }
-
-        .guide > p {
-            color: #526875;
-            font-size: 15px;
-        }
-
-        .steps {
-            display: grid;
-            grid-template-columns:
-                repeat(2, minmax(0, 1fr));
-            gap: 8px;
-            margin: 16px 0;
-        }
-
-        .step {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            min-height: 65px;
-            padding: 10px;
-            background: white;
-            border: 1px solid #dce6e9;
-            border-radius: 9px;
-            color: #1e3a8a;
-            text-align: left;
-            font-size: 13px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .step.active {
-            background: #eff6ff;
-            border-color: #60a5fa;
-        }
-
-        .step-number {
-            color: #2563eb;
-            font-size: 12px;
-        }
-
-        .explanation {
-            min-height: 130px;
-            padding: 16px;
-            background: #eff6ff;
-            border-radius: 9px;
-        }
-
-        .explanation h3 {
-            margin: 0 0 7px;
-            color: #1e3a8a;
-            font-size: 17px;
-        }
-
-        .explanation p {
-            margin: 0;
-            color: #526875;
-            font-size: 15px;
-        }
-
-        .guide details {
-            margin-top: 15px;
-            border-top: 1px solid #dce6e9;
-        }
-
-        .guide summary {
-            padding: 13px 0;
-            color: #2563eb;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .tip {
-            margin-top: 20px;
-            padding: 14px 17px;
-            background: #eff6ff;
-            color: #234e87;
-            border-radius: 9px;
-        }
-
-        /* ==========================================
-           EXPECTED OUTPUT
-        ========================================== */
-
-        .output-box {
-            margin: 15px 0;
-            padding: 16px;
-            background: #f8fafc;
-            border: 1px solid #dbeafe;
-            border-radius: 9px;
-        }
-
-        .output-box pre {
-            margin: 0;
-            color: #1e293b;
-            white-space: pre-wrap;
-            overflow-wrap: anywhere;
-            font: 14px/1.8 Consolas, Monaco, monospace;
-        }
-
-        /* ==========================================
-           DASHBOARD IMAGE SECTION
-        ========================================== */
-
-        .dashboard-image {
-            padding: 20px;
-            text-align: center;
-        }
-
-        .dashboard-image img {
-            display: block;
-            width: 100%;
-            max-width: 900px;
-            height: auto;
-            max-height: 650px;
-            margin: 0 auto;
-            object-fit: contain;
-            border-radius: 10px;
-        }
-
-        /* ==========================================
-           FOOTER
-        ========================================== */
-
-        footer {
-            padding: 25px 20px;
-            background: #0f172a;
-            color: #cbd5e1;
-            text-align: center;
-        }
-
-        footer strong {
-            color: white;
-        }
-
-        /* ==========================================
-           RESPONSIVE DESIGN
-        ========================================== */
-
-        @media (max-width: 900px) {
-
-            .header-content {
-                padding: 65px 20px 35px;
-            }
-
-        }
-
-        @media (max-width: 850px) {
-
-            .code-layout {
-                grid-template-columns: 1fr;
-            }
-
-            .status-grid {
-                grid-template-columns:
-                    repeat(2, minmax(0, 1fr));
-            }
-
-            .code-body {
-                height: 450px;
-            }
-
-        }
-
-        @media (max-width: 600px) {
-
-            .header-logo {
-                top: 12px;
-                left: 12px;
-                width: 95px;
-            }
-
-            .header-content {
-                padding: 85px 12px 25px;
-            }
-
-            .header h1 {
-                font-size: 25px;
-            }
-
-            .header-buttons {
-                padding: 10px 8px;
-                gap: 8px;
-            }
-
-            .header-left-buttons,
-            .header-right-buttons {
-                gap: 5px;
-            }
-
-            .header-nav-btn {
-                min-height: 36px;
-                padding: 8px 7px;
-                font-size: 11px;
-            }
-
-            .container {
-                width: 92%;
-            }
-
-            .section {
-                padding: 20px;
-            }
-
-            .steps,
-            .status-grid {
-                grid-template-columns: 1fr;
-            }
-
-        }
-
-    </style>
-
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wi-Fi Humidity Display</title>
+
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#f4f7fb;color:#222;font:16px/1.7 Arial,Helvetica,sans-serif}
+
+/* HEADER */
+.header{position:relative;display:flex;flex-direction:column;min-height:230px;padding:25px 0 0;background:#2563eb;color:white;text-align:center}
+.header-logo{position:absolute;top:15px;left:20px;width:135px;max-height:75px;height:auto;padding:5px;background:white;border-radius:5px;object-fit:contain}
+.header-content{margin:auto 0;padding:35px 165px}
+.header h1{margin:0 0 8px;font-size:34px}
+.header p{margin:0;font-size:17px}
+.header-buttons{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:12px 25px;background:rgba(0,0,0,.12)}
+.header-left-buttons,.header-right-buttons{display:flex;align-items:center;gap:10px}
+.header-nav-btn{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:9px 14px;background:white;color:#1e3a8a;border:1px solid #dbeafe;border-radius:7px;font-size:13px;font-weight:bold;text-decoration:none;white-space:nowrap}
+.header-nav-btn:hover{background:#dbeafe}
+.home-icon-btn{width:40px;height:38px;padding:8px}
+.home-icon-btn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* NAVIGATION */
+nav{position:sticky;top:0;z-index:20;display:flex;justify-content:center;flex-wrap:wrap;gap:16px;padding:13px 15px;background:white;border-bottom:1px solid #ddd}
+nav a{color:#1e3a8a;text-decoration:none;font-size:14px;font-weight:bold}
+nav a:hover{color:#2563eb}
+
+/* MAIN CONTENT */
+.container{width:90%;max-width:1050px;margin:35px auto}
+.section{margin-bottom:24px;padding:28px;background:white;border:1px solid #ddd;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.06);scroll-margin-top:100px}
+.section h2{margin:0 0 18px;padding-bottom:8px;color:#1e3a8a;font-size:25px;border-bottom:2px solid #dbeafe}
+.section h3{color:#1e3a8a}
+ul,ol{padding-left:24px}
+li{margin-bottom:8px}
+
+/* THUMBNAIL */
+.project-thumbnail{text-align:center;padding:20px}
+.project-thumbnail img{display:block;width:100%;max-width:760px;max-height:420px;height:auto;margin:0 auto;object-fit:contain;border-radius:10px}
+
+/* COMPONENT CARDS */
+.components-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:20px}
+.component-card{flex:0 0 calc((100% - 60px) / 4);min-width:0;padding:20px;background:white;border:1px solid #e2e8f0;border-radius:12px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.component-card img{display:block;width:100%;max-width:180px;height:140px;margin:0 auto 15px;object-fit:contain}
+.component-card h4{margin:0 0 8px;color:#1e3a8a;font-size:17px}
+.component-card p{margin:0;color:#475569;font-size:14px}
+
+/* TABLES */
+.table-wrap{overflow-x:auto}
+table{width:100%;min-width:600px;border-collapse:collapse}
+th,td{padding:12px;border:1px solid #ddd;text-align:left}
+th{background:#2563eb;color:white}
+tr:nth-child(even){background:#f8fafc}
+.note{margin-top:15px;padding:14px 16px;background:#eff6ff;border-left:5px solid #2563eb;border-radius:6px}
+
+/* CIRCUIT AND WORKING */
+.circuit-img{display:block;width:100%;max-width:760px;height:auto;margin:20px auto;padding:10px;border:1px solid #e2e8f0;border-radius:10px;object-fit:contain}
+.flow{text-align:center;color:#1e3a8a;font-size:18px;font-weight:bold;line-height:2}
+.flow-step{padding:5px 10px}
+.flow-arrow{color:#2563eb;font-size:22px}
+
+/* CODE EXPLORER */
+.eyebrow{margin:0 0 4px;color:#2563eb;font-size:13px;font-weight:bold;letter-spacing:.08em;text-transform:uppercase}
+.lesson-title{margin:0 0 8px!important;padding:0!important;border:0!important;color:#1e3a8a!important;font-size:32px!important}
+.intro{margin:0 0 22px;color:#526875}
+.code-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:20px;align-items:start}
+.code-panel{min-width:0;overflow:hidden;background:white;border:1px solid #bfdbfe;border-radius:14px;box-shadow:0 4px 14px rgba(37,99,235,.10)}
+.code-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:15px 20px;background:#2563eb;color:white}
+.filename{font:bold 14px Consolas,Monaco,monospace;overflow-wrap:anywhere}
+.copy-button{min-height:40px;padding:8px 14px;background:white;color:#2563eb;border:1px solid #bfdbfe;border-radius:8px;font-weight:bold;cursor:pointer}
+.copy-button:hover{background:#eff6ff}
+.code-body{height:600px;padding:16px 0;overflow:auto;background:white}
+.code-line{display:flex;min-width:max-content;min-height:24px;padding-right:20px;white-space:pre;font:13px/24px Consolas,Monaco,monospace;color:#1e293b;border-bottom:1px solid #f1f5f9}
+.code-line.selected{background:#dbeafe;box-shadow:inset 4px 0 #2563eb}
+.line-number{min-width:52px;padding-right:15px;color:#64748b;text-align:right;user-select:none}
+
+/* CODE EXPLANATION */
+.guide{min-width:0;padding:22px;background:white;border:1px solid #dce6e9;border-radius:14px}
+.guide h2{margin:0 0 8px;padding:0;border:0;font-size:21px}
+.guide>p{color:#526875}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}
+.step{display:flex;align-items:center;gap:8px;min-height:65px;padding:10px;background:white;color:#1e3a8a;border:1px solid #dce6e9;border-radius:9px;font-size:13px;font-weight:bold;text-align:left;cursor:pointer}
+.step:hover{border-color:#60a5fa}
+.step.active{background:#eff6ff;border-color:#60a5fa}
+.step-number{color:#2563eb;font-size:12px;flex-shrink:0}
+.explanation{min-height:130px;padding:16px;background:#eff6ff;border-radius:9px}
+.explanation h3{margin:0 0 7px;color:#1e3a8a;font-size:17px}
+.explanation p{margin:0;color:#526875}
+.guide details{margin-top:15px;border-top:1px solid #dce6e9}
+.guide summary{padding:13px 0;color:#2563eb;font-weight:bold;cursor:pointer}
+.tip{margin-top:20px;padding:14px 17px;background:#eff6ff;border-radius:9px}
+
+/* EXPECTED OUTPUT */
+.output-box{margin:15px 0;padding:16px;background:#f8fafc;border:1px solid #dbeafe;border-radius:9px}
+.output-box pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.8 Consolas,Monaco,monospace}
+
+/* DASHBOARD */
+.dashboard-image{display:flex;justify-content:center;align-items:center;width:100%;padding:20px}
+.dashboard-image img{display:block;width:100%;max-width:550px;height:auto;margin:0 auto;object-fit:contain;border-radius:10px}
+
+/* FOOTER */
+footer{text-align:center;padding:25px 20px;background:#0f172a;color:#cbd5e1}
+footer strong{color:white}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+    .header-content{padding:65px 20px 35px}
+    .component-card{flex-basis:calc((100% - 20px) / 2)}
+}
+
+@media(max-width:850px){
+    .code-layout{grid-template-columns:1fr}
+    .code-body{height:450px}
+}
+
+@media(max-width:600px){
+    .header{padding:15px 0 0}
+    .header-logo{top:12px;left:12px;width:95px;max-height:60px}
+    .header-content{padding:85px 12px 25px}
+    .header h1{font-size:25px}
+    .header p{font-size:15px}
+    .header-buttons{padding:10px 8px;gap:8px}
+    .header-left-buttons,.header-right-buttons{gap:5px}
+    .header-nav-btn{min-height:36px;padding:8px 7px;font-size:11px}
+    .home-icon-btn{width:36px;height:36px;padding:7px}
+    .container{width:92%}
+    .section{padding:20px}
+    .steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .components-grid{gap:10px}
+    .component-card{flex-basis:calc((100% - 10px) / 2);padding:10px}
+    .component-card img{height:100px}
+    nav{gap:11px}
+}
+</style>
 </head>
+
 
 <body>
 
-<!-- ==========================================
-     HEADER
-========================================== -->
-
+<!-- HEADER -->
 <header class="header">
 
-    <img
-        src="../../Simusoft logo white background.jpeg"
-        alt="SimuSoft Company Logo"
-        class="header-logo"
-    >
+    <img src="../../Simusoft logo white background.jpeg"
+         alt="SimuSoft Company Logo"
+         class="header-logo">
 
     <div class="header-content">
-
         <h1>SIMUDIY Exploration Kit</h1>
-
-        <p>Wi-Fi IR Remote Decoder</p>
-
+        <p>Wi-Fi Humidity Display</p>
     </div>
 
     <div class="header-buttons">
 
         <div class="header-left-buttons">
 
-            <a
-                href="../index.html"
-                class="header-nav-btn"
-            >
-                &#8592; Back
-            </a>
+            <a href="../index.html" class="header-nav-btn">← Back</a>
 
-            <a
-                href="../../index.html"
-                class="header-nav-btn home-icon-btn"
-                title="Home"
-                aria-label="Home"
-            >
+            <a href="../../index.html"
+               class="header-nav-btn home-icon-btn"
+               title="Home"
+               aria-label="Home">
 
-                <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                >
-
-                    <path d="M3 10.5L12 3l9 7.5"/>
-
-                    <path d="M5 9.5V21h14V9.5"/>
-
-                    <path d="M9 21v-7h6v7"/>
-
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 10.5L12 3l9 7.5"></path>
+                    <path d="M5 9.5V21h14V9.5"></path>
+                    <path d="M9 21v-7h6v7"></path>
                 </svg>
 
             </a>
@@ -767,26 +174,14 @@
 
         <div class="header-right-buttons">
 
-            <a
-                href="../../Arduino Experiments/index.html"
-                class="header-nav-btn"
-            >
-                Arduino
-            </a>
+            <a href="../../Arduino Experiments/index.html"
+               class="header-nav-btn">Arduino</a>
 
-            <a
-                href="../index.html"
-                class="header-nav-btn"
-            >
-                ESP
-            </a>
+            <a href="../../ESP32 CAM Experiments/index.html"
+               class="header-nav-btn">ESP</a>
 
-            <a
-                href="../../R-Pi Experiments/index.html"
-                class="header-nav-btn"
-            >
-                R-Pi
-            </a>
+            <a href="../../R-Pi Experiments/index.html"
+               class="header-nav-btn">R-Pi</a>
 
         </div>
 
@@ -794,249 +189,76 @@
 
 </header>
 
-<!-- ==========================================
-     SECTION NAVIGATION
-========================================== -->
 
+<!-- NAVIGATION -->
 <nav>
 
-    <a href="../index.html">
-        &#8592; ESP32 Experiments
-    </a>
-
+    <a href="../index.html">← ESP32 Experiments</a>
     <a href="#aim">Aim</a>
-
     <a href="#about">About</a>
-
     <a href="#components">Components</a>
-
     <a href="#connections">Connections</a>
-
     <a href="#circuit">Circuit</a>
-
     <a href="#working">Working</a>
-
     <a href="#procedure">Procedure</a>
-
     <a href="#code">Code</a>
-
     <a href="#output">Output</a>
-
-    <a href="#result">Result</a>
-
-    <!-- NEW DASHBOARD NAVIGATION LINK -->
-
     <a href="#dashboard">Dashboard</a>
-
+    <a href="#result">Result</a>
     <a href="#learn">Learn</a>
 
 </nav>
 
+
 <main class="container">
 
-<!-- ==========================================
-     EXPERIMENT THUMBNAIL
-========================================== -->
 
+<!-- THUMBNAIL -->
 <section class="section project-thumbnail">
 
-    <img
-        src="../Wi-Fi IR Remote Decoder.png"
-        alt="Wi-Fi IR Remote Decoder Thumbnail"
-    >
+    <img src="Wi-Fi Humidity Display.png"
+         alt="Wi-Fi Humidity Display">
 
 </section>
 
-<!-- ==========================================
-     1. AIM
-========================================== -->
 
+<!-- AIM -->
 <section class="section" id="aim">
 
     <h2>Aim</h2>
 
     <p>
-        To create an ESP32-based
-        Wi-Fi IR Remote Decoder
-        that receives infrared signals
-        from a remote control,
-        decodes the signal information
-        and displays the results
-        on an OLED and
-        wireless web dashboard.
+        To measure temperature and relative humidity using an ESP32
+        DevKitC and DHT22 sensor, display the readings on a 1.3-inch
+        SH1106 OLED and monitor them wirelessly through a live dashboard.
     </p>
 
 </section>
 
-<!-- ==========================================
-     2. ABOUT THE EXPERIMENT
-========================================== -->
 
+<!-- ABOUT -->
 <section class="section" id="about">
 
     <h2>About the Experiment</h2>
 
     <p>
-        The Wi-Fi IR Remote Decoder
-        demonstrates infrared communication,
-        signal decoding and wireless
-        monitoring using an ESP32 DevKitC.
+        The Wi-Fi Humidity Display uses a DHT22 sensor to measure
+        the temperature and relative humidity of the surrounding
+        environment. The ESP32 processes the sensor readings and
+        displays them on the SH1106 OLED.
     </p>
 
     <p>
-        A VS1838B IR Receiver detects
-        infrared signals transmitted
-        by an IR Remote Control.
+        The ESP32 also hosts a local web dashboard that provides
+        live temperature and humidity readings, environmental status
+        indicators and a sensor-history graph. The dashboard updates
+        automatically every three seconds.
     </p>
-
-    <p>
-        The receiver converts
-        incoming infrared pulses
-        into digital signals
-        that are processed
-        by the ESP32.
-    </p>
-
-    <p>
-        The IRremote library
-        decodes the received signal
-        and identifies the IR protocol,
-        command, address and raw data.
-    </p>
-
-    <p>
-        The decoded information
-        is displayed on a
-        0.96-inch SSD1306 OLED.
-    </p>
-
-    <p>
-        The Serial Monitor
-        also displays the
-        complete decoded values.
-    </p>
-
-    <p>
-        The ESP32 connects to Wi-Fi
-        and hosts a web dashboard
-        that displays the latest
-        received IR command.
-    </p>
-
-    <p>
-        The dashboard also shows
-        the protocol, address,
-        raw data, number of
-        received signals and
-        time since the last signal.
-    </p>
-
-    <p>
-        The experiment demonstrates
-        how infrared signals
-        can be monitored and
-        analyzed through
-        an IoT-based interface.
-    </p>
-
-    <div class="note">
-
-        <strong>IR Data Information:</strong>
-
-        <p>
-            Protocol:
-            The communication format
-            used by the remote.
-        </p>
-
-        <p>
-            Command:
-            The value associated
-            with a remote button.
-        </p>
-
-        <p>
-            Address:
-            The address field
-            decoded from the signal.
-        </p>
-
-        <p>
-            Raw Data:
-            The received encoded
-            infrared data value.
-        </p>
-
-        <p>
-            Signal Count:
-            The number of decoded
-            signal events.
-        </p>
-
-    </div>
-
-    <h3>IR Signal Information</h3>
-
-    <div class="status-grid">
-
-        <div class="status-card">
-
-            <h3>Protocol</h3>
-
-            <div class="status-value">
-                NEC
-            </div>
-
-        </div>
-
-        <div class="status-card">
-
-            <h3>Command</h3>
-
-            <div class="status-value">
-                0x52
-            </div>
-
-        </div>
-
-        <div class="status-card">
-
-            <h3>Address</h3>
-
-            <div class="status-value">
-                0x0000
-            </div>
-
-        </div>
-
-        <div class="status-card">
-
-            <h3>Signals Received</h3>
-
-            <div class="status-value">
-                7
-            </div>
-
-        </div>
-
-    </div>
-
-    <div class="note">
-
-        The values shown above
-        are examples.
-        Actual decoded values
-        depend on the IR remote
-        and its protocol.
-
-    </div>
 
 </section>
 
-<!-- ==========================================
-     3. COMPONENTS REQUIRED
-========================================== -->
 
+<!-- COMPONENTS -->
 <section class="section" id="components">
 
     <h2>Components Required</h2>
@@ -1044,272 +266,105 @@
     <div class="components-grid">
 
         <div class="component-card">
-
-            <img
-                src="ESP32 Development Board.png"
-                alt="ESP32 DevKitC V4"
-            >
-
-            <h4>ESP32 DevKitC V4 (×1)</h4>
-
-            <p>
-                Main microcontroller
-                with built-in Wi-Fi.
-            </p>
-
+            <img src="ESP32 DevKit.png" alt="ESP32 DevKitC ×1">
+            <h4>ESP32 DevKitC ×1</h4>
+            <p>Reads the sensor and hosts the Wi-Fi dashboard.</p>
         </div>
 
         <div class="component-card">
-
-            <img
-                src="VS1838B IR Receiver.png"
-                alt="VS1838B IR Receiver"
-            >
-
-            <h4>VS1838B IR Receiver (×1)</h4>
-
-            <p>
-                Receives infrared signals
-                from the remote.
-            </p>
-
+            <img src="DHT22.png" alt="DHT22 ×1">
+            <h4>DHT22 ×1</h4>
+            <p>Measures temperature and relative humidity.</p>
         </div>
 
         <div class="component-card">
-
-            <img
-                src="IR Remote Control.png"
-                alt="IR Remote Control"
-            >
-
-            <h4>IR Remote Control (×1)</h4>
-
-            <p>
-                Transmits infrared
-                command signals.
-            </p>
-
+            <img src="SH1106 OLED.png" alt="1.3-inch SH1106 OLED 128×64 ×1">
+            <h4>1.3-inch SH1106 OLED 128×64 ×1</h4>
+            <p>Displays temperature and humidity readings.</p>
         </div>
 
         <div class="component-card">
-
-            <img
-                src="OLED.png"
-                alt="SSD1306 OLED"
-            >
-
-            <h4>0.96-inch SSD1306 OLED (×1)</h4>
-
-            <p>
-                Displays the decoded
-                infrared information.
-            </p>
-
+            <img src="Breadboard.png" alt="Breadboard ×1">
+            <h4>Breadboard ×1</h4>
+            <p>Supports circuit assembly.</p>
         </div>
 
         <div class="component-card">
-
-            <img
-                src="Breadboard.png"
-                alt="Breadboard"
-            >
-
-            <h4>Breadboard (×1)</h4>
-
-            <p>
-                Used to assemble
-                the circuit.
-            </p>
-
-        </div>
-
-        <div class="component-card">
-
-            <img
-                src="Jumper Wires.png"
-                alt="Jumper Wires"
-            >
-
+            <img src="Jumper Wires.png" alt="Jumper Wires">
             <h4>Jumper Wires</h4>
-
-            <p>
-                Used for all
-                circuit connections.
-            </p>
-
+            <p>Connects the electronic components.</p>
         </div>
-
-    </div>
-
-    <div class="note">
-
-        <strong>Required Libraries:</strong>
-
-        <ul>
-
-            <li>WiFi.h</li>
-
-            <li>WebServer.h</li>
-
-            <li>Wire.h</li>
-
-            <li>Adafruit_GFX.h</li>
-
-            <li>Adafruit_SSD1306.h</li>
-
-            <li>IRremote.hpp</li>
-
-        </ul>
-
-        <p>
-            Install the IRremote,
-            Adafruit GFX and
-            Adafruit SSD1306 libraries.
-        </p>
 
     </div>
 
 </section>
 
-<!-- ==========================================
-     4. CIRCUIT CONNECTIONS
-========================================== -->
 
+<!-- CONNECTIONS -->
 <section class="section" id="connections">
 
     <h2>Circuit Connections</h2>
 
-    <h3>VS1838B IR Receiver to ESP32</h3>
-
     <div class="table-wrap">
 
         <table>
 
             <thead>
-
                 <tr>
-                    <th>VS1838B Pin</th>
+                    <th>Component / Pin</th>
                     <th>ESP32 Connection</th>
+                    <th>Purpose</th>
                 </tr>
-
             </thead>
 
             <tbody>
 
                 <tr>
-                    <td>VCC</td>
+                    <td>DHT22 VCC</td>
                     <td>3.3V</td>
+                    <td>Power supply</td>
                 </tr>
 
                 <tr>
+                    <td>DHT22 DATA</td>
+                    <td>GPIO4</td>
+                    <td>Sensor data</td>
+                </tr>
+
+                <tr>
+                    <td>DHT22 NC</td>
+                    <td>Not connected</td>
+                    <td>Unused pin</td>
+                </tr>
+
+                <tr>
+                    <td>DHT22 GND</td>
                     <td>GND</td>
-                    <td>GND</td>
+                    <td>Common ground</td>
                 </tr>
 
                 <tr>
-                    <td>OUT / DATA</td>
-                    <td>GPIO15</td>
-                </tr>
-
-            </tbody>
-
-        </table>
-
-    </div>
-
-    <h3>SSD1306 OLED to ESP32</h3>
-
-    <div class="table-wrap">
-
-        <table>
-
-            <thead>
-
-                <tr>
-                    <th>OLED Pin</th>
-                    <th>ESP32 Connection</th>
-                </tr>
-
-            </thead>
-
-            <tbody>
-
-                <tr>
-                    <td>VCC</td>
+                    <td>OLED VCC</td>
                     <td>3.3V</td>
+                    <td>Power supply</td>
                 </tr>
 
                 <tr>
+                    <td>OLED GND</td>
                     <td>GND</td>
-                    <td>GND</td>
-                </tr>
-
-                <tr>
-                    <td>SDA</td>
-                    <td>GPIO21</td>
-                </tr>
-
-                <tr>
-                    <td>SCL</td>
-                    <td>GPIO22</td>
-                </tr>
-
-            </tbody>
-
-        </table>
-
-    </div>
-
-    <h3>Configuration Summary</h3>
-
-    <div class="table-wrap">
-
-        <table>
-
-            <thead>
-
-                <tr>
-                    <th>Parameter</th>
-                    <th>Value</th>
-                </tr>
-
-            </thead>
-
-            <tbody>
-
-                <tr>
-                    <td>IR Receiver DATA</td>
-                    <td>GPIO15</td>
+                    <td>Common ground</td>
                 </tr>
 
                 <tr>
                     <td>OLED SDA</td>
                     <td>GPIO21</td>
+                    <td>I²C data</td>
                 </tr>
 
                 <tr>
                     <td>OLED SCL</td>
                     <td>GPIO22</td>
-                </tr>
-
-                <tr>
-                    <td>OLED Address</td>
-                    <td>0x3C</td>
-                </tr>
-
-                <tr>
-                    <td>Web Server Port</td>
-                    <td>80</td>
-                </tr>
-
-                <tr>
-                    <td>Serial Monitor</td>
-                    <td>115200 baud</td>
-                </tr>
-
-                <tr>
-                    <td>Dashboard Refresh</td>
-                    <td>500 ms</td>
+                    <td>I²C clock</td>
                 </tr>
 
             </tbody>
@@ -1319,354 +374,116 @@
     </div>
 
     <div class="note">
-
-        <strong>Important Hardware Notes:</strong>
-
-        <p>
-            Verify the physical pinout
-            of your VS1838B receiver.
-            Different modules may use
-            different pin arrangements.
-        </p>
-
-        <p>
-            GPIO15 is an ESP32
-            strapping pin.
-            Ensure the receiver circuit
-            does not interfere with startup.
-        </p>
-
-        <p>
-            The IR remote control
-            does not require a wired
-            connection to the ESP32.
-        </p>
-
+        For a bare four-pin DHT22 without a built-in pull-up,
+        connect a 4.7–10 kΩ pull-up resistor between DATA and 3.3V.
+        The physical experiment uses the SH1106 OLED specified
+        in the SOP.
     </div>
 
 </section>
 
-<!-- ==========================================
-     5. CIRCUIT DIAGRAM
-========================================== -->
 
+<!-- CIRCUIT -->
 <section class="section" id="circuit">
 
     <h2>Circuit Diagram</h2>
 
-    <img
-        src="Wi-Fi Humidity Display Circuit.png"
-        alt="Wi-Fi Humidity Display"
-        class="circuit-img"
-    >
+    <img class="circuit-img"
+         src="Wi-Fi Humidity Display Circuit.png"
+         alt="Wi-Fi Humidity Display Circuit Diagram">
 
 </section>
 
-<!-- ==========================================
-     6. WORKING PRINCIPLE
-========================================== -->
 
+<!-- WORKING -->
 <section class="section" id="working">
 
     <h2>Working Principle</h2>
 
     <div class="flow">
 
-        <div class="flow-step">
-            ESP32 DevKitC Starts
-        </div>
+        Read DHT22 Temperature and Humidity
 
-        <div class="flow-arrow">↓</div>
+        <br>↓<br>
 
-        <div class="flow-step">
-            Initialize SSD1306 OLED
-        </div>
+        Validate Sensor Readings
 
-        <div class="flow-arrow">↓</div>
+        <br>↓<br>
 
-        <div class="flow-step">
-            Initialize VS1838B IR Receiver
-        </div>
+        Process Temperature and Humidity Values
 
-        <div class="flow-arrow">↓</div>
+        <br>↓<br>
 
-        <div class="flow-step">
-            Connect ESP32 to Wi-Fi
-        </div>
+        Update SH1106 OLED Display
 
-        <div class="flow-arrow">↓</div>
+        <br>↓<br>
 
-        <div class="flow-step">
-            Start HTTP Web Server
-        </div>
+        Send Live Data through Wi-Fi
 
-        <div class="flow-arrow">↓</div>
+        <br>↓<br>
 
-        <div class="flow-step">
-            User Presses IR Remote Button
-        </div>
-
-        <div class="flow-arrow">↓</div>
-
-        <div class="flow-step">
-            VS1838B Receives IR Signal
-        </div>
-
-        <div class="flow-arrow">↓</div>
-
-        <div class="flow-step">
-            ESP32 Decodes Signal
-        </div>
-
-        <div class="flow-arrow">↓</div>
-
-        <div class="flow-step">
-            Identify Protocol and Command
-        </div>
-
-        <div class="flow-arrow">↓</div>
-
-        <div class="flow-step">
-            Identify Address and Raw Data
-        </div>
-
-        <div class="flow-arrow">↓</div>
-
-        <div class="flow-step">
-            Increase Signal Counter
-        </div>
-
-        <div class="flow-arrow">↓</div>
-
-        <div class="flow-step">
-            Update OLED and Serial Monitor
-        </div>
-
-        <div class="flow-arrow">↓</div>
-
-        <div class="flow-step">
-            Update Wi-Fi Dashboard
-        </div>
+        Update Dashboard and Sensor History Graph
 
     </div>
 
-    <h3>IR Signal Transmission</h3>
-
     <p>
-        The remote control transmits
-        infrared pulses whenever
-        a button is pressed.
-    </p>
-
-    <h3>IR Signal Reception</h3>
-
-    <p>
-        The VS1838B receiver detects
-        infrared pulses and sends
-        a digital signal to GPIO15.
-    </p>
-
-    <h3>Signal Decoding</h3>
-
-    <p>
-        IRremote processes the signal
-        and identifies the protocol,
-        command and address.
-    </p>
-
-    <h3>Signal Counter</h3>
-
-    <p>
-        The counter increases whenever
-        a complete IR signal event
-        is decoded.
-    </p>
-
-    <h3>OLED Display</h3>
-
-    <p>
-        The OLED displays the latest
-        command, protocol, address
-        and signal count.
-    </p>
-
-    <h3>Web Dashboard</h3>
-
-    <p>
-        The ESP32 sends stored
-        IR information to a browser
-        through the /data endpoint.
-    </p>
-
-    <p>
-        The dashboard refreshes
-        every 500 milliseconds.
+        The ESP32 reads the DHT22 sensor every three seconds.
+        Valid readings are displayed on the OLED and sent to
+        the web dashboard through a JSON endpoint. Invalid readings
+        are ignored, retaining the previous stored values.
+        The dashboard maintains the latest 30 readings in browser memory.
     </p>
 
 </section>
 
-<!-- ==========================================
-     7. PROCEDURE
-========================================== -->
 
+<!-- PROCEDURE -->
 <section class="section" id="procedure">
 
     <h2>Procedure</h2>
 
     <ol>
 
-        <li>
-            Arrange the ESP32 DevKitC V4,
-            VS1838B receiver, IR remote,
-            OLED, breadboard and jumper wires.
-        </li>
+        <li>Connect the DHT22 sensor to GPIO4 of the ESP32.</li>
 
-        <li>
-            Place the ESP32 on the breadboard.
-        </li>
+        <li>Connect the SH1106 OLED display using GPIO21 and GPIO22.</li>
 
-        <li>
-            Verify the VS1838B receiver pinout.
-        </li>
+        <li>Open Arduino IDE and install the ESP32 board package.</li>
 
-        <li>
-            Connect receiver VCC to 3.3V.
-        </li>
+        <li>Install the U8g2, DHT sensor library and Adafruit Unified Sensor dependency.</li>
 
-        <li>
-            Connect receiver GND to ESP32 GND.
-        </li>
+        <li>Copy the complete program provided below.</li>
 
-        <li>
-            Connect receiver OUT to GPIO15.
-        </li>
+        <li>Enter your 2.4 GHz Wi-Fi network name and password.</li>
 
-        <li>
-            Connect OLED VCC to 3.3V.
-        </li>
+        <li>Select the appropriate ESP32 board and COM port.</li>
 
-        <li>
-            Connect OLED GND to GND.
-        </li>
+        <li>Verify and upload the program to the ESP32.</li>
 
-        <li>
-            Connect OLED SDA to GPIO21.
-        </li>
+        <li>Open Serial Monitor at a baud rate of 115200.</li>
 
-        <li>
-            Connect OLED SCL to GPIO22.
-        </li>
+        <li>Note the IP address displayed in the Serial Monitor.</li>
 
-        <li>
-            Verify all connections.
-        </li>
+        <li>Open the IP address in a browser connected to the same Wi-Fi network.</li>
 
-        <li>
-            Open Arduino IDE.
-        </li>
-
-        <li>
-            Install the ESP32 board package.
-        </li>
-
-        <li>
-            Install IRremote,
-            Adafruit GFX and
-            Adafruit SSD1306 libraries.
-        </li>
-
-        <li>
-            Create a sketch named
-            WiFi_IR_Remote_Decoder.ino.
-        </li>
-
-        <li>
-            Copy the complete program
-            from Explore the Code.
-        </li>
-
-        <li>
-            Configure your Wi-Fi credentials.
-        </li>
-
-        <li>
-            Select the ESP32 board and port.
-        </li>
-
-        <li>
-            Verify and upload the sketch.
-        </li>
-
-        <li>
-            Open Serial Monitor
-            at 115200 baud.
-        </li>
-
-        <li>
-            Wait for Wi-Fi connection.
-        </li>
-
-        <li>
-            Note the ESP32 IP address.
-        </li>
-
-        <li>
-            Open the IP address
-            in a browser.
-        </li>
-
-        <li>
-            Point the IR remote
-            toward the VS1838B receiver.
-        </li>
-
-        <li>
-            Press a button on the remote.
-        </li>
-
-        <li>
-            Observe the decoded
-            information on the OLED.
-        </li>
-
-        <li>
-            Check the same information
-            in Serial Monitor.
-        </li>
-
-        <li>
-            Observe the web dashboard.
-        </li>
-
-        <li>
-            Press different remote buttons
-            and compare their decoded values.
-        </li>
+        <li>Observe the temperature and humidity readings on the OLED and live dashboard.</li>
 
     </ol>
 
 </section>
 
-<!-- ==========================================
-     8. EXPLORE THE CODE
-========================================== -->
 
+<!-- CODE -->
 <section class="section" id="code">
 
-    <p class="eyebrow">
-        ESP32 Experiment · Code Review
-    </p>
+    <p class="eyebrow">ESP32 Experiment · Code Review</p>
 
-    <h2 class="lesson-title">
-        Explore the Code
-    </h2>
+    <h2 class="lesson-title">Explore the Code</h2>
 
     <p class="intro">
-        Select an explanation
-        to highlight its matching
-        source-code section.
-        Copy Code copies the
-        complete ESP32 sketch.
+        Click an explanation tab to highlight its matching Arduino
+        source block. Copy Code copies the complete
+        <code>WiFi_Humidity_Display.ino</code> program.
     </p>
 
     <div class="code-layout">
@@ -1675,171 +492,51 @@
 
             <div class="code-top">
 
-                <span class="filename">
-                    WiFi_IR_Remote_Decoder.ino
-                </span>
+                <span class="filename">WiFi_Humidity_Display.ino</span>
 
-                <button
-                    type="button"
-                    class="copy-button"
-                    onclick="copyCode()"
-                >
+                <button type="button"
+                        class="copy-button"
+                        onclick="copyCode()">
+
                     Copy Code
+
                 </button>
 
             </div>
 
-            <div
-                class="code-body"
-                id="code-body"
-            >
+            <div class="code-body" id="code-body">
+
                 <code id="code-lines"></code>
+
             </div>
 
         </article>
 
+
         <article class="guide">
 
-            <h2>
-                Understand it step by step
-            </h2>
+            <h2>Understand it step by step</h2>
 
-            <p>
-                Click a step to highlight
-                the corresponding complete
-                code section in blue.
-            </p>
+            <p>Select a tab to highlight the corresponding source section.</p>
 
-            <div
-                class="steps"
-                id="steps-list"
-            ></div>
+            <div class="steps" id="steps-list"></div>
 
-            <div
-                class="explanation"
-                id="explanation"
-                aria-live="polite"
-            ></div>
+            <div class="explanation"
+                 id="explanation"
+                 aria-live="polite">
+            </div>
 
             <details>
 
-                <summary>
-                    Explore More: IR Decoding
-                </summary>
+                <summary>Check Your Understanding</summary>
 
                 <p>
-                    VS1838B receives modulated
-                    infrared signals and produces
-                    digital pulses.
-                    IRremote decodes those pulses.
+                    DHT22 DATA: GPIO4.
+                    OLED SDA: GPIO21.
+                    OLED SCL: GPIO22.
+                    Sampling interval: 3000 milliseconds.
+                    Dashboard history: 30 readings.
                 </p>
-
-            </details>
-
-            <details>
-
-                <summary>
-                    Explore More: IR Protocol
-                </summary>
-
-                <p>
-                    Different remotes may use
-                    protocols such as NEC,
-                    Sony or RC5.
-                </p>
-
-            </details>
-
-            <details>
-
-                <summary>
-                    Explore More: Raw Data
-                </summary>
-
-                <p>
-                    Raw decoded data is displayed
-                    in hexadecimal format.
-                    Its value depends on the
-                    received signal.
-                </p>
-
-            </details>
-
-            <details>
-
-                <summary>
-                    Explore More: Wi-Fi
-                </summary>
-
-                <p>
-                    The ESP32 hosts a local
-                    HTTP server. The dashboard
-                    refreshes every 500 ms.
-                </p>
-
-            </details>
-
-            <details>
-
-                <summary>
-                    Check Your Understanding
-                </summary>
-
-                <ol>
-
-                    <li>
-                        Which GPIO receives
-                        the IR signal?
-                    </li>
-
-                    <li>
-                        Which GPIO is OLED SDA?
-                    </li>
-
-                    <li>
-                        Which GPIO is OLED SCL?
-                    </li>
-
-                    <li>
-                        Which library decodes
-                        IR signals?
-                    </li>
-
-                    <li>
-                        Which route sends
-                        decoded data?
-                    </li>
-
-                </ol>
-
-                <button
-                    type="button"
-                    class="copy-button"
-                    onclick="toggleAnswers()"
-                >
-                    Show / Hide Answers
-                </button>
-
-                <div
-                    id="quiz-answers"
-                    hidden
-                >
-
-                    <ol>
-
-                        <li>GPIO15</li>
-
-                        <li>GPIO21</li>
-
-                        <li>GPIO22</li>
-
-                        <li>IRremote.hpp</li>
-
-                        <li>/data</li>
-
-                    </ol>
-
-                </div>
 
             </details>
 
@@ -1848,123 +545,56 @@
     </div>
 
     <p class="tip">
-
-        <strong>Try It:</strong>
-
-        Press different remote buttons
-        and compare their decoded
-        information on the OLED
-        and web dashboard.
-
+        <strong>Wi-Fi:</strong>
+        Enter the correct Wi-Fi credentials before uploading the program.
+        The supplied sketch waits for the Wi-Fi connection before starting
+        the sensor loop.
     </p>
 
 </section>
 
-<!-- ==========================================
-     9. EXPECTED OUTPUT
-========================================== -->
 
+<!-- OUTPUT -->
 <section class="section" id="output">
 
     <h2>Expected Output</h2>
-
-    <h3>Initial OLED Display</h3>
-
-    <div class="output-box">
-
-<pre>IR REMOTE DECODER
----------------------
-
-CMD: --
-PRO: WAITING
-ADDR: --
-RX: 0  WIFI:OK</pre>
-
-    </div>
-
-    <h3>After Receiving a Signal</h3>
-
-    <div class="output-box">
-
-<pre>IR REMOTE DECODER
----------------------
-
-CMD: 0x52
-PRO: NEC
-ADDR: 0x0000
-RX: 7  WIFI:OK</pre>
-
-    </div>
-
-    <h3>Example Serial Monitor</h3>
-
-    <div class="output-box">
-
-<pre>IR receiver started
-
-WiFi connected!
-IP Address: 192.168.x.x
-Web server started!
-
-============================
-Protocol : NEC
-Command  : 0x52
-Address  : 0x0000
-Raw Data : 0xXXXXXXXX
-Count    : 7</pre>
-
-    </div>
-
-    <h3>Web Dashboard Information</h3>
 
     <div class="table-wrap">
 
         <table>
 
             <thead>
-
                 <tr>
                     <th>Parameter</th>
-                    <th>Example Value</th>
+                    <th>Example Output</th>
                 </tr>
-
             </thead>
 
             <tbody>
 
                 <tr>
-                    <td>Protocol</td>
-                    <td>NEC</td>
+                    <td>Temperature</td>
+                    <td>26.9 °C</td>
                 </tr>
 
                 <tr>
-                    <td>Command</td>
-                    <td>0x52</td>
+                    <td>Relative Humidity</td>
+                    <td>52.0%</td>
                 </tr>
 
                 <tr>
-                    <td>Address</td>
-                    <td>0x0000</td>
+                    <td>Temperature Status</td>
+                    <td>Normal</td>
                 </tr>
 
                 <tr>
-                    <td>Raw Data</td>
-                    <td>Hexadecimal value</td>
+                    <td>Humidity Status</td>
+                    <td>Normal</td>
                 </tr>
 
                 <tr>
-                    <td>Signals Received</td>
-                    <td>7</td>
-                </tr>
-
-                <tr>
-                    <td>Last Signal</td>
-                    <td>Seconds ago</td>
-                </tr>
-
-                <tr>
-                    <td>IR Receiver</td>
-                    <td>ACTIVE</td>
+                    <td>Comfort Label</td>
+                    <td>Ideal</td>
                 </tr>
 
             </tbody>
@@ -1973,1583 +603,1336 @@ Count    : 7</pre>
 
     </div>
 
-    <div class="note">
+    <div class="output-box">
 
-        <strong>Output Note:</strong>
-
-        <p>
-            These are example values.
-            The actual data depends
-            on the IR remote control.
-        </p>
+        <pre>Temperature: 26.9 C | Humidity: 52.0 %</pre>
 
     </div>
 
-</section>
-
-<!-- ==========================================
-     10. RESULT
-========================================== -->
-
-<section class="section" id="result">
-
-    <h2>Result</h2>
-
     <p>
-        The Wi-Fi IR Remote Decoder
-        demonstrates infrared signal
-        reception using a VS1838B receiver
-        connected to ESP32 GPIO15.
-    </p>
-
-    <p>
-        The ESP32 decodes
-        infrared commands,
-        protocol information,
-        address and raw data.
-    </p>
-
-    <p>
-        The decoded information
-        is displayed on the OLED,
-        Serial Monitor and
-        wireless web dashboard.
+        Actual temperature and humidity readings vary according
+        to environmental conditions.
     </p>
 
 </section>
 
-<!-- ==========================================
-     11. DASHBOARD
-     NEW SECTION BELOW RESULT
-========================================== -->
 
+<!-- DASHBOARD -->
 <section class="section" id="dashboard">
 
     <h2>Dashboard</h2>
 
     <div class="dashboard-image">
 
-        <img
-            src="Wi-Fi IR Remote Decoder Dashboard.png"
-            alt="Wi-Fi IR Remote Decoder Dashboard"
-        >
+        <img src="Wi-Fi Humidity Display Dashboard.png"
+             alt="Wi-Fi Humidity Display Dashboard">
 
     </div>
 
+    <p>
+        The dashboard displays live temperature and humidity values,
+        environmental status indicators, sensor history and the
+        last update time. It can be accessed through the ESP32 IP
+        address using a web browser connected to the same network.
+    </p>
+
 </section>
 
-<!-- ==========================================
-     12. WHAT YOU LEARN
-========================================== -->
 
+<!-- RESULT -->
+<section class="section" id="result">
+
+    <h2>Result</h2>
+
+    <p>
+        The experiment demonstrates the measurement of temperature
+        and relative humidity using the ESP32 and DHT22 sensor.
+        The readings are displayed on the SH1106 OLED and can be
+        monitored wirelessly through a live Wi-Fi dashboard.
+    </p>
+
+</section>
+
+
+<!-- LEARN -->
 <section class="section" id="learn">
 
     <h2>What You Learn</h2>
 
     <ul>
 
-        <li>
-            Connecting a VS1838B
-            IR receiver to ESP32.
-        </li>
+        <li>Working of the DHT22 temperature and humidity sensor.</li>
 
-        <li>
-            Receiving infrared
-            remote-control signals.
-        </li>
+        <li>Interfacing an SH1106 OLED display with the ESP32.</li>
 
-        <li>
-            Using GPIO15 as
-            an IR receiver input.
-        </li>
+        <li>Using I²C communication.</li>
 
-        <li>
-            Understanding infrared
-            communication protocols.
-        </li>
+        <li>Creating an ESP32 Wi-Fi web server.</li>
 
-        <li>
-            Decoding IR commands.
-        </li>
+        <li>Sending live sensor data in JSON format.</li>
 
-        <li>
-            Reading IR addresses.
-        </li>
-
-        <li>
-            Understanding hexadecimal
-            raw IR data.
-        </li>
-
-        <li>
-            Using the IRremote library.
-        </li>
-
-        <li>
-            Tracking received
-            signal counts.
-        </li>
-
-        <li>
-            Displaying IR information
-            on an SSD1306 OLED.
-        </li>
-
-        <li>
-            Using I²C communication.
-        </li>
-
-        <li>
-            Connecting ESP32 to Wi-Fi.
-        </li>
-
-        <li>
-            Creating an HTTP web server.
-        </li>
-
-        <li>
-            Sending decoded information
-            as JSON.
-        </li>
-
-        <li>
-            Updating a wireless
-            monitoring dashboard.
-        </li>
+        <li>Displaying sensor readings and real-time history graphs on a web dashboard.</li>
 
     </ul>
 
 </section>
 
+
 </main>
 
-<!-- ==========================================
-     FOOTER
-========================================== -->
 
+<!-- FOOTER -->
 <footer>
 
     <strong>SIMUDIY Exploration Kit</strong>
 
-    <div>
-        Wi-Fi IR Remote Decoder
-    </div>
+    <div>Wi-Fi Humidity Display</div>
 
 </footer>
 
-<!-- ==========================================
-     COMPLETE ESP32 PROGRAM
-========================================== -->
 
-<textarea id="esp32-program" hidden>
-// [01] LOAD LIBRARIES
+<!-- COMPLETE ARDUINO PROGRAM -->
+<textarea id="python-program" hidden>
+#include &lt;WiFi.h&gt;
+#include &lt;WebServer.h&gt;
+#include &lt;Wire.h&gt;
+#include &lt;U8g2lib.h&gt;
+#include &lt;DHT.h&gt;
 
-#include &lt;WiFi.h>
-#include &lt;WebServer.h>
-#include &lt;Wire.h>
-#include &lt;Adafruit_GFX.h>
-#include &lt;Adafruit_SSD1306.h>
-#include &lt;IRremote.hpp>
+// DHT22
+#define DHTPIN 4
+#define DHTTYPE DHT22
 
-// [END 01]
+DHT dht(DHTPIN, DHTTYPE);
 
+// SH1106 OLED
+U8G2_SH1106_128X64_NONAME_F_HW_I2C oled(
+  U8G2_R0,
+  U8X8_PIN_NONE
+);
 
-// [02] CONFIGURE WIFI
-
-const char* ssid = "Wokwi-GUEST";
-
-const char* password = "";
+// Wi-Fi settings
+const char* ssid = "YOUR_WIFI_NAME";
+const char* password = "YOUR_WIFI_PASSWORD";
 
 WebServer server(80);
 
-// [END 02]
+float temperature = 0.0;
+float humidity = 0.0;
 
+unsigned long lastSensorRead = 0;
 
-// [03] CONFIGURE GPIO PINS
-
-#define IR_PIN 15
-
-#define OLED_SDA 21
-
-#define OLED_SCL 22
-
-#define OLED_ADDR 0x3C
-
-// [END 03]
-
-
-// [04] CONFIGURE OLED
-
-#define SCREEN_WIDTH 128
-
-#define SCREEN_HEIGHT 64
-
-Adafruit_SSD1306 display(
-    SCREEN_WIDTH,
-    SCREEN_HEIGHT,
-    &Wire,
-    -1
-);
-
-// [END 04]
-
-
-// [05] STORE IR DATA
-
-String irProtocol = "WAITING";
-
-String irCommand = "--";
-
-String irAddress = "--";
-
-String irRawData = "--";
-
-unsigned long signalCount = 0;
-
-unsigned long lastSignalTime = 0;
-
-// [END 05]
-
-
-// [06] UPDATE OLED
-
+// OLED UPDATE
 void updateOLED() {
 
-    display.clearDisplay();
+  oled.clearBuffer();
 
-    display.setTextColor(
-        SSD1306_WHITE
-    );
+  oled.setFont(u8g2_font_6x13B_tf);
+  oled.drawStr(2, 12, "ENVIRONMENT");
 
-    display.setTextSize(1);
+  oled.drawDisc(121, 7, 3);
 
-    display.setCursor(
-        0,
-        0
-    );
+  oled.setFont(u8g2_font_5x8_tf);
+  oled.drawStr(2, 23, "TEMP");
 
-    display.println(
-        "IR REMOTE DECODER"
-    );
+  oled.setFont(u8g2_font_helvB14_tf);
+  oled.setCursor(2, 39);
+  oled.print(temperature, 1);
 
-    display.drawLine(
-        0,
-        10,
-        127,
-        10,
-        SSD1306_WHITE
-    );
+  oled.setFont(u8g2_font_5x8_tf);
+  oled.print(" C");
 
-    display.setCursor(
-        0,
-        15
-    );
+  oled.setFont(u8g2_font_5x8_tf);
+  oled.drawStr(2, 48, "HUMIDITY");
 
-    display.print("CMD: ");
+  oled.setFont(u8g2_font_helvB14_tf);
+  oled.setCursor(2, 63);
+  oled.print(humidity, 1);
 
-    display.println(irCommand);
+  oled.setFont(u8g2_font_5x8_tf);
+  oled.print(" %");
 
-    display.setCursor(
-        0,
-        27
-    );
+  oled.drawFrame(70, 43, 52, 9);
 
-    display.print("PRO: ");
+  int barWidth = map(
+    constrain((int)humidity, 0, 100),
+    0,
+    100,
+    0,
+    50
+  );
 
-    display.println(irProtocol);
+  if(barWidth &gt; 0) {
 
-    display.setCursor(
-        0,
-        39
-    );
+    oled.drawBox(71, 44, barWidth, 7);
 
-    display.print("ADDR:");
+  }
 
-    display.println(irAddress);
-
-    display.setCursor(
-        0,
-        51
-    );
-
-    display.print("RX: ");
-
-    display.print(signalCount);
-
-    if (
-        WiFi.status() == WL_CONNECTED
-    ) {
-
-        display.print(" WIFI:OK");
-
-    } else {
-
-        display.print(" WIFI:--");
-
-    }
-
-    display.display();
+  oled.sendBuffer();
 
 }
 
-// [END 06]
-
-
-// [07] CREATE WEB DASHBOARD
-
-const char MAIN_PAGE[] PROGMEM = R"rawliteral(
-&lt;!DOCTYPE html>
-&lt;html lang="en">
-
-&lt;head>
-
-    &lt;meta charset="UTF-8">
-
-    &lt;meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    &lt;title>
-        IR Remote Decoder
-    &lt;/title>
-
-    &lt;style>
-
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            min-height: 100vh;
-            padding: 25px;
-            background: linear-gradient(
-                135deg,
-                #071525,
-                #020812
-            );
-            color: white;
-            font-family: Arial, Helvetica, sans-serif;
-        }
-
-        .dashboard {
-            width: 94%;
-            max-width: 900px;
-            margin: auto;
-        }
-
-        .header {
-            margin-bottom: 25px;
-            text-align: center;
-        }
-
-        .header h1 {
-            color: #55dfff;
-        }
-
-        .online {
-            display: inline-block;
-            margin-top: 10px;
-            padding: 8px 15px;
-            border: 1px solid #4ade80;
-            border-radius: 20px;
-            color: #4ade80;
-        }
-
-        .command-card {
-            margin-bottom: 18px;
-            padding: 30px;
-            background: #13263a;
-            border-radius: 18px;
-            text-align: center;
-        }
-
-        .command {
-            margin-top: 10px;
-            color: #55dfff;
-            font-size: 48px;
-            font-weight: bold;
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns:
-                repeat(2, minmax(0, 1fr));
-            gap: 15px;
-        }
-
-        .card {
-            padding: 20px;
-            background: #13263a;
-            border-radius: 15px;
-        }
+// READ DHT22
+void readSensor() {
+
+  float newHumidity = dht.readHumidity();
+
+  float newTemperature = dht.readTemperature();
+
+  if(!isnan(newHumidity) &amp;&amp; !isnan(newTemperature)) {
+
+    humidity = newHumidity;
+
+    temperature = newTemperature;
+
+  }
+
+}
+
+// WEB DASHBOARD
+const char index_html[] PROGMEM = R"rawliteral(
+&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+&lt;meta charset="UTF-8"&gt;
+&lt;meta name="viewport" content="width=device-width,initial-scale=1.0"&gt;
+&lt;title&gt;ESP32 Environment Monitor&lt;/title&gt;
+
+&lt;style&gt;
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  color:white;
+  min-height:100vh;
+  background:
+    radial-gradient(circle at 10% 10%,rgba(0,170,200,0.25),transparent 28%),
+    radial-gradient(circle at 90% 20%,rgba(0,100,255,0.15),transparent 28%),
+    linear-gradient(135deg,#06111f,#0b1727 50%,#020812);
+}
+
+.container{width:94%;max-width:1250px;margin:auto;padding:25px 0 35px}
+
+.header{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:25px}
+.brand{display:flex;align-items:center;gap:16px}
+
+.logo{
+  width:65px;
+  height:65px;
+  border-radius:20px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:35px;
+  background:linear-gradient(135deg,rgba(0,255,170,0.22),rgba(0,170,255,0.18));
+  border:1px solid rgba(50,255,190,0.35);
+  box-shadow:0 0 30px rgba(0,255,180,0.12);
+}
+
+h1{margin:0;font-size:30px}
+h1 span{color:#49ddff}
+.subtitle{margin-top:7px;color:#94a7bc;font-size:14px}
+.tagline{margin-top:8px;color:#62758b;font-size:10px;letter-spacing:3px}
+
+.header-right{display:flex;gap:12px}
+
+.status-box{
+  padding:13px 16px;
+  min-width:155px;
+  border-radius:15px;
+  background:rgba(255,255,255,0.055);
+  border:1px solid rgba(255,255,255,0.12);
+}
+
+.online{color:#39f5a2;font-weight:bold;font-size:14px}
+
+.online-dot{
+  display:inline-block;
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  margin-right:6px;
+  background:#39f5a2;
+  box-shadow:0 0 12px #39f5a2;
+}
+
+.small{color:#8294aa;font-size:11px;margin-top:5px}
+
+.sensor-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+
+.sensor-card{
+  min-height:300px;
+  padding:24px;
+  border-radius:23px;
+  background:linear-gradient(145deg,rgba(255,255,255,0.075),rgba(255,255,255,0.025));
+  border:1px solid rgba(255,255,255,0.12);
+  box-shadow:0 20px 50px rgba(0,0,0,0.30);
+}
+
+.temperature{border-color:rgba(255,105,65,0.35)}
+.humidity{border-color:rgba(0,175,255,0.40)}
+
+.card-top{display:flex;justify-content:space-between;align-items:center}
+.card-title{font-size:17px;font-weight:bold;letter-spacing:1px}
+.card-subtitle{margin-top:5px;color:#8c9daf;font-size:12px}
+.card-icon{width:50px;height:50px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:28px;background:rgba(255,255,255,0.06)}
+
+.gauge-area{display:flex;align-items:center;justify-content:space-around;gap:15px;margin-top:20px}
+
+.gauge{
+  position:relative;
+  width:180px;
+  height:180px;
+  min-width:180px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:conic-gradient(from 220deg,#1d3445,#32c8ff,#ff604c,#2c1c2c);
+  box-shadow:inset 0 0 25px rgba(0,0,0,0.65);
+}
+
+.humidity-gauge{
+  background:conic-gradient(from 220deg,#153447,#00c6ff,#167dff,#182d40);
+}
+
+.gauge::before{
+  content:"";
+  position:absolute;
+  width:140px;
+  height:140px;
+  border-radius:50%;
+  background:#091624;
+  box-shadow:inset 0 0 25px rgba(0,0,0,0.75);
+}
+
+.gauge-content{position:relative;z-index:2;text-align:center}
+.gauge-number{font-size:30px;font-weight:bold}
+.gauge-unit{color:#91a5b9;font-size:13px}
+
+.big-value{font-size:45px;font-weight:bold;white-space:nowrap}
+.temp-value{color:#ffad8d}
+.hum-value{color:#79dfff}
+
+.mini-info{display:flex;gap:8px;margin-top:18px}
+
+.mini-box{
+  padding:10px 12px;
+  border-radius:12px;
+  background:rgba(255,255,255,0.045);
+  border:1px solid rgba(255,255,255,0.08);
+  color:#8295aa;
+  font-size:10px;
+}
+
+.mini-box strong{display:block;margin-top:5px;color:#3beaa4;font-size:12px}
 
-        .label {
-            color: #8ea9bf;
-            font-size: 12px;
-            text-transform: uppercase;
-        }
-
-        .value {
-            margin-top: 8px;
-            color: #55dfff;
-            font-size: 24px;
-            font-weight: bold;
-            overflow-wrap: anywhere;
-        }
+.graph-card{
+  margin-top:20px;
+  padding:22px;
+  border-radius:22px;
+  background:linear-gradient(145deg,rgba(255,255,255,0.065),rgba(255,255,255,0.025));
+  border:1px solid rgba(255,255,255,0.12);
+}
 
-        @media (max-width: 600px) {
+.graph-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.graph-title{font-size:18px;font-weight:bold}
+.legend{display:flex;gap:20px;color:#b7c5d5;font-size:12px}
+.legend-temp::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff914d;margin-right:6px}
+.legend-hum::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#28baff;margin-right:6px}
+.chart{width:100%;height:280px;background:rgba(0,0,0,0.16);border-radius:15px}
 
-            .grid {
-                grid-template-columns: 1fr;
-            }
+.info-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-top:20px}
 
-        }
+.info-card{
+  min-height:130px;
+  padding:20px;
+  border-radius:18px;
+  background:linear-gradient(145deg,rgba(255,255,255,0.065),rgba(255,255,255,0.025));
+  border:1px solid rgba(255,255,255,0.11);
+}
 
-    &lt;/style>
+.info-icon{font-size:27px;margin-bottom:14px}
+.info-label{color:#8295aa;font-size:10px;letter-spacing:1px}
+.info-value{margin-top:6px;font-size:16px;font-weight:bold}
+.green{color:#39eaa3}
 
-&lt;/head>
+.footer{
+  margin-top:25px;
+  padding-top:20px;
+  border-top:1px solid rgba(255,255,255,0.08);
+  display:flex;
+  justify-content:space-between;
+  color:#64778d;
+  font-size:11px;
+}
 
-&lt;body>
+.footer-green{color:#38dca0}
 
-    &lt;div class="dashboard">
+@media(max-width:900px){
+  .header{flex-direction:column;align-items:flex-start}
+  .sensor-grid{grid-template-columns:1fr}
+  .info-grid{grid-template-columns:repeat(2,1fr)}
+}
 
-        &lt;div class="header">
+@media(max-width:600px){
+  .header-right{width:100%}
+  .status-box{flex:1;min-width:0}
+  .gauge-area{flex-direction:column}
+  .info-grid{grid-template-columns:1fr}
+  .legend{display:none}
+  .footer{flex-direction:column;gap:8px;text-align:center}
+}
 
-            &lt;h1>
-                IR Remote Decoder
-            &lt;/h1>
+&lt;/style&gt;
 
-            &lt;p>
-                ESP32 Wi-Fi Infrared Monitoring System
-            &lt;/p>
+&lt;/head&gt;
 
-            &lt;div class="online">
-                SYSTEM ONLINE
-            &lt;/div>
+&lt;body&gt;
 
-        &lt;/div>
+&lt;div class="container"&gt;
 
-        &lt;div class="command-card">
+  &lt;div class="header"&gt;
 
-            &lt;div>
-                Latest IR Command
-            &lt;/div>
+    &lt;div class="brand"&gt;
 
-            &lt;div
-                class="command"
-                id="command"
-            >
-                --
-            &lt;/div>
+      &lt;div class="logo"&gt;🌿&lt;/div&gt;
 
-        &lt;/div>
+      &lt;div&gt;
 
-        &lt;div class="grid">
+        &lt;h1&gt;Environment &lt;span&gt;Monitor&lt;/span&gt;&lt;/h1&gt;
 
-            &lt;div class="card">
+        &lt;div class="subtitle"&gt;
+          ESP32 • DHT22 • Live IoT Dashboard
+        &lt;/div&gt;
 
-                &lt;div class="label">
-                    Protocol
-                &lt;/div>
+        &lt;div class="tagline"&gt;
+          MONITOR • BREATHE • STAY HEALTHY
+        &lt;/div&gt;
 
-                &lt;div
-                    class="value"
-                    id="protocol"
-                >
-                    --
-                &lt;/div>
+      &lt;/div&gt;
 
-            &lt;/div>
+    &lt;/div&gt;
 
-            &lt;div class="card">
+    &lt;div class="header-right"&gt;
 
-                &lt;div class="label">
-                    Address
-                &lt;/div>
+      &lt;div class="status-box"&gt;
 
-                &lt;div
-                    class="value"
-                    id="address"
-                >
-                    --
-                &lt;/div>
+        &lt;div class="online"&gt;
 
-            &lt;/div>
+          &lt;span class="online-dot"&gt;&lt;/span&gt;
 
-            &lt;div class="card">
+          ESP32 ONLINE
 
-                &lt;div class="label">
-                    Raw Data
-                &lt;/div>
+        &lt;/div&gt;
 
-                &lt;div
-                    class="value"
-                    id="raw"
-                >
-                    --
-                &lt;/div>
+        &lt;div class="small"&gt;Wi-Fi Connected&lt;/div&gt;
 
-            &lt;/div>
+      &lt;/div&gt;
 
-            &lt;div class="card">
+      &lt;div class="status-box"&gt;
 
-                &lt;div class="label">
-                    Signals Received
-                &lt;/div>
+        &lt;div&gt;&lt;span id="clock"&gt;--:--:--&lt;/span&gt;&lt;/div&gt;
 
-                &lt;div
-                    class="value"
-                    id="count"
-                >
-                    0
-                &lt;/div>
+        &lt;div class="small"&gt;Live Update&lt;/div&gt;
 
-            &lt;/div>
+      &lt;/div&gt;
 
-            &lt;div class="card">
+    &lt;/div&gt;
 
-                &lt;div class="label">
-                    Last Signal
-                &lt;/div>
+  &lt;/div&gt;
 
-                &lt;div
-                    class="value"
-                    id="lastSignal"
-                >
-                    WAITING
-                &lt;/div>
+  &lt;div class="sensor-grid"&gt;
 
-            &lt;/div>
+    &lt;div class="sensor-card temperature"&gt;
 
-            &lt;div class="card">
+      &lt;div class="card-top"&gt;
 
-                &lt;div class="label">
-                    IR Receiver
-                &lt;/div>
+        &lt;div&gt;
 
-                &lt;div class="value">
-                    ACTIVE
-                &lt;/div>
+          &lt;div class="card-title"&gt;TEMPERATURE&lt;/div&gt;
 
-            &lt;/div>
+          &lt;div class="card-subtitle"&gt;Ambient Temperature&lt;/div&gt;
 
-        &lt;/div>
+        &lt;/div&gt;
 
-    &lt;/div>
+        &lt;div class="card-icon"&gt;🌡️&lt;/div&gt;
 
-    &lt;script>
+      &lt;/div&gt;
 
-        async function updateDashboard() {
+      &lt;div class="gauge-area"&gt;
 
-            try {
+        &lt;div class="gauge"&gt;
 
-                const response = await fetch(
-                    "/data"
-                );
+          &lt;div class="gauge-content"&gt;
 
-                if (!response.ok) {
+            &lt;div class="gauge-number" id="gaugeTemp"&gt;--.-&lt;/div&gt;
 
-                    throw new Error(
-                        "Data request failed"
-                    );
+            &lt;div class="gauge-unit"&gt;°C&lt;/div&gt;
 
-                }
+          &lt;/div&gt;
 
-                const data = await response.json();
+        &lt;/div&gt;
 
-                document.getElementById(
-                    "command"
-                ).textContent = data.command;
+        &lt;div&gt;
 
-                document.getElementById(
-                    "protocol"
-                ).textContent = data.protocol;
+          &lt;div class="big-value temp-value"&gt;
 
-                document.getElementById(
-                    "address"
-                ).textContent = data.address;
+            &lt;span id="temperature"&gt;--.-&lt;/span&gt; °C
 
-                document.getElementById(
-                    "raw"
-                ).textContent = data.raw;
+          &lt;/div&gt;
 
-                document.getElementById(
-                    "count"
-                ).textContent = data.count;
+          &lt;div class="mini-info"&gt;
 
-                document.getElementById(
-                    "lastSignal"
-                ).textContent = data.lastSignal;
+            &lt;div class="mini-box"&gt;
 
-            } catch (error) {
+              Feels Like
 
-                console.error(error);
+              &lt;strong id="feels"&gt;--.- °C&lt;/strong&gt;
 
-            }
+            &lt;/div&gt;
 
-        }
+            &lt;div class="mini-box"&gt;
 
-        updateDashboard();
+              Status
 
-        setInterval(
-            updateDashboard,
-            500
-        );
+              &lt;strong id="tempStatus"&gt;Normal&lt;/strong&gt;
 
-    &lt;/script>
+            &lt;/div&gt;
 
-&lt;/body>
+          &lt;/div&gt;
 
-&lt;/html>
+        &lt;/div&gt;
+
+      &lt;/div&gt;
+
+    &lt;/div&gt;
+
+    &lt;div class="sensor-card humidity"&gt;
+
+      &lt;div class="card-top"&gt;
+
+        &lt;div&gt;
+
+          &lt;div class="card-title"&gt;HUMIDITY&lt;/div&gt;
+
+          &lt;div class="card-subtitle"&gt;Relative Humidity&lt;/div&gt;
+
+        &lt;/div&gt;
+
+        &lt;div class="card-icon"&gt;💧&lt;/div&gt;
+
+      &lt;/div&gt;
+
+      &lt;div class="gauge-area"&gt;
+
+        &lt;div class="gauge humidity-gauge"&gt;
+
+          &lt;div class="gauge-content"&gt;
+
+            &lt;div class="gauge-number" id="gaugeHum"&gt;--.-&lt;/div&gt;
+
+            &lt;div class="gauge-unit"&gt;%&lt;/div&gt;
+
+          &lt;/div&gt;
+
+        &lt;/div&gt;
+
+        &lt;div&gt;
+
+          &lt;div class="big-value hum-value"&gt;
+
+            &lt;span id="humidity"&gt;--.-&lt;/span&gt; %
+
+          &lt;/div&gt;
+
+          &lt;div class="mini-info"&gt;
+
+            &lt;div class="mini-box"&gt;
+
+              Humidity
+
+              &lt;strong id="humStatus"&gt;Normal&lt;/strong&gt;
+
+            &lt;/div&gt;
+
+            &lt;div class="mini-box"&gt;
+
+              Comfort
+
+              &lt;strong id="comfort"&gt;Ideal&lt;/strong&gt;
+
+            &lt;/div&gt;
+
+          &lt;/div&gt;
+
+        &lt;/div&gt;
+
+      &lt;/div&gt;
+
+    &lt;/div&gt;
+
+  &lt;/div&gt;
+
+  &lt;div class="graph-card"&gt;
+
+    &lt;div class="graph-header"&gt;
+
+      &lt;div class="graph-title"&gt;📊 Sensor History&lt;/div&gt;
+
+      &lt;div class="legend"&gt;
+
+        &lt;span class="legend-temp"&gt;Temperature&lt;/span&gt;
+
+        &lt;span class="legend-hum"&gt;Humidity&lt;/span&gt;
+
+      &lt;/div&gt;
+
+    &lt;/div&gt;
+
+    &lt;canvas id="chart" class="chart"&gt;&lt;/canvas&gt;
+
+  &lt;/div&gt;
+
+  &lt;div class="info-grid"&gt;
+
+    &lt;div class="info-card"&gt;
+
+      &lt;div class="info-icon"&gt;📶&lt;/div&gt;
+
+      &lt;div class="info-label"&gt;Wi-Fi Status&lt;/div&gt;
+
+      &lt;div class="info-value green"&gt;Connected&lt;/div&gt;
+
+      &lt;div class="small"&gt;Local Wi-Fi&lt;/div&gt;
+
+    &lt;/div&gt;
+
+    &lt;div class="info-card"&gt;
+
+      &lt;div class="info-icon"&gt;⚙️&lt;/div&gt;
+
+      &lt;div class="info-label"&gt;Device&lt;/div&gt;
+
+      &lt;div class="info-value"&gt;ESP32 DevKitC&lt;/div&gt;
+
+      &lt;div class="small"&gt;Online &amp; Running&lt;/div&gt;
+
+    &lt;/div&gt;
+
+    &lt;div class="info-card"&gt;
+
+      &lt;div class="info-icon"&gt;📡&lt;/div&gt;
+
+      &lt;div class="info-label"&gt;Sensor&lt;/div&gt;
+
+      &lt;div class="info-value"&gt;DHT22&lt;/div&gt;
+
+      &lt;div class="small"&gt;Temperature &amp; Humidity&lt;/div&gt;
+
+    &lt;/div&gt;
+
+    &lt;div class="info-card"&gt;
+
+      &lt;div class="info-icon"&gt;🕒&lt;/div&gt;
+
+      &lt;div class="info-label"&gt;Last Update&lt;/div&gt;
+
+      &lt;div class="info-value" id="lastUpdate"&gt;--:--:--&lt;/div&gt;
+
+      &lt;div class="small"&gt;Live Sensor Data&lt;/div&gt;
+
+    &lt;/div&gt;
+
+  &lt;/div&gt;
+
+  &lt;div class="footer"&gt;
+
+    &lt;div&gt;Clean Air • Healthy Life&lt;/div&gt;
+
+    &lt;div class="footer-green"&gt;IoT for a Greener Planet&lt;/div&gt;
+
+    &lt;div&gt;Save Nature • Save Tomorrow&lt;/div&gt;
+
+  &lt;/div&gt;
+
+&lt;/div&gt;
+
+&lt;script&gt;
+
+let temperatures = [];
+
+let humidities = [];
+
+const MAX_POINTS = 30;
+
+function updateData() {
+
+  fetch("/data")
+
+    .then(response =&gt; response.json())
+
+    .then(data =&gt; {
+
+      const t = Number(data.temperature);
+
+      const h = Number(data.humidity);
+
+      document.getElementById("temperature").innerText =
+        t.toFixed(1);
+
+      document.getElementById("gaugeTemp").innerText =
+        t.toFixed(1);
+
+      document.getElementById("feels").innerText =
+        t.toFixed(1) + " °C";
+
+      document.getElementById("humidity").innerText =
+        h.toFixed(1);
+
+      document.getElementById("gaugeHum").innerText =
+        h.toFixed(1);
+
+      let tempStatus = "Normal";
+
+      if(t &lt; 15)
+        tempStatus = "Cool";
+
+      if(t &gt; 30)
+        tempStatus = "Warm";
+
+      document.getElementById("tempStatus").innerText =
+        tempStatus;
+
+      let humStatus = "Normal";
+
+      if(h &lt; 30)
+        humStatus = "Low";
+
+      if(h &gt; 70)
+        humStatus = "High";
+
+      document.getElementById("humStatus").innerText =
+        humStatus;
+
+      let comfort = "Ideal";
+
+      if(h &lt; 30 || h &gt; 70)
+        comfort = "Moderate";
+
+      document.getElementById("comfort").innerText =
+        comfort;
+
+      temperatures.push(t);
+
+      humidities.push(h);
+
+      if(temperatures.length &gt; MAX_POINTS) {
+
+        temperatures.shift();
+
+        humidities.shift();
+
+      }
+
+      drawChart();
+
+      const time = new Date().toLocaleTimeString();
+
+      document.getElementById("clock").innerText =
+        time;
+
+      document.getElementById("lastUpdate").innerText =
+        time;
+
+    })
+
+    .catch(error =&gt; {
+
+      console.log("Dashboard error:", error);
+
+    });
+
+}
+
+function drawChart() {
+
+  const canvas = document.getElementById("chart");
+
+  const ctx = canvas.getContext("2d");
+
+  const width = canvas.clientWidth;
+
+  const height = canvas.clientHeight;
+
+  const dpr = window.devicePixelRatio || 1;
+
+  canvas.width = width * dpr;
+
+  canvas.height = height * dpr;
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  ctx.clearRect(0, 0, width, height);
+
+  ctx.strokeStyle = "rgba(100,150,190,0.12)";
+
+  ctx.lineWidth = 1;
+
+  for(let i = 0; i &lt;= 5; i++) {
+
+    const y = 25 + i * ((height - 50) / 5);
+
+    ctx.beginPath();
+
+    ctx.moveTo(40, y);
+
+    ctx.lineTo(width - 20, y);
+
+    ctx.stroke();
+
+  }
+
+  function drawLine(values, min, max, color) {
+
+    if(values.length &lt; 2)
+      return;
+
+    ctx.beginPath();
+
+    values.forEach((value, index) =&gt; {
+
+      const x =
+        40 + index * ((width - 60) / (MAX_POINTS - 1));
+
+      const y =
+        height - 25 -
+        ((value - min) / (max - min)) * (height - 50);
+
+      if(index === 0) {
+
+        ctx.moveTo(x, y);
+
+      }
+      else {
+
+        ctx.lineTo(x, y);
+
+      }
+
+    });
+
+    ctx.strokeStyle = color;
+
+    ctx.lineWidth = 2.5;
+
+    ctx.stroke();
+
+  }
+
+  drawLine(temperatures, 0, 50, "#ff914d");
+
+  drawLine(humidities, 0, 100, "#28baff");
+
+}
+
+updateData();
+
+setInterval(updateData, 3000);
+
+window.addEventListener("resize", drawChart);
+
+&lt;/script&gt;
+
+&lt;/body&gt;
+
+&lt;/html&gt;
+
 )rawliteral";
 
-// [END 07]
-
-
-// [08] SERVE HOME PAGE
-
+// SEND WEB PAGE
 void handleRoot() {
 
-    server.send_P(
-        200,
-        "text/html",
-        MAIN_PAGE
-    );
+  server.send_P(
+    200,
+    "text/html; charset=UTF-8",
+    index_html
+  );
 
 }
 
-// [END 08]
-
-
-// [09] SEND JSON DATA
-
+// JSON API
 void handleData() {
 
-    String json = "{";
+  String json;
 
-    json += "\"protocol\":\"";
-    json += irProtocol;
-    json += "\",";
+  json.reserve(80);
 
-    json += "\"command\":\"";
-    json += irCommand;
-    json += "\",";
+  json = "{";
 
-    json += "\"address\":\"";
-    json += irAddress;
-    json += "\",";
+  json += "\"temperature\":";
 
-    json += "\"raw\":\"";
-    json += irRawData;
-    json += "\",";
+  json += String(temperature, 1);
 
-    json += "\"count\":";
-    json += String(signalCount);
-    json += ",";
+  json += ",";
 
-    json += "\"lastSignal\":\"";
+  json += "\"humidity\":";
 
-    if (signalCount == 0) {
+  json += String(humidity, 1);
 
-        json += "WAITING";
+  json += "}";
 
-    } else {
-
-        unsigned long seconds =
-            (
-                millis() -
-                lastSignalTime
-            ) / 1000;
-
-        if (seconds &lt; 60) {
-
-            json += String(seconds);
-            json += " sec ago";
-
-        } else {
-
-            json += String(seconds / 60);
-            json += " min ago";
-
-        }
-
-    }
-
-    json += "\"";
-
-    json += "}";
-
-    server.send(
-        200,
-        "application/json",
-        json
-    );
+  server.send(
+    200,
+    "application/json",
+    json
+  );
 
 }
 
-// [END 09]
-
-
-// [10] INITIALIZE OLED
-
+// SETUP
 void setup() {
 
-    Serial.begin(115200);
+  Serial.begin(115200);
 
-    delay(1000);
+  dht.begin();
 
-    Wire.begin(
-        OLED_SDA,
-        OLED_SCL
-    );
+  Wire.begin(21, 22);
 
-    if (
-        !display.begin(
-            SSD1306_SWITCHCAPVCC,
-            OLED_ADDR
-        )
-    ) {
+  oled.begin();
 
-        Serial.println(
-            "OLED initialization failed!"
-        );
+  oled.clearBuffer();
 
-        while (true) {
+  oled.setFont(u8g2_font_6x13B_tf);
 
-            delay(100);
+  oled.drawStr(25, 25, "ESP32");
 
-        }
+  oled.setFont(u8g2_font_5x8_tf);
 
-    }
+  oled.drawStr(8, 43, "Connecting WiFi...");
 
-    display.clearDisplay();
+  oled.sendBuffer();
 
-    display.setTextColor(
-        SSD1306_WHITE
-    );
+  WiFi.mode(WIFI_STA);
 
-    display.setTextSize(2);
+  WiFi.begin(ssid, password);
 
-    display.setCursor(
-        5,
-        10
-    );
+  Serial.print("Connecting to WiFi");
 
-    display.println(
-        "IR REMOTE"
-    );
+  while(WiFi.status() != WL_CONNECTED) {
 
-    display.setCursor(
-        28,
-        35
-    );
+    delay(500);
 
-    display.println(
-        "READY"
-    );
+    Serial.print(".");
 
-    display.display();
+  }
 
-    delay(1500);
+  Serial.println();
 
-// [END 10]
+  Serial.println("==============================");
 
+  Serial.println("       WIFI CONNECTED");
 
-// [11] START IR RECEIVER
+  Serial.println("==============================");
 
-    IrReceiver.begin(
-        IR_PIN,
-        ENABLE_LED_FEEDBACK
-    );
+  Serial.print("IP Address: ");
 
-    Serial.println(
-        "IR receiver started"
-    );
+  Serial.println(WiFi.localIP());
 
-// [END 11]
+  server.on("/", handleRoot);
 
+  server.on("/data", handleData);
 
-// [12] CONNECT WIFI
+  server.begin();
 
-    WiFi.mode(
-        WIFI_STA
-    );
+  Serial.println("Web server started!");
 
-    WiFi.begin(
-        ssid,
-        password
-    );
+  readSensor();
 
-    Serial.print(
-        "Connecting to WiFi"
-    );
+  updateOLED();
 
-    while (
-        WiFi.status() != WL_CONNECTED
-    ) {
+  Serial.print("Temperature: ");
 
-        delay(500);
+  Serial.print(temperature, 1);
 
-        Serial.print(".");
+  Serial.print(" C | Humidity: ");
 
-    }
+  Serial.print(humidity, 1);
 
-    Serial.println();
+  Serial.println(" %");
 
-    Serial.println(
-        "WiFi connected!"
-    );
+}
 
-    Serial.print(
-        "IP Address: "
-    );
+// MAIN LOOP
+void loop() {
 
-    Serial.println(
-        WiFi.localIP()
-    );
+  server.handleClient();
 
-// [END 12]
+  if(millis() - lastSensorRead &gt;= 3000) {
 
+    lastSensorRead = millis();
 
-// [13] START WEB SERVER
-
-    server.on(
-        "/",
-        HTTP_GET,
-        handleRoot
-    );
-
-    server.on(
-        "/data",
-        HTTP_GET,
-        handleData
-    );
-
-    server.begin();
-
-    Serial.println(
-        "Web server started!"
-    );
+    readSensor();
 
     updateOLED();
 
-}
+    Serial.print("Temperature: ");
 
-// [END 13]
+    Serial.print(temperature, 1);
 
+    Serial.print(" C | Humidity: ");
 
-// [14] LISTEN FOR IR SIGNALS
+    Serial.print(humidity, 1);
 
-void loop() {
+    Serial.println(" %");
 
-    server.handleClient();
-
-    if (IrReceiver.decode()) {
-
-// [END 14]
-
-
-// [15] DECODE IR INFORMATION
-
-        irProtocol = String(
-            IrReceiver.getProtocolString()
-        );
-
-        char commandBuffer[12];
-
-        snprintf(
-            commandBuffer,
-            sizeof(commandBuffer),
-            "0x%02X",
-            IrReceiver.decodedIRData.command
-        );
-
-        irCommand = String(
-            commandBuffer
-        );
-
-        char addressBuffer[12];
-
-        snprintf(
-            addressBuffer,
-            sizeof(addressBuffer),
-            "0x%04X",
-            IrReceiver.decodedIRData.address
-        );
-
-        irAddress = String(
-            addressBuffer
-        );
-
-        char rawBuffer[24];
-
-        snprintf(
-            rawBuffer,
-            sizeof(rawBuffer),
-            "0x%08lX",
-            (unsigned long)
-            IrReceiver.decodedIRData.decodedRawData
-        );
-
-        irRawData = String(
-            rawBuffer
-        );
-
-// [END 15]
-
-
-// [16] UPDATE SIGNAL COUNT
-
-        signalCount++;
-
-        lastSignalTime = millis();
-
-// [END 16]
-
-
-// [17] SERIAL MONITOR OUTPUT
-
-        Serial.println();
-
-        Serial.println(
-            "============================"
-        );
-
-        Serial.print(
-            "Protocol : "
-        );
-
-        Serial.println(irProtocol);
-
-        Serial.print(
-            "Command  : "
-        );
-
-        Serial.println(irCommand);
-
-        Serial.print(
-            "Address  : "
-        );
-
-        Serial.println(irAddress);
-
-        Serial.print(
-            "Raw Data : "
-        );
-
-        Serial.println(irRawData);
-
-        Serial.print(
-            "Count    : "
-        );
-
-        Serial.println(signalCount);
-
-// [END 17]
-
-
-// [18] UPDATE DISPLAY AND RESUME
-
-        updateOLED();
-
-        IrReceiver.resume();
-
-    }
+  }
 
 }
-
-// [END 18]
 </textarea>
 
-<!-- ==========================================
-     INTERACTIVE CODE EXPLORER JAVASCRIPT
-========================================== -->
 
+<!-- CODE EXPLORER SCRIPT -->
 <script>
 
-    /* ==========================================
-       READ COMPLETE ESP32 SOURCE CODE
-    ========================================== */
+const program = document
+    .getElementById("python-program")
+    .value
+    .trim();
 
-    const program = document
-        .getElementById("esp32-program")
-        .value
-        .trim();
+const lines = program.split("\n");
 
-    const lines = program.split("\n");
+const steps = [
 
-    /* ==========================================
-       CODE EXPLANATION STEPS
-    ========================================== */
+    {
+        number: "01",
+        title: "Libraries and DHT22",
+        marker: "#include <WiFi.h>",
+        text: "Loads the required libraries and initializes the DHT22 temperature and humidity sensor connected to GPIO4."
+    },
 
-    const steps = [
+    {
+        number: "02",
+        title: "OLED and Wi-Fi",
+        marker: "// SH1106 OLED",
+        text: "Configures the SH1106 OLED display, Wi-Fi credentials, web server and variables for storing sensor readings."
+    },
 
-        {
-            number: "01",
-            label: "LOAD LIBRARIES",
-            title: "Load libraries",
-            text:
-                "Loads Wi-Fi, WebServer, Wire, " +
-                "OLED graphics and IRremote libraries."
-        },
+    {
+        number: "03",
+        title: "OLED Display",
+        marker: "void updateOLED() {",
+        text: "Displays temperature, humidity and a humidity-level bar on the SH1106 OLED."
+    },
 
-        {
-            number: "02",
-            label: "CONFIGURE WIFI",
-            title: "Configure Wi-Fi",
-            text:
-                "Stores the network credentials " +
-                "and creates a web server."
-        },
+    {
+        number: "04",
+        title: "Read Sensor",
+        marker: "void readSensor() {",
+        text: "Reads temperature and humidity using the DHT22 and accepts the new readings only when both values are valid."
+    },
 
-        {
-            number: "03",
-            label: "CONFIGURE GPIO PINS",
-            title: "Set GPIO pins",
-            text:
-                "Assigns GPIO15 for the IR receiver " +
-                "and GPIO21/22 for the OLED."
-        },
+    {
+        number: "05",
+        title: "Web Dashboard",
+        marker: "const char index_html[] PROGMEM = R\"rawliteral(",
+        text: "Creates the live dashboard using HTML, CSS and JavaScript. The dashboard displays sensor values, status indicators and a sensor-history graph."
+    },
 
-        {
-            number: "04",
-            label: "CONFIGURE OLED",
-            title: "Configure OLED",
-            text:
-                "Creates the 128 by 64 " +
-                "SSD1306 display object."
-        },
+    {
+        number: "06",
+        title: "Web Routes",
+        marker: "void handleRoot() {",
+        text: "Serves the dashboard page and provides temperature and humidity readings in JSON format through the /data endpoint."
+    },
 
-        {
-            number: "05",
-            label: "STORE IR DATA",
-            title: "Store IR information",
-            text:
-                "Creates variables for protocol, " +
-                "command, address, raw data " +
-                "and signal count."
-        },
+    {
+        number: "07",
+        title: "Setup",
+        marker: "void setup() {",
+        text: "Initializes the sensor and OLED, connects the ESP32 to Wi-Fi, displays its IP address and starts the web server."
+    },
 
-        {
-            number: "06",
-            label: "UPDATE OLED",
-            title: "Update OLED",
-            text:
-                "Displays decoded IR information " +
-                "and Wi-Fi status."
-        },
+    {
+        number: "08",
+        title: "Main Loop",
+        marker: "void loop() {",
+        text: "Handles incoming web requests, reads the DHT22 every three seconds and updates the OLED and Serial Monitor."
+    }
 
-        {
-            number: "07",
-            label: "CREATE WEB DASHBOARD",
-            title: "Create web dashboard",
-            text:
-                "Contains the browser dashboard " +
-                "HTML, CSS and JavaScript."
-        },
+];
 
-        {
-            number: "08",
-            label: "SERVE HOME PAGE",
-            title: "Serve dashboard",
-            text:
-                "Returns the HTML dashboard " +
-                "when the ESP32 IP is opened."
-        },
 
-        {
-            number: "09",
-            label: "SEND JSON DATA",
-            title: "Send decoded data",
-            text:
-                "Returns the latest decoded " +
-                "IR information as JSON."
-        },
+function escapeHtml(value) {
 
-        {
-            number: "10",
-            label: "INITIALIZE OLED",
-            title: "Initialize OLED",
-            text:
-                "Starts the OLED and " +
-                "displays its startup screen."
-        },
+    return value
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
 
-        {
-            number: "11",
-            label: "START IR RECEIVER",
-            title: "Start IR receiver",
-            text:
-                "Initializes IRremote reception " +
-                "on GPIO15."
-        },
+}
 
-        {
-            number: "12",
-            label: "CONNECT WIFI",
-            title: "Connect Wi-Fi",
-            text:
-                "Connects ESP32 to Wi-Fi " +
-                "and prints its IP address."
-        },
 
-        {
-            number: "13",
-            label: "START WEB SERVER",
-            title: "Start web server",
-            text:
-                "Registers web routes " +
-                "and starts the HTTP server."
-        },
+function displayCode() {
 
-        {
-            number: "14",
-            label: "LISTEN FOR IR SIGNALS",
-            title: "Listen for IR signals",
-            text:
-                "Handles web requests and checks " +
-                "whether an IR signal has arrived."
-        },
+    const container = document.getElementById("code-lines");
 
-        {
-            number: "15",
-            label: "DECODE IR INFORMATION",
-            title: "Decode IR data",
-            text:
-                "Extracts the protocol, command, " +
-                "address and raw data."
-        },
+    container.innerHTML = lines.map(function(line, index) {
 
-        {
-            number: "16",
-            label: "UPDATE SIGNAL COUNT",
-            title: "Count signals",
-            text:
-                "Increments the received signal " +
-                "counter and stores its timestamp."
-        },
+        return (
+            '<span class="code-line" id="line-' + (index + 1) + '">' +
+                '<span class="line-number">' + (index + 1) + '</span>' +
+                '<span>' + escapeHtml(line) + '</span>' +
+            '</span>'
+        );
 
-        {
-            number: "17",
-            label: "SERIAL MONITOR OUTPUT",
-            title: "Print decoded data",
-            text:
-                "Prints decoded IR information " +
-                "to Serial Monitor."
-        },
+    }).join("");
 
-        {
-            number: "18",
-            label: "UPDATE DISPLAY AND RESUME",
-            title: "Resume IR receiver",
-            text:
-                "Updates the OLED and prepares " +
-                "the receiver for the next signal."
-        }
+}
 
-    ];
 
-    /* ==========================================
-       ESCAPE HTML CHARACTERS
-    ========================================== */
+const ranges = steps.map(function(step, index) {
 
-    function escapeHtml(value) {
+    const start = lines.indexOf(step.marker);
 
-        return value
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;");
+    const next = index + 1 < steps.length
+        ? lines.indexOf(steps[index + 1].marker)
+        : lines.length;
+
+    const end = next - 1;
+
+    return {
+        start: start,
+        end: end,
+        valid: start >= 0 && end >= start
+    };
+
+});
+
+
+function createSteps() {
+
+    const container = document.getElementById("steps-list");
+
+    steps.forEach(function(step, index) {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+
+        button.className = "step";
+
+
+        const number = document.createElement("span");
+
+        number.className = "step-number";
+
+        number.textContent = step.number;
+
+
+        const title = document.createElement("span");
+
+        title.textContent = step.title;
+
+
+        button.append(number, title);
+
+        button.addEventListener("click", function() {
+
+            showStep(index);
+
+        });
+
+        container.appendChild(button);
+
+    });
+
+}
+
+
+function showStep(index) {
+
+    document.querySelectorAll(".step").forEach(function(button, i) {
+
+        button.classList.toggle("active", i === index);
+
+    });
+
+
+    document.querySelectorAll(".code-line").forEach(function(line) {
+
+        line.classList.remove("selected");
+
+    });
+
+
+    const step = steps[index];
+
+    const range = ranges[index];
+
+    const explanation = document.getElementById("explanation");
+
+
+    explanation.replaceChildren();
+
+
+    const heading = document.createElement("h3");
+
+    heading.textContent = (index + 1) + ". " + step.title;
+
+
+    const paragraph = document.createElement("p");
+
+    paragraph.textContent = step.text;
+
+
+    explanation.append(heading, paragraph);
+
+
+    if (!range.valid) {
+
+        paragraph.textContent = "Matching code markers not found.";
+
+        return;
 
     }
 
-    /* ==========================================
-       DISPLAY CODE WITH LINE NUMBERS
-    ========================================== */
 
-    function displayCode() {
+    for (let i = range.start; i <= range.end; i++) {
 
-        const container = document.getElementById(
-            "code-lines"
-        );
+        const element = document.getElementById("line-" + (i + 1));
 
-        container.innerHTML = lines.map(
-            function(line, index) {
+        if (element) {
 
-                return (
-                    '<span class="code-line" id="line-' +
-                    (index + 1) +
-                    '">' +
-                    '<span class="line-number">' +
-                    (index + 1) +
-                    '</span>' +
-                    '<span>' +
-                    escapeHtml(line) +
-                    '</span>' +
-                    '</span>'
-                );
-
-            }
-        ).join("");
-
-    }
-
-    /* ==========================================
-       FIND EXACT SOURCE MARKERS
-    ========================================== */
-
-    function findMarker(marker) {
-
-        return lines.findIndex(
-            function(line) {
-
-                return line.trim() === marker;
-
-            }
-        );
-
-    }
-
-    /* ==========================================
-       DEFINE HIGHLIGHT RANGES
-    ========================================== */
-
-    const ranges = steps.map(
-        function(step) {
-
-            const start = findMarker(
-                "// [" +
-                step.number +
-                "] " +
-                step.label
-            );
-
-            const end = findMarker(
-                "// [END " +
-                step.number +
-                "]"
-            );
-
-            return {
-
-                start: start,
-
-                end: end,
-
-                valid:
-                    start >= 0 &&
-                    end >= start
-
-            };
-
-        }
-    );
-
-    /* ==========================================
-       CREATE EXPLANATION BUTTONS
-    ========================================== */
-
-    function createSteps() {
-
-        const container = document.getElementById(
-            "steps-list"
-        );
-
-        steps.forEach(
-            function(step, index) {
-
-                const button = document.createElement(
-                    "button"
-                );
-
-                button.type = "button";
-
-                button.className = "step";
-
-                const number = document.createElement(
-                    "span"
-                );
-
-                number.className = "step-number";
-
-                number.textContent = step.number;
-
-                const title = document.createElement(
-                    "span"
-                );
-
-                title.textContent = step.title;
-
-                button.append(
-                    number,
-                    title
-                );
-
-                button.addEventListener(
-                    "click",
-                    function() {
-
-                        showStep(index);
-
-                    }
-                );
-
-                container.appendChild(
-                    button
-                );
-
-            }
-        );
-
-    }
-
-    /* ==========================================
-       HIGHLIGHT MATCHING CODE SECTION
-    ========================================== */
-
-    function showStep(index) {
-
-        document.querySelectorAll(".step")
-            .forEach(
-                function(button, i) {
-
-                    button.classList.toggle(
-                        "active",
-                        i === index
-                    );
-
-                }
-            );
-
-        document.querySelectorAll(".code-line")
-            .forEach(
-                function(line) {
-
-                    line.classList.remove(
-                        "selected"
-                    );
-
-                }
-            );
-
-        const step = steps[index];
-
-        const range = ranges[index];
-
-        const explanation = document.getElementById(
-            "explanation"
-        );
-
-        explanation.replaceChildren();
-
-        const heading = document.createElement(
-            "h3"
-        );
-
-        heading.textContent =
-            (index + 1) +
-            ". " +
-            step.title;
-
-        const paragraph = document.createElement(
-            "p"
-        );
-
-        if (!range.valid) {
-
-            paragraph.textContent =
-                "Matching source markers were not found.";
-
-            explanation.append(
-                heading,
-                paragraph
-            );
-
-            return;
-
-        }
-
-        for (
-            let i = range.start;
-            i <= range.end;
-            i++
-        ) {
-
-            const line = document.getElementById(
-                "line-" + (i + 1)
-            );
-
-            if (line) {
-
-                line.classList.add(
-                    "selected"
-                );
-
-            }
-
-        }
-
-        paragraph.textContent = step.text;
-
-        explanation.append(
-            heading,
-            paragraph
-        );
-
-        const firstLine = document.getElementById(
-            "line-" + (range.start + 1)
-        );
-
-        const codeBody = document.getElementById(
-            "code-body"
-        );
-
-        if (firstLine && codeBody) {
-
-            const offset =
-                firstLine.getBoundingClientRect().top -
-                codeBody.getBoundingClientRect().top;
-
-            codeBody.scrollTo({
-
-                top:
-                    codeBody.scrollTop +
-                    offset -
-                    20,
-
-                behavior: "smooth"
-
-            });
+            element.classList.add("selected");
 
         }
 
     }
 
-    /* ==========================================
-       COPY COMPLETE ESP32 SKETCH
-    ========================================== */
 
-    async function copyCode() {
+    const firstLine = document.getElementById("line-" + (range.start + 1));
 
-        const button = document.querySelector(
-            ".code-top .copy-button"
-        );
+    const codeBody = document.getElementById("code-body");
 
-        function copied() {
 
-            button.textContent = "Copied!";
+    if (firstLine && codeBody) {
 
-            setTimeout(
-                function() {
+        const offset =
+            firstLine.getBoundingClientRect().top -
+            codeBody.getBoundingClientRect().top;
 
-                    button.textContent = "Copy Code";
 
-                },
-                1500
-            );
+        codeBody.scrollTo({
+
+            top: codeBody.scrollTop + offset - 20,
+
+            behavior: "smooth"
+
+        });
+
+    }
+
+}
+
+
+async function copyCode() {
+
+    const button = document.querySelector(".copy-button");
+
+
+    function copied() {
+
+        button.textContent = "Copied!";
+
+
+        setTimeout(function() {
+
+            button.textContent = "Copy Code";
+
+        }, 1500);
+
+    }
+
+
+    function fallback() {
+
+        const field = document.createElement("textarea");
+
+        field.value = program;
+
+        field.style.position = "fixed";
+
+        field.style.opacity = "0";
+
+
+        document.body.appendChild(field);
+
+        field.select();
+
+
+        let success = false;
+
+
+        try {
+
+            success = document.execCommand("copy");
+
+        } catch (error) {
+
+            success = false;
 
         }
 
-        function fallback() {
 
-            const field = document.createElement(
-                "textarea"
-            );
+        field.remove();
 
-            field.value = program;
 
-            field.style.position = "fixed";
+        if (success) {
 
-            field.style.opacity = "0";
-
-            document.body.appendChild(
-                field
-            );
-
-            field.select();
-
-            let success = false;
-
-            try {
-
-                success = document.execCommand(
-                    "copy"
-                );
-
-            } catch (error) {
-
-                success = false;
-
-            }
-
-            field.remove();
-
-            if (success) {
-
-                copied();
-
-            } else {
-
-                button.textContent = "Copy failed";
-
-            }
-
-        }
-
-        if (
-            navigator.clipboard &&
-            window.isSecureContext
-        ) {
-
-            try {
-
-                await navigator.clipboard.writeText(
-                    program
-                );
-
-                copied();
-
-            } catch (error) {
-
-                fallback();
-
-            }
+            copied();
 
         } else {
+
+            button.textContent = "Copy failed";
+
+        }
+
+    }
+
+
+    if (navigator.clipboard && window.isSecureContext) {
+
+        try {
+
+            await navigator.clipboard.writeText(program);
+
+            copied();
+
+        } catch (error) {
 
             fallback();
 
         }
 
-    }
+    } else {
 
-    /* ==========================================
-       SHOW OR HIDE QUIZ ANSWERS
-    ========================================== */
-
-    function toggleAnswers() {
-
-        const answers = document.getElementById(
-            "quiz-answers"
-        );
-
-        answers.hidden = !answers.hidden;
+        fallback();
 
     }
 
-    /* ==========================================
-       INITIALIZE CODE EXPLORER
-    ========================================== */
+}
 
-    displayCode();
 
-    createSteps();
+displayCode();
 
-    showStep(0);
+createSteps();
+
+showStep(0);
 
 </script>
 
 </body>
-
 </html>
