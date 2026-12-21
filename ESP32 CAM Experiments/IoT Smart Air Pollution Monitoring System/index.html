@@ -1,0 +1,3037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IoT Smart Air Pollution Monitoring System</title>
+
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#f4f7fb;color:#222;font:16px/1.7 Arial,Helvetica,sans-serif}
+
+/* HEADER */
+.header{position:relative;display:flex;flex-direction:column;min-height:230px;padding:25px 0 0;background:#2563eb;color:white;text-align:center}
+.header-logo{position:absolute;top:15px;left:20px;width:135px;max-height:75px;height:auto;padding:5px;background:white;border-radius:5px;object-fit:contain}
+.header-content{margin:auto 0;padding:35px 165px}
+.header h1{margin:0 0 8px;font-size:34px}
+.header p{margin:0;font-size:17px}
+.header-buttons{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:12px 25px;background:rgba(0,0,0,.12)}
+.header-left-buttons,.header-right-buttons{display:flex;align-items:center;gap:10px}
+.header-nav-btn{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:9px 14px;background:white;color:#1e3a8a;border:1px solid #dbeafe;border-radius:7px;font-size:13px;font-weight:bold;text-decoration:none;white-space:nowrap}
+.header-nav-btn:hover{background:#dbeafe}
+.home-icon-btn{width:40px;height:38px;padding:8px}
+.home-icon-btn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* NAVIGATION */
+nav{position:sticky;top:0;z-index:20;display:flex;justify-content:center;flex-wrap:wrap;gap:16px;padding:13px 15px;background:white;border-bottom:1px solid #ddd}
+nav a{color:#1e3a8a;text-decoration:none;font-size:14px;font-weight:bold}
+nav a:hover{color:#2563eb}
+
+/* MAIN CONTENT */
+.container{width:90%;max-width:1050px;margin:35px auto}
+.section{margin-bottom:24px;padding:28px;background:white;border:1px solid #ddd;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.06);scroll-margin-top:100px}
+.section h2{margin:0 0 18px;padding-bottom:8px;color:#1e3a8a;font-size:25px;border-bottom:2px solid #dbeafe}
+.section h3{color:#1e3a8a}
+ul,ol{padding-left:24px}
+li{margin-bottom:8px}
+
+/* THUMBNAIL */
+.project-thumbnail{text-align:center;padding:20px}
+.project-thumbnail img{display:block;width:100%;max-width:760px;max-height:420px;height:auto;margin:0 auto;object-fit:contain;border-radius:10px}
+
+/* COMPONENT CARDS */
+.components-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:20px;width:100%}
+.component-card{flex:0 0 calc((100% - 60px) / 4);min-width:0;padding:20px;background:white;border:1px solid #e2e8f0;border-radius:12px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.component-card img{display:block;width:100%;max-width:180px;height:140px;margin:0 auto 15px;object-fit:contain}
+.component-card h4{margin:0 0 8px;color:#1e3a8a;font-size:17px}
+.component-card p{margin:0;color:#475569;font-size:14px}
+
+/* TABLES */
+.table-wrap{overflow-x:auto}
+table{width:100%;min-width:600px;border-collapse:collapse}
+th,td{padding:12px;border:1px solid #ddd;text-align:left}
+th{background:#2563eb;color:white}
+tr:nth-child(even){background:#f8fafc}
+.note{margin-top:15px;padding:14px 16px;background:#eff6ff;border-left:5px solid #2563eb;border-radius:6px}
+
+/* CIRCUIT AND WORKING */
+.circuit-img{display:block;width:100%;max-width:760px;height:auto;margin:20px auto;padding:10px;border:1px solid #e2e8f0;border-radius:10px;object-fit:contain}
+.flow{text-align:center;color:#1e3a8a;font-size:18px;font-weight:bold;line-height:2}
+.flow-step{padding:5px 10px}
+.flow-arrow{color:#2563eb;font-size:22px}
+
+/* CODE EXPLORER */
+.eyebrow{margin:0 0 4px;color:#2563eb;font-size:13px;font-weight:bold;letter-spacing:.08em;text-transform:uppercase}
+.lesson-title{margin:0 0 8px!important;padding:0!important;border:0!important;color:#1e3a8a!important;font-size:32px!important}
+.intro{margin:0 0 22px;color:#526875}
+.code-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:20px;align-items:start}
+.code-panel{min-width:0;overflow:hidden;background:white;border:1px solid #bfdbfe;border-radius:14px;box-shadow:0 4px 14px rgba(37,99,235,.10)}
+.code-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:15px 20px;background:#2563eb;color:white}
+.filename{font:bold 14px Consolas,Monaco,monospace;overflow-wrap:anywhere}
+.copy-button{min-height:40px;padding:8px 14px;background:white;color:#2563eb;border:1px solid #bfdbfe;border-radius:8px;font-weight:bold;cursor:pointer}
+.copy-button:hover{background:#eff6ff}
+.code-body{height:600px;padding:16px 0;overflow:auto;background:white}
+.code-line{display:flex;min-width:max-content;min-height:24px;padding-right:20px;white-space:pre;font:13px/24px Consolas,Monaco,monospace;color:#1e293b;border-bottom:1px solid #f1f5f9}
+.code-line.selected{background:#dbeafe;box-shadow:inset 4px 0 #2563eb}
+.line-number{min-width:52px;padding-right:15px;color:#64748b;text-align:right;user-select:none}
+
+/* CODE EXPLANATION */
+.guide{min-width:0;padding:22px;background:white;border:1px solid #dce6e9;border-radius:14px}
+.guide h2{margin:0 0 8px;padding:0;border:0;font-size:21px}
+.guide>p{color:#526875}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}
+.step{display:flex;align-items:center;gap:8px;min-height:65px;padding:10px;background:white;color:#1e3a8a;border:1px solid #dce6e9;border-radius:9px;font-size:13px;font-weight:bold;text-align:left;cursor:pointer}
+.step:hover{border-color:#60a5fa}
+.step.active{background:#eff6ff;border-color:#60a5fa}
+.step-number{color:#2563eb;font-size:12px;flex-shrink:0}
+.explanation{min-height:130px;padding:16px;background:#eff6ff;border-radius:9px}
+.explanation h3{margin:0 0 7px;color:#1e3a8a;font-size:17px}
+.explanation p{margin:0;color:#526875}
+.guide details{margin-top:15px;border-top:1px solid #dce6e9}
+.guide summary{padding:13px 0;color:#2563eb;font-weight:bold;cursor:pointer}
+.tip{margin-top:20px;padding:14px 17px;background:#eff6ff;border-radius:9px}
+
+/* EXPECTED OUTPUT */
+.output-box{margin:15px 0;padding:16px;background:#f8fafc;border:1px solid #dbeafe;border-radius:9px}
+.output-box pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.8 Consolas,Monaco,monospace}
+
+/* DASHBOARD IMAGE */
+.dashboard-image{display:flex;justify-content:center;align-items:center;width:100%;padding:20px}
+.dashboard-image img{display:block;width:100%;max-width:100%;height:auto;margin:0 auto;object-fit:contain;border-radius:10px}
+
+/* FOOTER */
+footer{text-align:center;padding:25px 20px;background:#0f172a;color:#cbd5e1}
+footer strong{color:white}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+    .header-content{padding:65px 20px 35px}
+    .component-card{flex-basis:calc((100% - 20px) / 2)}
+}
+
+@media(max-width:850px){
+    .code-layout{grid-template-columns:1fr}
+    .code-body{height:450px}
+}
+
+@media(max-width:600px){
+    .header{padding:15px 0 0}
+    .header-logo{top:12px;left:12px;width:95px;max-height:60px}
+    .header-content{padding:85px 12px 25px}
+    .header h1{font-size:25px}
+    .header p{font-size:15px}
+    .header-buttons{padding:10px 8px;gap:8px}
+    .header-left-buttons,.header-right-buttons{gap:5px}
+    .header-nav-btn{min-height:36px;padding:8px 7px;font-size:11px}
+    .home-icon-btn{width:36px;height:36px;padding:7px}
+    .container{width:92%}
+    .section{padding:20px}
+    .steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .components-grid{gap:10px}
+    .component-card{flex-basis:calc((100% - 10px) / 2);padding:10px}
+    .component-card img{height:100px}
+    nav{gap:11px}
+}
+
+/* CENTER COMPONENT CARDS */
+#components .components-grid{
+    display:flex!important;
+    flex-wrap:wrap!important;
+    justify-content:center!important;
+    gap:20px!important;
+    width:100%;
+}
+
+#components .component-card{
+    flex:0 0 calc((100% - 60px) / 4)!important;
+    width:calc((100% - 60px) / 4)!important;
+    min-width:0!important;
+    max-width:none!important;
+    margin:0!important;
+    box-sizing:border-box!important;
+}
+
+@media(max-width:900px){
+    #components .component-card{
+        flex-basis:calc((100% - 20px) / 2)!important;
+        width:calc((100% - 20px) / 2)!important;
+    }
+}
+
+@media(max-width:600px){
+    #components .components-grid{
+        gap:10px!important;
+    }
+
+    #components .component-card{
+        flex-basis:calc((100% - 10px) / 2)!important;
+        width:calc((100% - 10px) / 2)!important;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header class="header">
+
+    <img src="../../Simusoft logo white background.jpeg"
+         alt="SimuSoft Company Logo"
+         class="header-logo">
+
+    <div class="header-content">
+
+        <h1>SIMUDIY Exploration Kit</h1>
+
+        <p>IoT Smart Air Pollution Monitoring System</p>
+
+    </div>
+
+    <div class="header-buttons">
+
+        <div class="header-left-buttons">
+
+            <a href="../index.html"
+               class="header-nav-btn">← Back</a>
+
+            <a href="../../index.html"
+               class="header-nav-btn home-icon-btn"
+               title="Home"
+               aria-label="Home">
+
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 10.5L12 3l9 7.5"></path>
+                    <path d="M5 9.5V21h14V9.5"></path>
+                    <path d="M9 21v-7h6v7"></path>
+                </svg>
+
+            </a>
+
+        </div>
+
+        <div class="header-right-buttons">
+
+            <a href="../../Arduino Experiments/index.html"
+               class="header-nav-btn">Arduino</a>
+
+            <a href="../../ESP32 CAM Experiments/index.html"
+               class="header-nav-btn">ESP</a>
+
+            <a href="../../R-Pi Experiments/index.html"
+               class="header-nav-btn">R-Pi</a>
+
+        </div>
+
+    </div>
+
+</header>
+
+<!-- NAVIGATION -->
+<nav>
+
+    <a href="../index.html">← ESP32 Experiments</a>
+    <a href="#aim">Aim</a>
+    <a href="#about">About</a>
+    <a href="#components">Components</a>
+    <a href="#connections">Connections</a>
+    <a href="#circuit">Circuit</a>
+    <a href="#working">Working</a>
+    <a href="#procedure">Procedure</a>
+    <a href="#code">Code</a>
+    <a href="#output">Output</a>
+    <a href="#dashboard">Dashboard</a>
+    <a href="#result">Result</a>
+    <a href="#learn">Learn</a>
+
+</nav>
+
+<main class="container">
+
+<!-- THUMBNAIL -->
+<section class="section project-thumbnail">
+
+    <img src="IoT Smart Air Pollution Monitoring System.png"
+         alt="IoT Smart Air Pollution Monitoring System thumbnail">
+
+</section>
+
+<!-- AIM -->
+<section class="section" id="aim">
+
+    <h2>Aim</h2>
+
+    <p>
+        To monitor temperature, humidity and the relative response
+        of an MQ135 gas sensor using ESP32, display the readings
+        on an SSD1306 OLED and monitor the sensor readings and
+        alerts through a live Wi-Fi dashboard.
+    </p>
+
+</section>
+
+<!-- ABOUT -->
+<section class="section" id="about">
+
+    <h2>About the Experiment</h2>
+
+    <p>
+        The IoT Smart Air Pollution Monitoring System uses an ESP32,
+        DHT22 temperature and humidity sensor and an MQ135 gas sensor
+        to monitor environmental conditions.
+    </p>
+
+    <p>
+        The ESP32 converts the MQ135 analog sensor reading into
+        a relative percentage and classifies it as GOOD, MODERATE
+        or POOR. The corresponding LED indicates the current status,
+        while the buzzer activates during a POOR condition or a
+        DHT22 sensor failure.
+    </p>
+
+    <p>
+        The OLED displays the sensor readings locally. The Wi-Fi
+        dashboard displays live readings, calibration settings,
+        environmental details and a graph of the last ten samples.
+        The relative indicator is not a certified AQI or ppm measurement.
+    </p>
+
+</section>
+
+<!-- COMPONENTS -->
+<section class="section" id="components">
+
+    <h2>Components Required</h2>
+
+    <div class="components-grid">
+
+        <div class="component-card">
+            <img src="ESP32 DevKit.png" alt="ESP32 Development Board ×1">
+            <h4>ESP32 Development Board (×1)</h4>
+            <p>Reads the sensors and hosts the dashboard.</p>
+        </div>
+
+        <div class="component-card">
+            <img src="DHT22.png" alt="DHT22 Sensor ×1">
+            <h4>DHT22 Sensor (×1)</h4>
+            <p>Measures temperature and humidity.</p>
+        </div>
+
+        <div class="component-card">
+            <img src="MQ135.png" alt="MQ135 Gas Sensor ×1">
+            <h4>MQ135 Gas Sensor (×1)</h4>
+            <p>Measures relative gas-sensor response.</p>
+        </div>
+
+        <div class="component-card">
+            <img src="SSD1306 OLED.png" alt="SSD1306 OLED Display ×1">
+            <h4>SSD1306 OLED Display (×1)</h4>
+            <p>Displays sensor readings and status.</p>
+        </div>
+
+        <div class="component-card">
+            <img src="Green LED.png" alt="Green LED ×1">
+            <h4>Green LED (×1)</h4>
+            <p>Indicates GOOD status.</p>
+        </div>
+
+        <div class="component-card">
+            <img src="Blue LED.png" alt="Blue LED ×1">
+            <h4>Blue LED (×1)</h4>
+            <p>Indicates MODERATE status.</p>
+        </div>
+
+        <div class="component-card">
+            <img src="Red LED.png" alt="Red LED ×1">
+            <h4>Red LED (×1)</h4>
+            <p>Indicates POOR status or sensor error.</p>
+        </div>
+
+        <div class="component-card">
+            <img src="220 ohm resistor.png" alt="220Ω Resistor ×3">
+            <h4>220Ω Resistor (×3)</h4>
+            <p>Limits current flowing through the LEDs.</p>
+        </div>
+
+        <div class="component-card">
+            <img src="Buzzer.png" alt="Active Buzzer ×1">
+            <h4>Active Buzzer (×1)</h4>
+            <p>Provides an audible alert.</p>
+        </div>
+
+        <div class="component-card">
+            <img src="Breadboard.png" alt="Breadboard ×1">
+            <h4>Breadboard (×1)</h4>
+            <p>Used for assembling the circuit.</p>
+        </div>
+
+        <div class="component-card">
+            <img src="Jumper Wires.png" alt="Jumper Wires">
+            <h4>Jumper Wires</h4>
+            <p>Used to connect the components.</p>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- CONNECTIONS -->
+<section class="section" id="connections">
+
+    <h2>Circuit Connections</h2>
+
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Component / Pin</th>
+                    <th>ESP32 Connection</th>
+                    <th>Purpose</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr>
+                    <td>DHT22 VCC</td>
+                    <td>3.3V (compatible sensor)</td>
+                    <td>Power supply</td>
+                </tr>
+
+                <tr>
+                    <td>DHT22 DATA</td>
+                    <td>GPIO12</td>
+                    <td>Temperature and humidity data</td>
+                </tr>
+
+                <tr>
+                    <td>DHT22 GND</td>
+                    <td>GND</td>
+                    <td>Common ground</td>
+                </tr>
+
+                <tr>
+                    <td>MQ135 VCC</td>
+                    <td>Module-rated supply</td>
+                    <td>Sensor power; many modules require 5V</td>
+                </tr>
+
+                <tr>
+                    <td>MQ135 AOUT</td>
+                    <td>GPIO34 (safe voltage only)</td>
+                    <td>Analog sensor input</td>
+                </tr>
+
+                <tr>
+                    <td>MQ135 GND</td>
+                    <td>GND</td>
+                    <td>Common ground</td>
+                </tr>
+
+                <tr>
+                    <td>OLED VCC</td>
+                    <td>3.3V (compatible module)</td>
+                    <td>Display power</td>
+                </tr>
+
+                <tr>
+                    <td>OLED GND</td>
+                    <td>GND</td>
+                    <td>Common ground</td>
+                </tr>
+
+                <tr>
+                    <td>OLED SDA</td>
+                    <td>GPIO21</td>
+                    <td>I²C data</td>
+                </tr>
+
+                <tr>
+                    <td>OLED SCL</td>
+                    <td>GPIO22</td>
+                    <td>I²C clock</td>
+                </tr>
+
+                <tr>
+                    <td>Green LED Anode</td>
+                    <td>GPIO18 through 220Ω</td>
+                    <td>GOOD indication</td>
+                </tr>
+
+                <tr>
+                    <td>Blue LED Anode</td>
+                    <td>GPIO14 through 220Ω</td>
+                    <td>MODERATE indication</td>
+                </tr>
+
+                <tr>
+                    <td>Red LED Anode</td>
+                    <td>GPIO15 through 220Ω</td>
+                    <td>POOR or error indication</td>
+                </tr>
+
+                <tr>
+                    <td>All LED Cathodes</td>
+                    <td>GND</td>
+                    <td>Common ground</td>
+                </tr>
+
+                <tr>
+                    <td>Buzzer Positive / Signal</td>
+                    <td>GPIO19 (compatible drive)</td>
+                    <td>Audible alert</td>
+                </tr>
+
+                <tr>
+                    <td>Buzzer Negative / GND</td>
+                    <td>GND</td>
+                    <td>Common ground</td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="note">
+        <strong>Important:</strong>
+        Never apply 5V directly to ESP32 GPIO or ADC pins.
+        Verify the MQ135 analog output voltage before connecting
+        it to GPIO34 and use suitable level conditioning if required.
+        Use a GPIO-compatible active buzzer or suitable driver.
+        A bare DHT22 requires the appropriate DATA pull-up.
+        GPIO12 is a strapping pin; if boot fails, move DHT22 DATA
+        to GPIO16 and update DHT_PIN in the program.
+        Disconnect power before changing wiring.
+    </div>
+
+</section>
+
+<!-- CIRCUIT -->
+<section class="section" id="circuit">
+
+    <h2>Circuit Diagram</h2>
+
+    <img class="circuit-img"
+         src="IoT Smart Air Pollution Monitoring System Circuit.png"
+         alt="IoT Smart Air Pollution Monitoring System Circuit">
+
+    <p>
+        Reference wiring from the SOP. Verify actual module pinouts
+        and the MQ135 analog output voltage before connecting.
+    </p>
+
+</section>
+
+<!-- WORKING -->
+<section class="section" id="working">
+
+    <h2>Working Principle</h2>
+
+    <div class="flow">
+
+        <div class="flow-step">
+            Read DHT22 and MQ135 Sensors
+        </div>
+
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-step">
+            Convert Raw ADC to Relative Air Indicator
+        </div>
+
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-step">
+            Classify GOOD / MODERATE / POOR
+        </div>
+
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-step">
+            Control LEDs and Buzzer
+        </div>
+
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-step">
+            Update OLED and Wi-Fi Dashboard
+        </div>
+
+    </div>
+
+    <p>
+        The DHT22 measures temperature and humidity, while the
+        MQ135 provides an analog gas-sensor reading. The ESP32
+        maps the analog reading to a relative percentage using
+        the configured minimum and maximum ADC values.
+    </p>
+
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Relative Indicator</th>
+                    <th>Status</th>
+                    <th>LED</th>
+                    <th>Buzzer</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr>
+                    <td>0–29%</td>
+                    <td>GOOD</td>
+                    <td>Green</td>
+                    <td>OFF</td>
+                </tr>
+
+                <tr>
+                    <td>30–69%</td>
+                    <td>MODERATE</td>
+                    <td>Blue</td>
+                    <td>OFF</td>
+                </tr>
+
+                <tr>
+                    <td>70–100%</td>
+                    <td>POOR</td>
+                    <td>Red</td>
+                    <td>ON</td>
+                </tr>
+
+                <tr>
+                    <td>DHT22 Read Failure</td>
+                    <td>SENSOR ERROR</td>
+                    <td>Red</td>
+                    <td>ON</td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <p>
+        The OLED and dashboard update approximately every two seconds.
+        The displayed percentage represents a relative sensor indicator
+        rather than a certified measurement of air quality.
+    </p>
+
+</section>
+
+<!-- PROCEDURE -->
+<section class="section" id="procedure">
+
+    <h2>Procedure</h2>
+
+    <ol>
+
+        <li>
+            Assemble the circuit with power disconnected
+            according to the circuit connection table.
+        </li>
+
+        <li>
+            Open Arduino IDE and install the ESP32 board package.
+        </li>
+
+        <li>
+            Install the U8g2, Adafruit DHT Sensor and
+            Adafruit Unified Sensor libraries.
+        </li>
+
+        <li>
+            Create a new sketch named
+            <code>IoT_Smart_Air_Pollution_Monitoring_System.ino</code>.
+        </li>
+
+        <li>
+            Copy the complete Arduino program provided below.
+        </li>
+
+        <li>
+            Set USE_WOKWI_WIFI to 0 for physical hardware
+            and enter your Wi-Fi name and password.
+            Set it to 1 for Wokwi simulation.
+        </li>
+
+        <li>
+            Select the appropriate ESP32 board and COM port.
+        </li>
+
+        <li>
+            Verify and upload the program to the ESP32.
+        </li>
+
+        <li>
+            Open Serial Monitor at 115200 baud and note
+            the IP address displayed.
+        </li>
+
+        <li>
+            Open the dashboard URL on a smartphone or computer
+            connected to the same Wi-Fi network.
+        </li>
+
+        <li>
+            Allow the MQ135 sensor to warm up according
+            to the module manufacturer's guidance.
+        </li>
+
+        <li>
+            Adjust the minimum and maximum ADC values using
+            observed readings and click Apply Settings.
+            The maximum must be greater than the minimum.
+        </li>
+
+        <li>
+            Observe temperature, humidity, relative air indicator,
+            OLED display, LED status and buzzer operation.
+        </li>
+
+    </ol>
+
+</section>
+
+<!-- CODE -->
+<section class="section" id="code">
+
+    <p class="eyebrow">ESP32 Experiment · Code Review</p>
+
+    <h2 class="lesson-title">Explore the Code</h2>
+
+    <p class="intro">
+        Click an explanation tab to highlight its matching Arduino
+        source block. Copy Code copies the complete
+        <code>IoT_Smart_Air_Pollution_Monitoring_System.ino</code>
+        program.
+    </p>
+
+    <div class="code-layout">
+
+        <article class="code-panel">
+
+            <div class="code-top">
+
+                <span class="filename">
+                    IoT_Smart_Air_Pollution_Monitoring_System.ino
+                </span>
+
+                <button type="button"
+                        class="copy-button"
+                        onclick="copyCode()">
+                    Copy Code
+                </button>
+
+            </div>
+
+            <div class="code-body" id="code-body">
+
+                <code id="code-lines"></code>
+
+            </div>
+
+        </article>
+
+        <article class="guide">
+
+            <h2>Understand it step by step</h2>
+
+            <p>
+                Select a tab to highlight the corresponding source section.
+            </p>
+
+            <div class="steps" id="steps-list"></div>
+
+            <div class="explanation"
+                 id="explanation"
+                 aria-live="polite">
+            </div>
+
+            <details>
+
+                <summary>Check Your Understanding</summary>
+
+                <p>
+                    DHT22: GPIO12.
+                    MQ135: GPIO34.
+                    Green LED: GPIO18.
+                    Blue LED: GPIO14.
+                    Red LED: GPIO15.
+                    Buzzer: GPIO19.
+                    OLED SDA: GPIO21.
+                    OLED SCL: GPIO22.
+                    Dashboard refresh: 2 seconds.
+                </p>
+
+            </details>
+
+        </article>
+
+    </div>
+
+    <p class="tip">
+        <strong>Calibration:</strong>
+        The default MQ135 raw ADC range is 0–1200.
+        Adjust the raw range according to observed sensor readings.
+        The relative percentage is not a certified AQI or ppm value.
+        Calibration settings are stored in RAM until restart.
+    </p>
+
+</section>
+
+<!-- OUTPUT -->
+<section class="section" id="output">
+
+    <h2>Expected Output</h2>
+
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Parameter</th>
+                    <th>Example Output</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr>
+                    <td>Temperature</td>
+                    <td>28.4 °C</td>
+                </tr>
+
+                <tr>
+                    <td>Humidity</td>
+                    <td>65.1%</td>
+                </tr>
+
+                <tr>
+                    <td>MQ135 Raw Value</td>
+                    <td>485</td>
+                </tr>
+
+                <tr>
+                    <td>Relative Air Indicator</td>
+                    <td>40%</td>
+                </tr>
+
+                <tr>
+                    <td>Air Status</td>
+                    <td>MODERATE</td>
+                </tr>
+
+                <tr>
+                    <td>Blue LED</td>
+                    <td>ON</td>
+                </tr>
+
+                <tr>
+                    <td>Green LED</td>
+                    <td>OFF</td>
+                </tr>
+
+                <tr>
+                    <td>Red LED</td>
+                    <td>OFF</td>
+                </tr>
+
+                <tr>
+                    <td>Buzzer</td>
+                    <td>OFF</td>
+                </tr>
+
+                <tr>
+                    <td>Sensor Status</td>
+                    <td>OK</td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="output-box">
+
+<pre>========== SENSOR DATA ==========
+Temperature: 28.4 C
+Humidity: 65.1 %
+MQ135 raw: 485
+Relative indicator: 40 %
+Air status: MODERATE
+Sensor status: OK
+Alarm: OFF
+=================================</pre>
+
+    </div>
+
+    <p>
+        The above values are examples. Actual readings depend on
+        environmental conditions and sensor calibration.
+    </p>
+
+</section>
+
+<!-- DASHBOARD -->
+<section class="section" id="dashboard">
+
+    <h2>Dashboard</h2>
+
+    <div class="dashboard-image">
+
+        <img src="IoT Smart Air Pollution Monitoring System Dashboard.png"
+             alt="IoT Smart Air Pollution Monitoring System Dashboard">
+
+    </div>
+
+    <p>
+        The dashboard displays temperature, humidity, MQ135 raw
+        sensor readings, relative air indicator, air status,
+        alarm condition, calibration sliders, recent sensor history,
+        ESP32 IP address and system information.
+    </p>
+
+    <p>
+        The dashboard automatically refreshes approximately every
+        two seconds. Open the ESP32 IP address printed in Serial Monitor
+        to view the live dashboard.
+    </p>
+
+</section>
+
+<!-- RESULT -->
+<section class="section" id="result">
+
+    <h2>Result</h2>
+
+    <p>
+        The experiment demonstrates monitoring temperature,
+        humidity and relative gas-sensor response using the
+        ESP32 and MQ135 sensor. The OLED, LEDs and buzzer
+        provide local indications, while the Wi-Fi dashboard
+        provides live monitoring and calibration control.
+    </p>
+
+</section>
+
+<!-- LEARN -->
+<section class="section" id="learn">
+
+    <h2>What You Learn</h2>
+
+    <ul>
+        <li>Interfacing the DHT22 sensor with ESP32.</li>
+        <li>Reading analog values from an MQ135 gas sensor.</li>
+        <li>Converting ADC readings into relative percentages.</li>
+        <li>Interfacing an SSD1306 I²C OLED display.</li>
+        <li>Implementing threshold-based LED and buzzer alerts.</li>
+        <li>Creating a local Wi-Fi web server.</li>
+        <li>Developing a live sensor monitoring dashboard.</li>
+        <li>Displaying sensor history and calibration settings.</li>
+    </ul>
+
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+
+    <strong>SIMUDIY Exploration Kit</strong>
+
+    <div>IoT Smart Air Pollution Monitoring System</div>
+
+</footer>
+
+<!-- COMPLETE ARDUINO PROGRAM -->
+<textarea id="python-program" hidden>
+#include &lt;WiFi.h&gt;
+#include &lt;WebServer.h&gt;
+#include &lt;Wire.h&gt;
+#include &lt;U8g2lib.h&gt;
+#include &lt;DHT.h&gt;
+#include &lt;math.h&gt;
+
+// WIFI CONFIGURATION
+// Physical ESP32 = 0
+// Wokwi simulation = 1
+
+#define USE_WOKWI_WIFI 0
+
+#if USE_WOKWI_WIFI
+const char* WIFI_SSID = "Wokwi-GUEST";
+const char* WIFI_PASSWORD = "";
+#else
+const char* WIFI_SSID = "YOUR_WIFI_NAME";
+const char* WIFI_PASSWORD = "YOUR_WIFI_PASSWORD";
+#endif
+
+// PIN CONFIGURATION
+
+#define DHT_PIN 12
+#define DHT_TYPE DHT22
+#define MQ135_PIN 34
+
+#define RED_LED 15
+#define BLUE_LED 14
+#define GREEN_LED 18
+#define BUZZER_PIN 19
+
+#define OLED_SDA 21
+#define OLED_SCL 22
+
+// OBJECTS
+
+DHT dht(DHT_PIN, DHT_TYPE);
+
+U8G2_SSD1306_128X64_NONAME_F_HW_I2C
+u8g2(U8G2_R0, U8X8_PIN_NONE);
+
+WebServer server(80);
+
+// SENSOR DATA
+
+float temperatureC = NAN;
+float humidity = NAN;
+float heatIndexC = NAN;
+
+int gasRaw = 0;
+int airPercent = 0;
+
+String airStatus = "STARTING";
+String sensorStatus = "INITIALIZING";
+
+bool alarmActive = false;
+
+int RAW_MIN = 0;
+int RAW_MAX = 1200;
+
+unsigned long lastSampleTime = 0;
+unsigned long lastWiFiAttempt = 0;
+
+const unsigned long SAMPLE_INTERVAL = 2000;
+
+// History: Last 10 readings
+
+const int HISTORY_SIZE = 10;
+
+float tempHistory[HISTORY_SIZE] = {};
+float humHistory[HISTORY_SIZE] = {};
+int airHistory[HISTORY_SIZE] = {};
+unsigned long timeHistory[HISTORY_SIZE] = {};
+
+int historyCount = 0;
+int historyIndex = 0;
+
+// WEB DASHBOARD
+const char INDEX_HTML[] PROGMEM = R"HTML(
+&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+&lt;meta charset="UTF-8"&gt;
+&lt;meta name="viewport" content="width=device-width,initial-scale=1"&gt;
+&lt;title&gt;Smart Air Pollution Monitor&lt;/title&gt;
+
+&lt;style&gt;
+
+:root{
+    --bg:#061326;
+    --panel:#0b2039;
+    --border:#174568;
+    --text:#edf6ff;
+    --muted:#9eb9d7;
+    --blue:#168cff;
+    --green:#13e6a0;
+}
+
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    font-family:Arial,Helvetica,sans-serif;
+    color:var(--text);
+    background:radial-gradient(ellipse at top right,#123a55 0,#061326 48%,#040d1a 100%);
+}
+
+header{
+    padding:24px 20px;
+    background:linear-gradient(120deg,#07172c,#0b3045,#09213b);
+    border-bottom:1px solid #174568;
+}
+
+.header-inner{max-width:1450px;margin:auto}
+.brand{display:flex;align-items:center;gap:15px}
+.leaf{font-size:43px}
+h1{font-size:clamp(23px,4vw,36px);margin:0}
+h1 span{color:#20dfc1}
+.subtitle{color:#9dc5e9;margin:8px 0 0}
+
+.topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-top:20px;
+    background:#06192c;
+    border:1px solid #194566;
+    border-radius:13px;
+    padding:13px 16px;
+    color:#c3d9ef;
+    font-size:13px;
+}
+
+.online{color:#20e7a4;font-weight:bold}
+
+main{
+    max-width:1450px;
+    margin:auto;
+    padding:20px;
+}
+
+.grid{display:grid;gap:15px}
+.metrics{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+
+.card,.panel{
+    background:linear-gradient(145deg,rgba(14,39,68,.97),rgba(7,25,46,.97));
+    border:1px solid var(--border);
+    border-radius:17px;
+    box-shadow:0 8px 25px rgba(0,0,0,.16);
+}
+
+.card{padding:20px;min-height:150px;overflow:hidden}
+.metric-head{display:flex;align-items:center;gap:12px}
+
+.icon{
+    width:49px;
+    height:49px;
+    border-radius:50%;
+    display:grid;
+    place-items:center;
+    font-size:24px;
+    flex-shrink:0;
+    background:#153d64;
+    border:1px solid #237db5;
+}
+
+.temp-icon{background:#56253b}
+.hum-icon{background:#103e71}
+.gas-icon{background:#342563}
+.air-icon{background:#07543f}
+.label{font-size:14px;color:#bfd2e8}
+
+.value{
+    font-size:clamp(27px,3vw,36px);
+    font-weight:bold;
+    margin-top:13px;
+}
+
+.unit{font-size:14px;color:#a9c6e4}
+
+.mini{
+    height:5px;
+    background:#173b59;
+    border-radius:5px;
+    margin-top:15px;
+    overflow:hidden;
+}
+
+.mini div{
+    height:100%;
+    width:0;
+    background:linear-gradient(90deg,#06b6d4,#22e6a4);
+}
+
+.main-grid{
+    display:grid;
+    grid-template-columns:1.15fr 1fr 1.15fr;
+    gap:15px;
+    margin-top:15px;
+    align-items:stretch;
+}
+
+.bottom-grid{grid-template-columns:1.5fr 1fr}
+.panel{padding:20px;min-width:0}
+.panel h2{font-size:20px;margin:0 0 19px}
+
+.gauge-wrap{
+    max-width:390px;
+    margin:auto;
+    text-align:center;
+}
+
+.gauge-wrap svg{
+    width:100%;
+    height:auto;
+    display:block;
+}
+
+.gauge-number{
+    font-size:38px;
+    font-weight:bold;
+    fill:#fff;
+}
+
+.gauge-label{
+    font-size:16px;
+    font-weight:bold;
+    fill:#ffc64a;
+}
+
+.advice{
+    border:1px solid #996817;
+    background:linear-gradient(110deg,#392b12,#182b36);
+    border-radius:14px;
+    padding:15px;
+    margin-top:10px;
+    line-height:1.6;
+}
+
+.detail-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    padding:12px 0;
+    border-bottom:1px solid #17334f;
+    font-size:14px;
+}
+
+.detail-row:last-child{border-bottom:0}
+.detail-row span:first-child{color:#b8d0e9}
+.detail-row strong{text-align:right;overflow-wrap:anywhere}
+.pill{padding:6px 11px;border-radius:18px;font-size:12px;font-weight:bold}
+
+.good{color:#79ffd0;background:#07553e;border:1px solid #10b981}
+.moderate{color:#ffe19b;background:#604313;border:1px solid #e9a817}
+.poor,.error{color:#ffd1d5;background:#702536;border:1px solid #f05265}
+
+input[type=range]{
+    width:100%;
+    accent-color:#168cff;
+    margin:13px 0;
+}
+
+.range-label{
+    display:flex;
+    justify-content:space-between;
+    gap:8px;
+    font-size:14px;
+}
+
+.range-ends{
+    display:flex;
+    justify-content:space-between;
+    color:#91b5d6;
+    font-size:12px;
+}
+
+button{
+    width:100%;
+    padding:13px;
+    border:0;
+    border-radius:10px;
+    background:linear-gradient(100deg,#0789f9,#4c56f5);
+    color:white;
+    font-weight:bold;
+    font-size:15px;
+    cursor:pointer;
+    margin-top:12px;
+}
+
+button:hover{filter:brightness(1.13)}
+#message{font-size:13px;color:#7fffd0;min-height:17px}
+.chart{width:100%;height:240px;display:block}
+
+.chart-legend{
+    display:flex;
+    flex-wrap:wrap;
+    gap:13px;
+    color:#c3d9ef;
+    font-size:12px;
+    margin-bottom:10px;
+}
+
+.dot{
+    display:inline-block;
+    width:9px;
+    height:9px;
+    border-radius:50%;
+    margin-right:5px;
+}
+
+.system-url{color:#49b9ff;overflow-wrap:anywhere}
+
+.note{
+    font-size:12px;
+    color:#9db8d4;
+    line-height:1.6;
+    margin-top:14px;
+}
+
+.footer{
+    text-align:center;
+    color:#83a5c8;
+    font-size:12px;
+    padding:22px;
+}
+
+@media(max-width:1050px){
+    .main-grid{grid-template-columns:1fr 1fr}
+    .calibration{grid-column:1/-1}
+}
+
+@media(max-width:650px){
+    main{padding:12px}
+    .main-grid{grid-template-columns:1fr}
+    .calibration{grid-column:auto}
+    .panel{padding:15px}
+    .topbar{align-items:flex-start}
+}
+
+&lt;/style&gt;
+&lt;/head&gt;
+
+&lt;body&gt;
+
+&lt;header&gt;
+
+&lt;div class="header-inner"&gt;
+
+    &lt;div class="brand"&gt;
+
+        &lt;div class="leaf"&gt;🌿&lt;/div&gt;
+
+        &lt;div&gt;
+            &lt;h1&gt;Smart &lt;span&gt;Air Pollution&lt;/span&gt; Monitor&lt;/h1&gt;
+            &lt;p class="subtitle"&gt;ESP32 IoT Live Dashboard&lt;/p&gt;
+        &lt;/div&gt;
+
+    &lt;/div&gt;
+
+    &lt;div class="topbar"&gt;
+
+        &lt;div&gt;
+            Device status:
+            &lt;strong id="device" class="online"&gt;Connecting...&lt;/strong&gt;
+        &lt;/div&gt;
+
+        &lt;div&gt;
+            Last update:
+            &lt;strong id="lastUpdate"&gt;--&lt;/strong&gt;
+        &lt;/div&gt;
+
+        &lt;div&gt;
+            Auto refresh:
+            &lt;strong&gt;Every 2 seconds&lt;/strong&gt;
+        &lt;/div&gt;
+
+    &lt;/div&gt;
+
+&lt;/div&gt;
+
+&lt;/header&gt;
+
+&lt;main&gt;
+
+&lt;div class="grid metrics"&gt;
+
+    &lt;div class="card"&gt;
+
+        &lt;div class="metric-head"&gt;
+            &lt;div class="icon temp-icon"&gt;🌡&lt;/div&gt;
+            &lt;div class="label"&gt;Temperature&lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div class="value"&gt;
+            &lt;span id="temp"&gt;--&lt;/span&gt;
+            &lt;span class="unit"&gt;°C&lt;/span&gt;
+        &lt;/div&gt;
+
+        &lt;div class="mini"&gt;&lt;div id="tempBar"&gt;&lt;/div&gt;&lt;/div&gt;
+
+        &lt;p class="unit"&gt;DHT22 reading&lt;/p&gt;
+
+    &lt;/div&gt;
+
+    &lt;div class="card"&gt;
+
+        &lt;div class="metric-head"&gt;
+            &lt;div class="icon hum-icon"&gt;💧&lt;/div&gt;
+            &lt;div class="label"&gt;Humidity&lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div class="value"&gt;
+            &lt;span id="hum"&gt;--&lt;/span&gt;
+            &lt;span class="unit"&gt;%&lt;/span&gt;
+        &lt;/div&gt;
+
+        &lt;div class="mini"&gt;&lt;div id="humBar"&gt;&lt;/div&gt;&lt;/div&gt;
+
+        &lt;p class="unit"&gt;Relative humidity&lt;/p&gt;
+
+    &lt;/div&gt;
+
+    &lt;div class="card"&gt;
+
+        &lt;div class="metric-head"&gt;
+            &lt;div class="icon gas-icon"&gt;≋&lt;/div&gt;
+            &lt;div class="label"&gt;MQ135 Raw Value&lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div class="value" id="raw"&gt;--&lt;/div&gt;
+
+        &lt;div class="mini"&gt;&lt;div id="gasBar"&gt;&lt;/div&gt;&lt;/div&gt;
+
+        &lt;p class="unit"&gt;ADC reading: 0–4095&lt;/p&gt;
+
+    &lt;/div&gt;
+
+    &lt;div class="card"&gt;
+
+        &lt;div class="metric-head"&gt;
+            &lt;div class="icon air-icon"&gt;🍃&lt;/div&gt;
+            &lt;div class="label"&gt;Relative Air Indicator&lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div class="value"&gt;
+            &lt;span id="pct"&gt;--&lt;/span&gt;
+            &lt;span class="unit"&gt;%&lt;/span&gt;
+        &lt;/div&gt;
+
+        &lt;div class="mini"&gt;&lt;div id="airBar"&gt;&lt;/div&gt;&lt;/div&gt;
+
+        &lt;p class="unit" id="airNote"&gt;Relative sensor indicator&lt;/p&gt;
+
+    &lt;/div&gt;
+
+&lt;/div&gt;
+
+&lt;div class="main-grid"&gt;
+
+    &lt;section class="panel"&gt;
+
+        &lt;h2&gt;Air Quality Status&lt;/h2&gt;
+
+        &lt;div class="gauge-wrap"&gt;
+
+            &lt;svg viewBox="0 0 340 220"
+                 role="img"
+                 aria-label="Relative air indicator gauge"&gt;
+
+                &lt;path d="M40 180 A130 130 0 0 1 300 180"
+                      fill="none" stroke="#263d55"
+                      stroke-width="25" stroke-linecap="round"/&gt;
+
+                &lt;path d="M40 180 A130 130 0 0 1 78 88"
+                      fill="none" stroke="#10d38b"
+                      stroke-width="25"/&gt;
+
+                &lt;path d="M78 88 A130 130 0 0 1 262 88"
+                      fill="none" stroke="#f6bd35"
+                      stroke-width="25"/&gt;
+
+                &lt;path d="M262 88 A130 130 0 0 1 300 180"
+                      fill="none" stroke="#fa4c59"
+                      stroke-width="25"/&gt;
+
+                &lt;g id="needle" transform="rotate(-90 170 180)"&gt;
+
+                    &lt;line x1="170" y1="180" x2="170" y2="73"
+                          stroke="#fff" stroke-width="4"
+                          stroke-linecap="round"/&gt;
+
+                    &lt;circle cx="170" cy="180" r="8" fill="#fff"/&gt;
+
+                &lt;/g&gt;
+
+                &lt;text x="18" y="202" fill="#b6cbe0" font-size="13"&gt;0&lt;/text&gt;
+                &lt;text x="155" y="35" fill="#b6cbe0" font-size="13"&gt;50&lt;/text&gt;
+                &lt;text x="298" y="202" fill="#b6cbe0" font-size="13"&gt;100&lt;/text&gt;
+
+                &lt;text id="gaugeNumber" x="170" y="137"
+                      text-anchor="middle"
+                      class="gauge-number"&gt;--%&lt;/text&gt;
+
+                &lt;text id="gaugeLabel" x="170" y="163"
+                      text-anchor="middle"
+                      class="gauge-label"&gt;STARTING&lt;/text&gt;
+
+            &lt;/svg&gt;
+
+        &lt;/div&gt;
+
+        &lt;div class="advice"&gt;
+
+            &lt;strong id="adviceTitle"&gt;Checking sensor readings...&lt;/strong&gt;
+
+            &lt;div id="adviceText" class="unit"&gt;
+                Waiting for sensor data.
+            &lt;/div&gt;
+
+        &lt;/div&gt;
+
+    &lt;/section&gt;
+
+    &lt;section class="panel"&gt;
+
+        &lt;h2&gt;Environmental Details&lt;/h2&gt;
+
+        &lt;div class="detail-row"&gt;
+            &lt;span&gt;Temperature&lt;/span&gt;
+            &lt;strong id="detailTemp"&gt;--&lt;/strong&gt;
+        &lt;/div&gt;
+
+        &lt;div class="detail-row"&gt;
+            &lt;span&gt;Humidity&lt;/span&gt;
+            &lt;strong id="detailHum"&gt;--&lt;/strong&gt;
+        &lt;/div&gt;
+
+        &lt;div class="detail-row"&gt;
+            &lt;span&gt;Heat index&lt;/span&gt;
+            &lt;strong id="heat"&gt;--&lt;/strong&gt;
+        &lt;/div&gt;
+
+        &lt;div class="detail-row"&gt;
+            &lt;span&gt;MQ135 raw&lt;/span&gt;
+            &lt;strong id="detailRaw"&gt;--&lt;/strong&gt;
+        &lt;/div&gt;
+
+        &lt;div class="detail-row"&gt;
+            &lt;span&gt;Air indicator&lt;/span&gt;
+            &lt;strong id="detailPct"&gt;--&lt;/strong&gt;
+        &lt;/div&gt;
+
+        &lt;div class="detail-row"&gt;
+            &lt;span&gt;Air status&lt;/span&gt;
+            &lt;strong id="statusPill" class="pill"&gt;--&lt;/strong&gt;
+        &lt;/div&gt;
+
+        &lt;div class="detail-row"&gt;
+            &lt;span&gt;Alarm&lt;/span&gt;
+            &lt;strong id="alarm"&gt;--&lt;/strong&gt;
+        &lt;/div&gt;
+
+        &lt;div class="detail-row"&gt;
+            &lt;span&gt;Sensor status&lt;/span&gt;
+            &lt;strong id="sensor"&gt;--&lt;/strong&gt;
+        &lt;/div&gt;
+
+    &lt;/section&gt;
+
+    &lt;section class="panel calibration"&gt;
+
+        &lt;h2&gt;MQ135 Range Calibration&lt;/h2&gt;
+
+        &lt;div class="range-label"&gt;
+            &lt;label for="minSlider"&gt;Minimum raw value&lt;/label&gt;
+            &lt;strong id="minText"&gt;0&lt;/strong&gt;
+        &lt;/div&gt;
+
+        &lt;input id="minSlider"
+                type="range"
+                min="0"
+                max="4094"
+                value="0"&gt;
+
+        &lt;div class="range-ends"&gt;
+            &lt;span&gt;0&lt;/span&gt;
+            &lt;span&gt;4094&lt;/span&gt;
+        &lt;/div&gt;
+
+        &lt;div class="range-label" style="margin-top:22px"&gt;
+            &lt;label for="maxSlider"&gt;Maximum raw value&lt;/label&gt;
+            &lt;strong id="maxText"&gt;1200&lt;/strong&gt;
+        &lt;/div&gt;
+
+        &lt;input id="maxSlider"
+                type="range"
+                min="1"
+                max="4095"
+                value="1200"&gt;
+
+        &lt;div class="range-ends"&gt;
+            &lt;span&gt;1&lt;/span&gt;
+            &lt;span&gt;4095&lt;/span&gt;
+        &lt;/div&gt;
+
+        &lt;button id="applyBtn" onclick="saveLimits()"&gt;
+            Apply Settings
+        &lt;/button&gt;
+
+        &lt;p id="message"&gt;&lt;/p&gt;
+
+        &lt;div class="note"&gt;
+            Adjust the raw ADC range to match observed sensor readings.
+            This percentage is not a certified AQI or ppm measurement.
+        &lt;/div&gt;
+
+    &lt;/section&gt;
+
+&lt;/div&gt;
+
+&lt;div class="main-grid bottom-grid"&gt;
+
+    &lt;section class="panel"&gt;
+
+        &lt;h2&gt;Live Sensor Readings (Last 10)&lt;/h2&gt;
+
+        &lt;div class="chart-legend"&gt;
+
+            &lt;span&gt;
+                &lt;i class="dot" style="background:#ff914d"&gt;&lt;/i&gt;
+                Temperature (°C)
+            &lt;/span&gt;
+
+            &lt;span&gt;
+                &lt;i class="dot" style="background:#38a8ff"&gt;&lt;/i&gt;
+                Humidity (%)
+            &lt;/span&gt;
+
+            &lt;span&gt;
+                &lt;i class="dot" style="background:#48e58e"&gt;&lt;/i&gt;
+                Air indicator (%)
+            &lt;/span&gt;
+
+        &lt;/div&gt;
+
+        &lt;canvas id="chart" class="chart"&gt;&lt;/canvas&gt;
+
+        &lt;div class="note"&gt;
+            Latest readings are added automatically.
+        &lt;/div&gt;
+
+    &lt;/section&gt;
+
+    &lt;section class="panel"&gt;
+
+        &lt;h2&gt;System Information&lt;/h2&gt;
+
+        &lt;div class="detail-row"&gt;
+            &lt;span&gt;Device IP&lt;/span&gt;
+            &lt;strong id="ip"&gt;--&lt;/strong&gt;
+        &lt;/div&gt;
+
+        &lt;div class="detail-row"&gt;
+            &lt;span&gt;Dashboard URL&lt;/span&gt;
+            &lt;strong id="url" class="system-url"&gt;--&lt;/strong&gt;
+        &lt;/div&gt;
+
+        &lt;div class="detail-row"&gt;
+            &lt;span&gt;Uptime&lt;/span&gt;
+            &lt;strong id="uptime"&gt;--&lt;/strong&gt;
+        &lt;/div&gt;
+
+        &lt;div class="detail-row"&gt;
+            &lt;span&gt;Refresh interval&lt;/span&gt;
+            &lt;strong&gt;2 seconds&lt;/strong&gt;
+        &lt;/div&gt;
+
+        &lt;div class="detail-row"&gt;
+            &lt;span&gt;Controller&lt;/span&gt;
+            &lt;strong&gt;ESP32 DevKit V1&lt;/strong&gt;
+        &lt;/div&gt;
+
+        &lt;div class="note"&gt;
+            Connect your device to the same local Wi-Fi network
+            as the ESP32 to open the dashboard.
+        &lt;/div&gt;
+
+    &lt;/section&gt;
+
+&lt;/div&gt;
+
+&lt;/main&gt;
+
+&lt;div class="footer"&gt;
+    IoT Smart Air Pollution Monitoring System · Live Dashboard
+&lt;/div&gt;
+
+&lt;script&gt;
+
+const el = id =&gt; document.getElementById(id);
+
+let chartHistory = [];
+let lastHistoryKey = "";
+let busy = false;
+let limitsDirty = false;
+
+el("minSlider").addEventListener("input", () =&gt; {
+
+    limitsDirty = true;
+
+    el("minText").textContent =
+        el("minSlider").value;
+
+});
+
+el("maxSlider").addEventListener("input", () =&gt; {
+
+    limitsDirty = true;
+
+    el("maxText").textContent =
+        el("maxSlider").value;
+
+});
+
+function setBar(id,value) {
+
+    el(id).style.width =
+        Math.max(0,Math.min(100,value)) + "%";
+
+}
+
+function formatUptime(seconds) {
+
+    const days = Math.floor(seconds / 86400);
+
+    const hours = Math.floor((seconds % 86400) / 3600);
+
+    const mins = Math.floor((seconds % 3600) / 60);
+
+    const secs = seconds % 60;
+
+    return days + "d " +
+           String(hours).padStart(2,"0") + "h " +
+           String(mins).padStart(2,"0") + "m " +
+           String(secs).padStart(2,"0") + "s";
+
+}
+
+function drawChart() {
+
+    const canvas = el("chart");
+
+    const rect = canvas.getBoundingClientRect();
+
+    if (!rect.width) return;
+
+    const scale = window.devicePixelRatio || 1;
+
+    canvas.width = Math.round(rect.width * scale);
+
+    canvas.height = Math.round(240 * scale);
+
+    const ctx = canvas.getContext("2d");
+
+    ctx.scale(scale,scale);
+
+    const w = rect.width;
+    const h = 240;
+
+    const left = 34;
+    const right = 10;
+    const top = 14;
+    const bottom = 28;
+
+    const pw = w-left-right;
+
+    const ph = h-top-bottom;
+
+    ctx.clearRect(0,0,w,h);
+
+    ctx.font = "11px Arial";
+
+    ctx.fillStyle = "#a9c6e4";
+
+    ctx.strokeStyle = "#203d58";
+
+    ctx.lineWidth = 1;
+
+    for(let n=0;n&lt;=100;n+=20) {
+
+        const y = top + ph - n*ph/100;
+
+        ctx.beginPath();
+
+        ctx.moveTo(left,y);
+
+        ctx.lineTo(w-right,y);
+
+        ctx.stroke();
+
+        ctx.fillText(n,left-26,y+4);
+
+    }
+
+    const colors = ["#ff914d","#38a8ff","#48e58e"];
+
+    const keys = ["temperature","humidity","air"];
+
+    keys.forEach((key,index)=&gt;{
+
+        ctx.beginPath();
+
+        ctx.strokeStyle = colors[index];
+
+        ctx.lineWidth = 2;
+
+        let started = false;
+
+        chartHistory.forEach((d,i)=&gt;{
+
+            const val = d[key];
+
+            if(val===null || !Number.isFinite(val)) {
+                started=false;
+                return;
+            }
+
+            const x = left + (
+                chartHistory.length&lt;=1
+                ? pw
+                : i*pw/(chartHistory.length-1)
+            );
+
+            const y = top + ph -
+                Math.max(0,Math.min(100,val))*ph/100;
+
+            if(!started) {
+
+                ctx.moveTo(x,y);
+
+                started = true;
+
+            } else {
+
+                ctx.lineTo(x,y);
+
+            }
+
+        });
+
+        ctx.stroke();
+
+    });
+
+    ctx.fillStyle = "#a9c6e4";
+
+    ctx.fillText("Oldest",left,h-7);
+
+    ctx.fillText("Latest",w-right-36,h-7);
+
+}
+
+async function refresh() {
+
+    if(busy) return;
+
+    busy = true;
+
+    try {
+
+        const response = await fetch("/data",{
+            cache:"no-store"
+        });
+
+        if(!response.ok) {
+            throw Error("HTTP " + response.status);
+        }
+
+        const d = await response.json();
+
+        el("device").textContent = "Online";
+
+        el("device").className = "online";
+
+        el("lastUpdate").textContent =
+            new Date().toLocaleTimeString();
+
+        const validTemp =
+            d.temperature!==null &amp;&amp;
+            Number.isFinite(d.temperature);
+
+        const validHum =
+            d.humidity!==null &amp;&amp;
+            Number.isFinite(d.humidity);
+
+        el("temp").textContent =
+            validTemp ? d.temperature.toFixed(1) : "--";
+
+        el("hum").textContent =
+            validHum ? d.humidity.toFixed(1) : "--";
+
+        el("raw").textContent = d.gasRaw;
+
+        el("pct").textContent = d.airPercent;
+
+        el("detailTemp").textContent =
+            validTemp ? d.temperature.toFixed(1)+" °C" : "--";
+
+        el("detailHum").textContent =
+            validHum ? d.humidity.toFixed(1)+" %" : "--";
+
+        el("heat").textContent =
+            d.heatIndex===null
+            ? "--"
+            : Number(d.heatIndex).toFixed(1)+" °C";
+
+        el("detailRaw").textContent = d.gasRaw;
+
+        el("detailPct").textContent = d.airPercent+" %";
+
+        el("sensor").textContent = d.sensorStatus;
+
+        el("alarm").textContent =
+            d.alarm ? "ACTIVE" : "OFF";
+
+        setBar("tempBar",validTemp ? d.temperature*2 : 0);
+
+        setBar("humBar",validHum ? d.humidity : 0);
+
+        setBar("gasBar",d.gasRaw*100/4095);
+
+        setBar("airBar",d.airPercent);
+
+        el("statusPill").textContent = d.airStatus;
+
+        el("statusPill").className = "pill";
+
+        el("gaugeLabel").textContent = d.airStatus;
+
+        if(d.airStatus==="GOOD") {
+
+            el("statusPill").classList.add("good");
+
+            el("adviceTitle").textContent =
+                "Air indicator is low.";
+
+            el("adviceText").textContent =
+                "Continue monitoring your environment.";
+
+            el("airNote").textContent =
+                "Lower relative sensor reading";
+
+        } else if(d.airStatus==="MODERATE") {
+
+            el("statusPill").classList.add("moderate");
+
+            el("adviceTitle").textContent =
+                "Moderate relative reading.";
+
+            el("adviceText").textContent =
+                "Continue monitoring and check ventilation.";
+
+            el("airNote").textContent =
+                "Moderate relative sensor reading";
+
+        } else {
+
+            el("statusPill").classList.add("poor");
+
+            el("adviceTitle").textContent =
+                "High relative reading or sensor error.";
+
+            el("adviceText").textContent =
+                "Check the sensor reading and environment.";
+
+            el("airNote").textContent =
+                "Check relative sensor reading";
+
+        }
+
+        if(d.sensorStatus!=="OK") {
+
+            el("statusPill").className = "pill error";
+
+            el("adviceTitle").textContent =
+                "Sensor error detected.";
+
+            el("adviceText").textContent =
+                "Check DHT22 power, DATA wiring and sensor type.";
+
+        }
+
+        el("gaugeNumber").textContent =
+            d.airPercent+"%";
+
+        const angle = -90 +
+            Math.max(0,Math.min(100,d.airPercent))*180/100;
+
+        el("needle").setAttribute(
+            "transform",
+            "rotate("+angle+" 170 180)"
+        );
+
+        if(!limitsDirty) {
+
+            el("minSlider").value = d.rawMin;
+
+            el("minText").textContent = d.rawMin;
+
+            el("maxSlider").value = d.rawMax;
+
+            el("maxText").textContent = d.rawMax;
+
+        }
+
+        el("ip").textContent = d.ip;
+
+        el("url").textContent = "http://"+d.ip;
+
+        el("uptime").textContent = formatUptime(d.uptime);
+
+        const key = String(d.sampleNumber);
+
+        if(key!==lastHistoryKey) {
+
+            lastHistoryKey = key;
+
+            chartHistory = d.history;
+
+            drawChart();
+
+        }
+
+    } catch(e) {
+
+        el("device").textContent = "Offline";
+
+        el("device").className = "error";
+
+        el("sensor").textContent = "Connection failed";
+
+    } finally {
+
+        busy = false;
+
+    }
+
+}
+
+async function saveLimits() {
+
+    const mn = Number(el("minSlider").value);
+
+    const mx = Number(el("maxSlider").value);
+
+    if(mx&lt;=mn) {
+
+        el("message").textContent =
+            "Maximum must be greater than minimum.";
+
+        return;
+
+    }
+
+    el("applyBtn").disabled = true;
+
+    el("message").textContent = "Applying settings...";
+
+    try {
+
+        const response = await fetch(
+            "/limits?min="+mn+"&amp;max="+mx
+        );
+
+        const d = await response.json();
+
+        if(!response.ok) {
+            throw Error(d.message);
+        }
+
+        el("message").textContent = d.message;
+
+        limitsDirty = false;
+
+        await refresh();
+
+    } catch(e) {
+
+        el("message").textContent =
+            "Could not apply settings.";
+
+    } finally {
+
+        el("applyBtn").disabled = false;
+
+    }
+
+}
+
+window.addEventListener("resize",drawChart);
+
+refresh();
+
+setInterval(refresh,2000);
+
+&lt;/script&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;
+)HTML";
+
+// OUTPUT CONTROL
+void updateOutputs() {
+
+    if(sensorStatus != "OK") {
+
+        digitalWrite(RED_LED,HIGH);
+        digitalWrite(BLUE_LED,LOW);
+        digitalWrite(GREEN_LED,LOW);
+        digitalWrite(BUZZER_PIN,HIGH);
+
+        return;
+
+    }
+
+    digitalWrite(
+        GREEN_LED,
+        airStatus == "GOOD" ? HIGH : LOW
+    );
+
+    digitalWrite(
+        BLUE_LED,
+        airStatus == "MODERATE" ? HIGH : LOW
+    );
+
+    digitalWrite(
+        RED_LED,
+        airStatus == "POOR" ? HIGH : LOW
+    );
+
+    digitalWrite(
+        BUZZER_PIN,
+        alarmActive ? HIGH : LOW
+    );
+
+}
+
+// OLED DISPLAY
+void updateOLED() {
+
+    char line[32];
+
+    u8g2.clearBuffer();
+
+    u8g2.setFont(u8g2_font_6x12_tf);
+
+    u8g2.drawStr(0,11,"SMART AIR MONITOR");
+
+    if(sensorStatus != "OK") {
+
+        u8g2.drawStr(0,31,"DHT22 SENSOR ERROR");
+
+        u8g2.drawStr(0,47,"Check DATA wiring");
+
+    } else {
+
+        snprintf(
+            line,sizeof(line),
+            "Temp: %.1f C",
+            temperatureC
+        );
+
+        u8g2.drawStr(0,23,line);
+
+        snprintf(
+            line,sizeof(line),
+            "Humidity: %.1f%%",
+            humidity
+        );
+
+        u8g2.drawStr(0,35,line);
+
+        snprintf(
+            line,sizeof(line),
+            "MQ135 raw: %d",
+            gasRaw
+        );
+
+        u8g2.drawStr(0,47,line);
+
+        snprintf(
+            line,sizeof(line),
+            "%s %d%%",
+            airStatus.c_str(),
+            airPercent
+        );
+
+        u8g2.drawStr(0,60,line);
+
+    }
+
+    u8g2.sendBuffer();
+
+}
+
+// SENSOR HISTORY
+void addHistory() {
+
+    tempHistory[historyIndex] = temperatureC;
+
+    humHistory[historyIndex] = humidity;
+
+    airHistory[historyIndex] = airPercent;
+
+    timeHistory[historyIndex] = millis();
+
+    historyIndex =
+        (historyIndex + 1) % HISTORY_SIZE;
+
+    if(historyCount &lt; HISTORY_SIZE) {
+
+        historyCount++;
+
+    }
+
+}
+
+// SENSOR SAMPLING
+void sampleSensors() {
+
+    float t = dht.readTemperature();
+
+    float h = dht.readHumidity();
+
+    gasRaw = analogRead(MQ135_PIN);
+
+    int bounded = constrain(
+        gasRaw,
+        RAW_MIN,
+        RAW_MAX
+    );
+
+    airPercent = constrain(
+        map(bounded,RAW_MIN,RAW_MAX,0,100),
+        0,100
+    );
+
+    if(isnan(t) || isnan(h)) {
+
+        sensorStatus = "DHT22 READ FAILED";
+
+        airStatus = "SENSOR ERROR";
+
+        temperatureC = NAN;
+
+        humidity = NAN;
+
+        heatIndexC = NAN;
+
+        alarmActive = true;
+
+    } else {
+
+        sensorStatus = "OK";
+
+        temperatureC = t;
+
+        humidity = h;
+
+        heatIndexC = dht.computeHeatIndex(t,h,false);
+
+        if(airPercent &lt; 30) {
+
+            airStatus = "GOOD";
+
+        } else if(airPercent &lt; 70) {
+
+            airStatus = "MODERATE";
+
+        } else {
+
+            airStatus = "POOR";
+
+        }
+
+        alarmActive = (airStatus == "POOR");
+
+    }
+
+    updateOutputs();
+
+    updateOLED();
+
+    addHistory();
+
+    Serial.println("\n========== SENSOR DATA ==========");
+
+    if(isnan(temperatureC)) {
+
+        Serial.println("Temperature: ERROR");
+
+    } else {
+
+        Serial.printf(
+            "Temperature: %.1f C\n",
+            temperatureC
+        );
+
+    }
+
+    if(isnan(humidity)) {
+
+        Serial.println("Humidity: ERROR");
+
+    } else {
+
+        Serial.printf(
+            "Humidity: %.1f %%\n",
+            humidity
+        );
+
+    }
+
+    Serial.printf("MQ135 raw: %d\n",gasRaw);
+
+    Serial.printf("Relative indicator: %d %%\n",airPercent);
+
+    Serial.printf("Air status: %s\n",airStatus.c_str());
+
+    Serial.printf("Sensor status: %s\n",sensorStatus.c_str());
+
+    Serial.printf("Alarm: %s\n",alarmActive?"ON":"OFF");
+
+    Serial.println("=================================");
+
+}
+
+// WIFI AND IP ADDRESS
+void printDashboardAddress() {
+
+    Serial.println();
+
+    Serial.println("====================================");
+
+    Serial.println("WIFI CONNECTED SUCCESSFULLY");
+
+    Serial.println("====================================");
+
+    Serial.print("Wi-Fi SSID: ");
+
+    Serial.println(WIFI_SSID);
+
+    Serial.print("IP Address: ");
+
+    Serial.println(WiFi.localIP());
+
+    Serial.print("Dashboard URL: http://");
+
+    Serial.println(WiFi.localIP());
+
+    Serial.println("====================================");
+
+}
+
+bool connectWiFi() {
+
+    WiFi.mode(WIFI_STA);
+
+    WiFi.setSleep(false);
+
+#if USE_WOKWI_WIFI
+
+    WiFi.begin(WIFI_SSID,WIFI_PASSWORD,6);
+
+#else
+
+    WiFi.begin(WIFI_SSID,WIFI_PASSWORD);
+
+#endif
+
+    Serial.print("Connecting to Wi-Fi...");
+
+    unsigned long start = millis();
+
+    while(WiFi.status()!=WL_CONNECTED &amp;&amp;
+          millis()-start&lt;20000) {
+
+        delay(500);
+
+        Serial.print(".");
+
+    }
+
+    Serial.println();
+
+    if(WiFi.status()==WL_CONNECTED) {
+
+        printDashboardAddress();
+
+        return true;
+
+    }
+
+    Serial.println("Wi-Fi connection failed.");
+
+    Serial.println("Check Wi-Fi credentials and 2.4 GHz support.");
+
+    return false;
+
+}
+
+// WEB SERVER ROUTES
+void handleRoot() {
+
+    server.send_P(
+        200,
+        "text/html",
+        INDEX_HTML
+    );
+
+}
+
+void handleData() {
+
+    String json = "{";
+
+    json += "\"temperature\":";
+
+    json += isnan(temperatureC)
+        ? "null"
+        : String(temperatureC,1);
+
+    json += ",\"humidity\":";
+
+    json += isnan(humidity)
+        ? "null"
+        : String(humidity,1);
+
+    json += ",\"heatIndex\":";
+
+    json += isnan(heatIndexC)
+        ? "null"
+        : String(heatIndexC,1);
+
+    json += ",\"gasRaw\":"+String(gasRaw);
+
+    json += ",\"airPercent\":"+String(airPercent);
+
+    json += ",\"rawMin\":"+String(RAW_MIN);
+
+    json += ",\"rawMax\":"+String(RAW_MAX);
+
+    json += ",\"airStatus\":\""+airStatus+"\"";
+
+    json += ",\"sensorStatus\":\""+sensorStatus+"\"";
+
+    json += ",\"alarm\":";
+
+    json += alarmActive ? "true" : "false";
+
+    json += ",\"ip\":\""+WiFi.localIP().toString()+"\"";
+
+    json += ",\"uptime\":"+String(millis()/1000);
+
+    json += ",\"sampleNumber\":"+
+        String(timeHistory[
+            (historyIndex+HISTORY_SIZE-1)%HISTORY_SIZE
+        ]);
+
+    json += ",\"history\":[";
+
+    for(int i=0;i&lt;historyCount;i++) {
+
+        int idx =
+            (historyIndex-historyCount+HISTORY_SIZE+i)
+            % HISTORY_SIZE;
+
+        if(i&gt;0) json += ",";
+
+        json += "{\"temperature\":";
+
+        json += isnan(tempHistory[idx])
+            ? "null"
+            : String(tempHistory[idx],1);
+
+        json += ",\"humidity\":";
+
+        json += isnan(humHistory[idx])
+            ? "null"
+            : String(humHistory[idx],1);
+
+        json += ",\"air\":"+
+            String(airHistory[idx])+"}";
+
+    }
+
+    json += "]}";
+
+    server.sendHeader(
+        "Cache-Control",
+        "no-store"
+    );
+
+    server.send(
+        200,
+        "application/json",
+        json
+    );
+
+}
+
+void handleLimits() {
+
+    if(!server.hasArg("min") ||
+       !server.hasArg("max")) {
+
+        server.send(
+            400,
+            "application/json",
+            "{\"message\":\"Missing minimum or maximum.\"}"
+        );
+
+        return;
+
+    }
+
+    int mn = server.arg("min").toInt();
+
+    int mx = server.arg("max").toInt();
+
+    if(mn&lt;0 || mx&gt;4095 || mx&lt;=mn) {
+
+        server.send(
+            400,
+            "application/json",
+            "{\"message\":\"Invalid range. Maximum must exceed minimum.\"}"
+        );
+
+        return;
+
+    }
+
+    RAW_MIN = mn;
+
+    RAW_MAX = mx;
+
+    server.send(
+        200,
+        "application/json",
+        "{\"message\":\"Calibration settings applied successfully.\"}"
+    );
+
+    Serial.printf(
+        "MQ135 range updated: %d to %d\n",
+        RAW_MIN,
+        RAW_MAX
+    );
+
+}
+
+void startServer() {
+
+    server.on("/",HTTP_GET,handleRoot);
+
+    server.on("/data",HTTP_GET,handleData);
+
+    server.on("/limits",HTTP_GET,handleLimits);
+
+    server.onNotFound([]() {
+
+        server.send(
+            404,
+            "text/plain",
+            "Page not found"
+        );
+
+    });
+
+    server.begin();
+
+    Serial.println(
+        "HTTP dashboard server started on port 80."
+    );
+
+}
+
+// SETUP
+void setup() {
+
+    Serial.begin(115200);
+
+    delay(1500);
+
+    Serial.println();
+
+    Serial.println(
+        "SMART AIR POLLUTION MONITOR STARTING"
+    );
+
+    pinMode(RED_LED,OUTPUT);
+
+    pinMode(BLUE_LED,OUTPUT);
+
+    pinMode(GREEN_LED,OUTPUT);
+
+    pinMode(BUZZER_PIN,OUTPUT);
+
+    digitalWrite(RED_LED,LOW);
+
+    digitalWrite(BLUE_LED,LOW);
+
+    digitalWrite(GREEN_LED,LOW);
+
+    digitalWrite(BUZZER_PIN,LOW);
+
+    analogReadResolution(12);
+
+    analogSetPinAttenuation(MQ135_PIN,ADC_11db);
+
+    Wire.begin(OLED_SDA,OLED_SCL);
+
+    u8g2.begin();
+
+    dht.begin();
+
+    u8g2.clearBuffer();
+
+    u8g2.setFont(u8g2_font_6x12_tf);
+
+    u8g2.drawStr(0,24,"SMART AIR MONITOR");
+
+    u8g2.drawStr(0,42,"Starting sensors...");
+
+    u8g2.sendBuffer();
+
+    sampleSensors();
+
+    if(!connectWiFi()) {
+
+        Serial.println(
+            "Will retry Wi-Fi automatically."
+        );
+
+    }
+
+    startServer();
+
+}
+
+// MAIN LOOP
+void loop() {
+
+    static bool wasConnected = false;
+
+    if(WiFi.status()==WL_CONNECTED) {
+
+        if(!wasConnected) {
+
+            printDashboardAddress();
+
+        }
+
+        wasConnected = true;
+
+        server.handleClient();
+
+    } else {
+
+        wasConnected = false;
+
+        if(millis()-lastWiFiAttempt&gt;=10000) {
+
+            lastWiFiAttempt = millis();
+
+            Serial.println(
+                "Wi-Fi disconnected. Reconnecting..."
+            );
+
+#if USE_WOKWI_WIFI
+
+            WiFi.begin(
+                WIFI_SSID,
+                WIFI_PASSWORD,
+                6
+            );
+
+#else
+
+            WiFi.begin(
+                WIFI_SSID,
+                WIFI_PASSWORD
+            );
+
+#endif
+
+        }
+
+    }
+
+    if(millis()-lastSampleTime&gt;=SAMPLE_INTERVAL) {
+
+        lastSampleTime = millis();
+
+        sampleSensors();
+
+    }
+
+    delay(2);
+
+}
+</textarea>
+
+<!-- INTERACTIVE CODE EXPLORER -->
+<script>
+
+const program = document
+    .getElementById("python-program")
+    .value
+    .trim();
+
+const lines = program.split("\n");
+
+const steps = [
+
+    {
+        number: "01",
+        title: "Libraries and Pins",
+        marker: "#include <WiFi.h>",
+        text: "Loads the Wi-Fi, WebServer, Wire, U8g2 and DHT libraries. Configures GPIO pins, sensor objects, Wi-Fi credentials, calibration values and variables."
+    },
+
+    {
+        number: "02",
+        title: "Web Dashboard",
+        marker: 'const char INDEX_HTML[] PROGMEM = R"HTML(',
+        text: "Creates the responsive web dashboard with temperature and humidity cards, MQ135 readings, relative air indicator, gauge, calibration sliders and recent sensor history."
+    },
+
+    {
+        number: "03",
+        title: "Output Control",
+        marker: "void updateOutputs() {",
+        text: "Controls the green, blue and red LEDs according to the relative air indicator. Activates the red LED and buzzer during POOR status or a DHT22 sensor failure."
+    },
+
+    {
+        number: "04",
+        title: "OLED Display",
+        marker: "void updateOLED() {",
+        text: "Displays temperature, humidity, MQ135 raw ADC reading, relative percentage and status on the SSD1306 OLED display."
+    },
+
+    {
+        number: "05",
+        title: "Sensor History",
+        marker: "void addHistory() {",
+        text: "Stores the latest ten temperature, humidity and relative air indicator readings in a circular buffer for the dashboard chart."
+    },
+
+    {
+        number: "06",
+        title: "Sensor Sampling",
+        marker: "void sampleSensors() {",
+        text: "Reads the DHT22 and MQ135 sensors, calculates the relative air indicator, determines GOOD, MODERATE or POOR status and updates all outputs."
+    },
+
+    {
+        number: "07",
+        title: "Wi-Fi Connection",
+        marker: "void printDashboardAddress() {",
+        text: "Connects the ESP32 to Wi-Fi and prints the local IP address and dashboard URL in Serial Monitor."
+    },
+
+    {
+        number: "08",
+        title: "Web Server Routes",
+        marker: "void handleRoot() {",
+        text: "Serves the dashboard page, provides live sensor readings and history in JSON format, and processes MQ135 calibration settings."
+    },
+
+    {
+        number: "09",
+        title: "Setup",
+        marker: "void setup() {",
+        text: "Initializes serial communication, GPIO pins, ADC resolution, OLED display, DHT22 sensor, Wi-Fi connection and local web server."
+    },
+
+    {
+        number: "10",
+        title: "Main Loop",
+        marker: "void loop() {",
+        text: "Continuously processes browser requests, reconnects Wi-Fi when necessary and updates sensor readings approximately every two seconds."
+    }
+
+];
+
+function escapeHtml(value) {
+
+    return value
+
+        .replace(/&/g, "&amp;")
+
+        .replace(/</g, "&lt;")
+
+        .replace(/>/g, "&gt;");
+
+}
+
+function displayCode() {
+
+    const container = document.getElementById("code-lines");
+
+    container.innerHTML = lines.map(function(line, index) {
+
+        return (
+
+            '<span class="code-line" id="line-' + (index + 1) + '">' +
+
+                '<span class="line-number">' +
+
+                    (index + 1) +
+
+                '</span>' +
+
+                '<span>' +
+
+                    escapeHtml(line) +
+
+                '</span>' +
+
+            '</span>'
+
+        );
+
+    }).join("");
+
+}
+
+function findMarker(marker) {
+
+    return lines.findIndex(function(line) {
+
+        return line.trim() === marker;
+
+    });
+
+}
+
+const ranges = steps.map(function(step, index) {
+
+    const start = lines.indexOf(step.marker);
+
+    const next = index + 1 < steps.length
+
+        ? lines.indexOf(steps[index + 1].marker)
+
+        : lines.length;
+
+    const end = next - 1;
+
+    return {
+
+        start: start,
+
+        end: end,
+
+        valid: start >= 0 && end >= start
+
+    };
+
+});
+
+function createSteps() {
+
+    const container = document.getElementById("steps-list");
+
+    steps.forEach(function(step, index) {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+
+        button.className = "step";
+
+        const number = document.createElement("span");
+
+        number.className = "step-number";
+
+        number.textContent = step.number;
+
+        const title = document.createElement("span");
+
+        title.textContent = step.title;
+
+        button.append(number, title);
+
+        button.addEventListener("click", function() {
+
+            showStep(index);
+
+        });
+
+        container.appendChild(button);
+
+    });
+
+}
+
+function showStep(index) {
+
+    document.querySelectorAll(".step").forEach(function(button, i) {
+
+        button.classList.toggle("active", i === index);
+
+    });
+
+    document.querySelectorAll(".code-line").forEach(function(line) {
+
+        line.classList.remove("selected");
+
+    });
+
+    const step = steps[index];
+
+    const range = ranges[index];
+
+    const explanation = document.getElementById("explanation");
+
+    explanation.replaceChildren();
+
+    const heading = document.createElement("h3");
+
+    heading.textContent = (index + 1) + ". " + step.title;
+
+    const paragraph = document.createElement("p");
+
+    paragraph.textContent = step.text;
+
+    explanation.append(heading, paragraph);
+
+    if (!range.valid) {
+
+        paragraph.textContent = "Matching code markers not found.";
+
+        return;
+
+    }
+
+    for (let i = range.start; i <= range.end; i++) {
+
+        const element = document.getElementById("line-" + (i + 1));
+
+        if (element) {
+
+            element.classList.add("selected");
+
+        }
+
+    }
+
+    const firstLine = document.getElementById(
+        "line-" + (range.start + 1)
+    );
+
+    const codeBody = document.getElementById("code-body");
+
+    if (firstLine && codeBody) {
+
+        const offset =
+            firstLine.getBoundingClientRect().top -
+            codeBody.getBoundingClientRect().top;
+
+        codeBody.scrollTo({
+
+            top: codeBody.scrollTop + offset - 20,
+
+            behavior: "smooth"
+
+        });
+
+    }
+
+}
+
+async function copyCode() {
+
+    const button = document.querySelector(".copy-button");
+
+    function copied() {
+
+        button.textContent = "Copied!";
+
+        setTimeout(function() {
+
+            button.textContent = "Copy Code";
+
+        }, 1500);
+
+    }
+
+    function fallback() {
+
+        const field = document.createElement("textarea");
+
+        field.value = program;
+
+        field.style.position = "fixed";
+
+        field.style.opacity = "0";
+
+        document.body.appendChild(field);
+
+        field.select();
+
+        let success = false;
+
+        try {
+
+            success = document.execCommand("copy");
+
+        } catch (error) {
+
+            success = false;
+
+        }
+
+        field.remove();
+
+        if (success) {
+
+            copied();
+
+        } else {
+
+            button.textContent = "Copy failed";
+
+        }
+
+    }
+
+    if (navigator.clipboard && window.isSecureContext) {
+
+        try {
+
+            await navigator.clipboard.writeText(program);
+
+            copied();
+
+        } catch (error) {
+
+            fallback();
+
+        }
+
+    } else {
+
+        fallback();
+
+    }
+
+}
+
+displayCode();
+
+createSteps();
+
+showStep(0);
+
+</script>
+
+</body>
+</html>
