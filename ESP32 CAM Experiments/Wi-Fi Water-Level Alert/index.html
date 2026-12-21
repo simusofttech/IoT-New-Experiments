@@ -1,728 +1,228 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Wi-Fi Sound Level Indicator</title>
+<title>Wi-Fi Water-Level Alert</title>
 
 <style>
-/* =========================================
-   GENERAL PAGE DESIGN
-========================================= */
-* {
-    box-sizing: border-box;
-}
-
-html {
-    scroll-behavior: smooth;
-}
-
-body {
-    margin: 0;
-    background: #f4f7fb;
-    color: #222;
-    font-family: Arial, Helvetica, sans-serif;
-    line-height: 1.7;
-}
-
-/* =========================================
-   HEADER
-========================================= */
-.header {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    min-height: 230px;
-    padding: 25px 0 0;
-    background: #2563eb;
-    color: white;
-    text-align: center;
-}
-
-.header-logo {
-    position: absolute;
-    top: 15px;
-    left: 20px;
-    width: 135px;
-    max-height: 75px;
-    height: auto;
-    padding: 5px;
-    background: white;
-    border-radius: 5px;
-    object-fit: contain;
-}
-
-.header-content {
-    margin: auto 0;
-    padding: 35px 165px;
-}
-
-.header h1 {
-    margin: 0 0 8px;
-    font-size: 34px;
-}
-
-.header p {
-    margin: 0;
-    font-size: 17px;
-}
-
-.header-buttons {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 15px;
-    padding: 12px 25px;
-    background: rgba(0,0,0,.12);
-}
-
-.header-left-buttons,
-.header-right-buttons {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.header-nav-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 38px;
-    padding: 9px 14px;
-    background: white;
-    color: #1e3a8a;
-    border: 1px solid #dbeafe;
-    border-radius: 7px;
-    font-size: 13px;
-    font-weight: bold;
-    text-decoration: none;
-    white-space: nowrap;
-}
-
-.header-nav-btn:hover {
-    background: #dbeafe;
-}
-
-.home-icon-btn {
-    width: 40px;
-    height: 38px;
-    padding: 8px;
-}
-
-.home-icon-btn svg {
-    width: 21px;
-    height: 21px;
-    stroke: currentColor;
-    fill: none;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-/* =========================================
-   NAVIGATION
-========================================= */
-nav {
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 16px;
-    padding: 13px 15px;
-    background: white;
-    border-bottom: 1px solid #ddd;
-}
-
-nav a {
-    color: #1e3a8a;
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: bold;
-}
-
-nav a:hover {
-    color: #2563eb;
-}
-
-/* =========================================
-   CONTENT
-========================================= */
-.container {
-    width: 90%;
-    max-width: 1050px;
-    margin: 35px auto;
-}
-
-.section {
-    margin-bottom: 24px;
-    padding: 28px;
-    background: white;
-    border: 1px solid #ddd;
-    border-radius: 10px;
-    box-shadow: 0 4px 12px rgba(0,0,0,.06);
-    scroll-margin-top: 100px;
-}
-
-.section h2 {
-    margin: 0 0 18px;
-    padding-bottom: 8px;
-    color: #1e3a8a;
-    font-size: 25px;
-    border-bottom: 2px solid #dbeafe;
-}
-
-.section h3 {
-    color: #1e3a8a;
-}
-
-ul, ol {
-    padding-left: 24px;
-}
-
-li {
-    margin-bottom: 8px;
-}
-
-/* =========================================
-   THUMBNAIL
-========================================= */
-.project-thumbnail {
-    padding: 20px;
-    text-align: center;
-}
-
-.project-thumbnail img {
-    display: block;
-    width: 100%;
-    max-width: 760px;
-    max-height: 420px;
-    height: auto;
-    margin: 0 auto;
-    object-fit: contain;
-    border-radius: 10px;
-}
-
-/* =========================================
-   COMPONENTS
-========================================= */
-.components-grid {
-    display: grid;
-    grid-template-columns:
-        repeat(auto-fit, minmax(220px,1fr));
-    gap: 20px;
-}
-
-.component-card {
-    padding: 20px;
-    background: white;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    text-align: center;
-    box-shadow: 0 2px 8px rgba(0,0,0,.04);
-}
-
-.component-card img {
-    display: block;
-    width: 100%;
-    max-width: 180px;
-    height: 140px;
-    margin: 0 auto 15px;
-    object-fit: contain;
-}
-
-.component-card h4 {
-    margin: 0 0 8px;
-    color: #1e3a8a;
-    font-size: 17px;
-}
-
-.component-card p {
-    margin: 0;
-    color: #475569;
-    font-size: 14px;
-}
-
-/* =========================================
-   TABLES
-========================================= */
-.table-wrap {
-    overflow-x: auto;
-}
-
-table {
-    width: 100%;
-    min-width: 600px;
-    border-collapse: collapse;
-}
-
-th, td {
-    padding: 12px;
-    border: 1px solid #ddd;
-    text-align: left;
-}
-
-th {
-    background: #2563eb;
-    color: white;
-}
-
-tr:nth-child(even) {
-    background: #f8fafc;
-}
-
-/* =========================================
-   NOTES AND CIRCUIT
-========================================= */
-.note {
-    margin-top: 15px;
-    padding: 14px 16px;
-    background: #eff6ff;
-    border-left: 5px solid #2563eb;
-    border-radius: 6px;
-}
-
-.circuit-img {
-    display: block;
-    width: 100%;
-    max-width: 760px;
-    height: auto;
-    margin: 20px auto;
-    padding: 10px;
-    background: white;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    object-fit: contain;
-}
-
-/* =========================================
-   WORKING FLOW
-========================================= */
-.flow {
-    color: #1e3a8a;
-    text-align: center;
-    font-size: 18px;
-    font-weight: bold;
-    line-height: 2;
-}
-
-.flow-step {
-    padding: 5px 10px;
-}
-
-.flow-arrow {
-    color: #2563eb;
-    font-size: 22px;
-}
-
-/* =========================================
-   EXPLORE THE CODE
-========================================= */
-.eyebrow {
-    margin: 0 0 4px;
-    color: #2563eb;
-    font-size: 13px;
-    font-weight: bold;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-}
-
-.lesson-title {
-    margin: 0 0 8px !important;
-    padding: 0 !important;
-    border: 0 !important;
-    color: #1e3a8a !important;
-    font-size: 32px !important;
-}
-
-.intro {
-    margin: 0 0 22px;
-    color: #526875;
-}
-
-.code-layout {
-    display: grid;
-    grid-template-columns:
-        minmax(0,1.45fr) minmax(300px,1fr);
-    gap: 20px;
-    align-items: start;
-}
-
-.code-panel {
-    min-width: 0;
-    overflow: hidden;
-    background: white;
-    border: 1px solid #bfdbfe;
-    border-radius: 14px;
-    box-shadow: 0 4px 14px rgba(37,99,235,.10);
-}
-
-.code-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    padding: 15px 20px;
-    background: #2563eb;
-    color: white;
-}
-
-.filename {
-    font: bold 14px Consolas, Monaco, monospace;
-    overflow-wrap: anywhere;
-}
-
-.copy-button {
-    min-height: 40px;
-    padding: 8px 14px;
-    background: white;
-    color: #2563eb;
-    border: 1px solid #bfdbfe;
-    border-radius: 8px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-.copy-button:hover {
-    background: #eff6ff;
-}
-
-.code-body {
-    height: 600px;
-    padding: 16px 0;
-    overflow: auto;
-    background: white;
-}
-
-.code-line {
-    display: flex;
-    min-width: max-content;
-    min-height: 24px;
-    padding-right: 20px;
-    white-space: pre;
-    font: 13px/24px Consolas, Monaco, monospace;
-    color: #1e293b;
-    border-bottom: 1px solid #f1f5f9;
-}
-
-.code-line.selected,
-.code-line.selected:hover {
-    background: #dbeafe;
-    box-shadow: inset 4px 0 #2563eb;
-}
-
-.line-number {
-    min-width: 52px;
-    padding-right: 15px;
-    color: #64748b;
-    text-align: right;
-    user-select: none;
-}
-
-/* =========================================
-   CODE EXPLANATIONS
-========================================= */
-.guide {
-    min-width: 0;
-    padding: 22px;
-    background: white;
-    border: 1px solid #dce6e9;
-    border-radius: 14px;
-}
-
-.guide h2 {
-    margin: 0 0 8px;
-    padding: 0;
-    border: 0;
-    font-size: 21px;
-}
-
-.guide > p {
-    color: #526875;
-}
-
-.steps {
-    display: grid;
-    grid-template-columns:
-        repeat(2,minmax(0,1fr));
-    gap: 8px;
-    margin: 16px 0;
-}
-
-.step {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 65px;
-    padding: 10px;
-    background: white;
-    color: #1e3a8a;
-    border: 1px solid #dce6e9;
-    border-radius: 9px;
-    font-size: 13px;
-    font-weight: bold;
-    text-align: left;
-    cursor: pointer;
-}
-
-.step:hover {
-    border-color: #60a5fa;
-}
-
-.step.active {
-    background: #eff6ff;
-    border-color: #60a5fa;
-}
-
-.step-number {
-    flex-shrink: 0;
-    color: #2563eb;
-    font-size: 12px;
-}
-
-.explanation {
-    min-height: 130px;
-    padding: 16px;
-    background: #eff6ff;
-    border-radius: 9px;
-}
-
-.explanation h3 {
-    margin: 0 0 7px;
-    color: #1e3a8a;
-    font-size: 17px;
-}
-
-.explanation p {
-    margin: 0;
-    color: #526875;
-}
-
-.guide details {
-    margin-top: 15px;
-    border-top: 1px solid #dce6e9;
-}
-
-.guide summary {
-    padding: 13px 0;
-    color: #2563eb;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-.tip {
-    margin-top: 20px;
-    padding: 14px 17px;
-    background: #eff6ff;
-    border-radius: 9px;
-}
-
-/* =========================================
-   EXPECTED OUTPUT
-========================================= */
-.output-box {
-    margin: 15px 0;
-    padding: 16px;
-    background: #f8fafc;
-    border: 1px solid #dbeafe;
-    border-radius: 9px;
-}
-
-.output-box pre {
-    margin: 0;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    font: 14px/1.8 Consolas, Monaco, monospace;
-}
-
-/* CENTER DASHBOARD IMAGE */
-
-.dashboard-image {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-    padding: 20px;
-}
-
-.dashboard-image img {
-    display: block;
-    width: 100%;
-    max-width: 550px;
-    height: auto;
-    margin: 0 auto;
-    object-fit: contain;
-    border-radius: 10px;
-}
-
-/* =========================================
-   FOOTER
-========================================= */
-footer {
-    padding: 25px 20px;
-    background: #0f172a;
-    color: #cbd5e1;
-    text-align: center;
-}
-
-footer strong {
-    color: white;
-}
-
-/* =========================================
-   RESPONSIVE DESIGN
-========================================= */
-@media(max-width:900px) {
-    .header-content {
-        padding: 65px 20px 35px;
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#f4f7fb;color:#222;font:16px/1.7 Arial,Helvetica,sans-serif}
+
+/* HEADER */
+.header{position:relative;display:flex;flex-direction:column;min-height:230px;padding:25px 0 0;background:#2563eb;color:white;text-align:center}
+.header-logo{position:absolute;top:15px;left:20px;width:135px;max-height:75px;height:auto;padding:5px;background:white;border-radius:5px;object-fit:contain}
+.header-content{margin:auto 0;padding:35px 165px}
+.header h1{margin:0 0 8px;font-size:34px}
+.header p{margin:0;font-size:17px}
+.header-buttons{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:12px 25px;background:rgba(0,0,0,.12)}
+.header-left-buttons,.header-right-buttons{display:flex;align-items:center;gap:10px}
+.header-nav-btn{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:9px 14px;background:white;color:#1e3a8a;border:1px solid #dbeafe;border-radius:7px;font-size:13px;font-weight:bold;text-decoration:none;white-space:nowrap}
+.header-nav-btn:hover{background:#dbeafe}
+.home-icon-btn{width:40px;height:38px;padding:8px}
+.home-icon-btn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* NAVIGATION */
+nav{position:sticky;top:0;z-index:20;display:flex;justify-content:center;flex-wrap:wrap;gap:16px;padding:13px 15px;background:white;border-bottom:1px solid #ddd}
+nav a{color:#1e3a8a;text-decoration:none;font-size:14px;font-weight:bold}
+nav a:hover{color:#2563eb}
+
+/* MAIN CONTENT */
+.container{width:90%;max-width:1050px;margin:35px auto}
+.section{margin-bottom:24px;padding:28px;background:white;border:1px solid #ddd;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.06);scroll-margin-top:100px}
+.section h2{margin:0 0 18px;padding-bottom:8px;color:#1e3a8a;font-size:25px;border-bottom:2px solid #dbeafe}
+.section h3{color:#1e3a8a}
+ul,ol{padding-left:24px}
+li{margin-bottom:8px}
+
+/* THUMBNAIL */
+.project-thumbnail{text-align:center;padding:20px}
+.project-thumbnail img{display:block;width:100%;max-width:760px;max-height:420px;height:auto;margin:0 auto;object-fit:contain;border-radius:10px}
+
+/* COMPONENT CARDS */
+.components-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.component-card{padding:20px;background:white;border:1px solid #e2e8f0;border-radius:12px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.component-card img{display:block;width:100%;max-width:180px;height:140px;margin:0 auto 15px;object-fit:contain}
+.component-card h4{margin:0 0 8px;color:#1e3a8a;font-size:17px}
+.component-card p{margin:0;color:#475569;font-size:14px}
+
+/* TABLES */
+.table-wrap{overflow-x:auto}
+table{width:100%;min-width:600px;border-collapse:collapse}
+th,td{padding:12px;border:1px solid #ddd;text-align:left}
+th{background:#2563eb;color:white}
+tr:nth-child(even){background:#f8fafc}
+.note{margin-top:15px;padding:14px 16px;background:#eff6ff;border-left:5px solid #2563eb;border-radius:6px}
+
+/* CIRCUIT AND WORKING */
+.circuit-img{display:block;width:100%;max-width:760px;height:auto;margin:20px auto;padding:10px;border:1px solid #e2e8f0;border-radius:10px;object-fit:contain}
+.flow{text-align:center;color:#1e3a8a;font-size:18px;font-weight:bold;line-height:2}
+.flow-step{padding:5px 10px}
+.flow-arrow{color:#2563eb;font-size:22px}
+
+/* CODE EXPLORER */
+.eyebrow{margin:0 0 4px;color:#2563eb;font-size:13px;font-weight:bold;letter-spacing:.08em;text-transform:uppercase}
+.lesson-title{margin:0 0 8px!important;padding:0!important;border:0!important;color:#1e3a8a!important;font-size:32px!important}
+.intro{margin:0 0 22px;color:#526875}
+.code-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:20px;align-items:start}
+.code-panel{min-width:0;overflow:hidden;background:white;border:1px solid #bfdbfe;border-radius:14px;box-shadow:0 4px 14px rgba(37,99,235,.10)}
+.code-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:15px 20px;background:#2563eb;color:white}
+.filename{font:bold 14px Consolas,Monaco,monospace;overflow-wrap:anywhere}
+.copy-button{min-height:40px;padding:8px 14px;background:white;color:#2563eb;border:1px solid #bfdbfe;border-radius:8px;font-weight:bold;cursor:pointer}
+.copy-button:hover{background:#eff6ff}
+.code-body{height:600px;padding:16px 0;overflow:auto;background:white}
+.code-line{display:flex;min-width:max-content;min-height:24px;padding-right:20px;white-space:pre;font:13px/24px Consolas,Monaco,monospace;color:#1e293b;border-bottom:1px solid #f1f5f9}
+.code-line.selected{background:#dbeafe;box-shadow:inset 4px 0 #2563eb}
+.line-number{min-width:52px;padding-right:15px;color:#64748b;text-align:right;user-select:none}
+
+/* CODE EXPLANATION */
+.guide{min-width:0;padding:22px;background:white;border:1px solid #dce6e9;border-radius:14px}
+.guide h2{margin:0 0 8px;padding:0;border:0;font-size:21px}
+.guide>p{color:#526875}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}
+.step{display:flex;align-items:center;gap:8px;min-height:65px;padding:10px;background:white;color:#1e3a8a;border:1px solid #dce6e9;border-radius:9px;font-size:13px;font-weight:bold;text-align:left;cursor:pointer}
+.step:hover{border-color:#60a5fa}
+.step.active{background:#eff6ff;border-color:#60a5fa}
+.step-number{color:#2563eb;font-size:12px;flex-shrink:0}
+.explanation{min-height:130px;padding:16px;background:#eff6ff;border-radius:9px}
+.explanation h3{margin:0 0 7px;color:#1e3a8a;font-size:17px}
+.explanation p{margin:0;color:#526875}
+.guide details{margin-top:15px;border-top:1px solid #dce6e9}
+.guide summary{padding:13px 0;color:#2563eb;font-weight:bold;cursor:pointer}
+.tip{margin-top:20px;padding:14px 17px;background:#eff6ff;border-radius:9px}
+
+/* EXPECTED OUTPUT */
+.output-box{margin:15px 0;padding:16px;background:#f8fafc;border:1px solid #dbeafe;border-radius:9px}
+.output-box pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.8 Consolas,Monaco,monospace}
+
+/* DASHBOARD IMAGE */
+.dashboard-image{display:flex;justify-content:center;align-items:center;width:100%;padding:20px}
+.dashboard-image img{display:block;width:100%;max-width:550px;height:auto;margin:0 auto;object-fit:contain;border-radius:10px}
+
+/* FOOTER */
+footer{text-align:center;padding:25px 20px;background:#0f172a;color:#cbd5e1}
+footer strong{color:white}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+    .header-content{padding:65px 20px 35px}
+    .components-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+@media(max-width:850px){
+    .code-layout{grid-template-columns:1fr}
+    .code-body{height:450px}
+}
+
+@media(max-width:600px){
+    .header{padding:15px 0 0}
+    .header-logo{top:12px;left:12px;width:95px;max-height:60px}
+    .header-content{padding:85px 12px 25px}
+    .header h1{font-size:25px}
+    .header p{font-size:15px}
+    .header-buttons{padding:10px 8px;gap:8px}
+    .header-left-buttons,.header-right-buttons{gap:5px}
+    .header-nav-btn{min-height:36px;padding:8px 7px;font-size:11px}
+    .home-icon-btn{width:36px;height:36px;padding:7px}
+    .container{width:92%}
+    .section{padding:20px}
+    .steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .components-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .component-card{padding:10px}
+    .component-card img{height:100px}
+    nav{gap:11px}
+}
+
+/* CENTER COMPONENT CARDS */
+.components-grid{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:20px;
+}
+
+.component-card{
+    flex:0 0 calc((100% - 60px) / 4);
+    min-width:0;
+}
+
+@media(max-width:900px){
+    .component-card{
+        flex-basis:calc((100% - 20px) / 2);
     }
 }
 
-@media(max-width:850px) {
-    .code-layout {
-        grid-template-columns: 1fr;
+@media(max-width:600px){
+    .components-grid{
+        gap:10px;
     }
 
-    .code-body {
-        height: 450px;
+    .component-card{
+        flex-basis:calc((100% - 10px) / 2);
     }
 }
 
-@media(max-width:600px) {
-    .header-logo {
-        top: 12px;
-        left: 12px;
-        width: 95px;
-        max-height: 60px;
-    }
-
-    .header-content {
-        padding: 85px 12px 25px;
-    }
-
-    .header h1 {
-        font-size: 25px;
-    }
-
-    .header p {
-        font-size: 15px;
-    }
-
-    .header-buttons {
-        padding: 10px 8px;
-        gap: 8px;
-    }
-
-    .header-left-buttons,
-    .header-right-buttons {
-        gap: 5px;
-    }
-
-    .header-nav-btn {
-        min-height: 36px;
-        padding: 8px 7px;
-        font-size: 11px;
-    }
-
-    .home-icon-btn {
-        width: 36px;
-        height: 36px;
-        padding: 7px;
-    }
-
-    .container {
-        width: 92%;
-    }
-
-    .section {
-        padding: 20px;
-    }
-
-    .steps {
-        grid-template-columns: 1fr;
-    }
-
-    nav {
-        gap: 11px;
-    }
-}
 </style>
 </head>
 
 <body>
 
-<!-- =========================================
-     HEADER
-========================================= -->
+<!-- HEADER -->
 <header class="header">
 
-    <img
-        src="../../Simusoft logo white background.jpeg"
-        alt="SimuSoft Company Logo"
-        class="header-logo"
-    >
+    <img src="../../Simusoft logo white background.jpeg"
+         alt="SimuSoft Company Logo"
+         class="header-logo">
 
     <div class="header-content">
         <h1>SIMUDIY Exploration Kit</h1>
-        <p>Wi-Fi Sound Level Indicator</p>
+        <p>Wi-Fi Water-Level Alert</p>
     </div>
 
     <div class="header-buttons">
 
         <div class="header-left-buttons">
 
-            <a
-                href="../index.html"
-                class="header-nav-btn"
-            >
-                &#8592; Back
-            </a>
+            <a href="../index.html"
+               class="header-nav-btn">← Back</a>
 
-            <a
-                href="../../index.html"
-                class="header-nav-btn home-icon-btn"
-                title="Home"
-                aria-label="Home"
-            >
+            <a href="../../index.html"
+               class="header-nav-btn home-icon-btn"
+               title="Home"
+               aria-label="Home">
+
                 <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M3 10.5L12 3l9 7.5"/>
-                    <path d="M5 9.5V21h14V9.5"/>
-                    <path d="M9 21v-7h6v7"/>
+                    <path d="M3 10.5L12 3l9 7.5"></path>
+                    <path d="M5 9.5V21h14V9.5"></path>
+                    <path d="M9 21v-7h6v7"></path>
                 </svg>
+
             </a>
 
         </div>
 
         <div class="header-right-buttons">
 
-            <a
-                href="../../Arduino Experiments/index.html"
-                class="header-nav-btn"
-            >Arduino</a>
+            <a href="../../Arduino Experiments/index.html"
+               class="header-nav-btn">Arduino</a>
 
-            <a
-                href="../index.html"
-                class="header-nav-btn"
-            >ESP</a>
+            <a href="../../ESP32 CAM Experiments/index.html"
+               class="header-nav-btn">ESP</a>
 
-            <a
-                href="../../R-Pi Experiments/index.html"
-                class="header-nav-btn"
-            >R-Pi</a>
+            <a href="../../R-Pi Experiments/index.html"
+               class="header-nav-btn">R-Pi</a>
 
         </div>
 
     </div>
+
 </header>
 
-<!-- =========================================
-     NAVIGATION
-========================================= -->
+<!-- NAVIGATION -->
 <nav>
-    <a href="../index.html">&#8592; ESP32 Experiments</a>
+
+    <a href="../index.html">← ESP32 Experiments</a>
     <a href="#aim">Aim</a>
     <a href="#about">About</a>
     <a href="#components">Components</a>
@@ -735,186 +235,59 @@ footer strong {
     <a href="#dashboard">Dashboard</a>
     <a href="#result">Result</a>
     <a href="#learn">Learn</a>
+
 </nav>
 
 <main class="container">
 
-<!-- =========================================
-     EXPERIMENT THUMBNAIL
-========================================= -->
+<!-- THUMBNAIL -->
 <section class="section project-thumbnail">
 
-    <img
-        src="../Wi-Fi Sound Level Indicator"
-        alt="Wi-Fi Sound Level Indicator Thumbnail"
-    >
+    <img src="Wi-Fi Water-Level Alert.png"
+         alt="Wi-Fi Water-Level Alert thumbnail">
 
 </section>
 
-<!-- =========================================
-     AIM
-========================================= -->
+<!-- AIM -->
 <section class="section" id="aim">
 
     <h2>Aim</h2>
 
     <p>
-        To develop a Wi-Fi-enabled sound-level
-        indication experiment using an ESP32
-        development board, analog sound sensor,
-        SSD1306 OLED display and red LED.
-        The system monitors a relative analog
-        sensor reading, classifies the reading
-        as QUIET, MODERATE or LOUD,
-        and displays the information on
-        an OLED and local Wi-Fi dashboard.
+        To measure relative water level using an ESP32 and analog
+        water level sensor, display it on an OLED, activate a buzzer
+        at high level and monitor readings through a local Wi-Fi dashboard.
     </p>
 
 </section>
 
-<!-- =========================================
-     ABOUT THE EXPERIMENT
-========================================= -->
+<!-- ABOUT -->
 <section class="section" id="about">
 
     <h2>About the Experiment</h2>
 
     <p>
-        The Wi-Fi Sound Level Indicator
-        demonstrates analog sensor interfacing,
-        ADC sampling, threshold classification,
-        LED control, OLED display programming
-        and wireless monitoring.
+        The Wi-Fi Water-Level Alert system uses an ESP32 DevKitC
+        and an analog water level sensor to monitor the water level
+        in a container.
     </p>
 
     <p>
-        An analog sound sensor is connected
-        to GPIO34 of the ESP32. The ESP32
-        reads its analog output using
-        the built-in ADC.
+        The ESP32 converts the analog sensor reading into a relative
+        percentage and classifies the water level as LOW, MEDIUM or HIGH.
+        The OLED displays the current water level percentage and status.
     </p>
 
     <p>
-        The provided program calculates
-        the average of ten successive
-        ADC measurements and maps the
-        value to a relative percentage
-        between 0 and 100%.
+        When the water level reaches 70% or above, the buzzer activates
+        to provide an audible warning. A local Wi-Fi dashboard allows
+        users to monitor the sensor readings remotely using a smartphone
+        or computer connected to the same Wi-Fi network.
     </p>
-
-    <p>
-        The percentage is classified
-        into three categories:
-        QUIET, MODERATE and LOUD.
-    </p>
-
-    <p>
-        The SSD1306 OLED shows
-        the percentage and classification.
-        A red LED connected to GPIO2
-        through a 220Ω resistor
-        turns on for MODERATE
-        and LOUD classifications.
-    </p>
-
-    <p>
-        The ESP32 hosts a local Wi-Fi dashboard
-        that displays the relative reading,
-        classification, ADC value
-        and device IP address.
-    </p>
-
-    <h3>Sound Classification Logic</h3>
-
-    <div class="table-wrap">
-        <table>
-            <thead>
-                <tr>
-                    <th>Classification</th>
-                    <th>Mapped ADC Percentage</th>
-                    <th>Red LED</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                <tr>
-                    <td>QUIET</td>
-                    <td>0–30%</td>
-                    <td>OFF</td>
-                </tr>
-
-                <tr>
-                    <td>MODERATE</td>
-                    <td>31–65%</td>
-                    <td>ON</td>
-                </tr>
-
-                <tr>
-                    <td>LOUD</td>
-                    <td>66–100%</td>
-                    <td>ON</td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
-
-    <h3>System Configuration</h3>
-
-    <div class="table-wrap">
-        <table>
-            <thead>
-                <tr>
-                    <th>Parameter</th>
-                    <th>Configuration</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                <tr><td>Controller</td><td>ESP32 Development Board</td></tr>
-                <tr><td>Sound Sensor</td><td>Analog Sound Sensor</td></tr>
-                <tr><td>Sensor Analog Input</td><td>GPIO34</td></tr>
-                <tr><td>LED Output</td><td>GPIO2</td></tr>
-                <tr><td>LED Resistor</td><td>220Ω</td></tr>
-                <tr><td>OLED</td><td>SSD1306 128×64</td></tr>
-                <tr><td>OLED SDA</td><td>GPIO21</td></tr>
-                <tr><td>OLED SCL</td><td>GPIO22</td></tr>
-                <tr><td>ADC Resolution</td><td>12-bit</td></tr>
-                <tr><td>Web Server</td><td>Port 80</td></tr>
-                <tr><td>Serial Monitor</td><td>115200 baud</td></tr>
-            </tbody>
-        </table>
-    </div>
-
-    <div class="note">
-
-        <strong>Important:</strong>
-
-        <p>
-            The original experiment maps
-            average ADC voltage to a percentage.
-            This is not a calibrated decibel
-            measurement or a reliable
-            physical loudness measurement.
-        </p>
-
-        <p>
-            Microphone modules with a biased
-            analog waveform may produce
-            similar average ADC readings
-            at different sound intensities.
-            Measuring waveform amplitude
-            and calibrating thresholds
-            would be necessary for a more
-            meaningful loudness indicator.
-        </p>
-
-    </div>
 
 </section>
 
-<!-- =========================================
-     COMPONENTS REQUIRED
-========================================= -->
+<!-- COMPONENTS -->
 <section class="section" id="components">
 
     <h2>Components Required</h2>
@@ -922,440 +295,309 @@ footer strong {
     <div class="components-grid">
 
         <div class="component-card">
-            <img
-                src="ESP32 Development Board.png"
-                alt="ESP32 Development Board"
-            >
-
-            <h4>ESP32 Development Board (×1)</h4>
-
-            <p>
-                Main controller for analog
-                sensing, LED control and Wi-Fi.
-            </p>
+            <img src="ESP32 Development Board.png" alt="ESP32 DevKitC ×1">
+            <h4>ESP32 DevKitC ×1</h4>
+            <p>Reads the sensor and hosts the dashboard.</p>
         </div>
 
         <div class="component-card">
-            <img
-                src="Analog Sound Sensor.png"
-                alt="Analog Sound Sensor"
-            >
-
-            <h4>Analog Sound Sensor (×1)</h4>
-
-            <p>
-                Provides an analog electrical
-                signal from the microphone module.
-            </p>
+            <img src="Water Level Sensor.png" alt="Analog Water Level Sensor ×1">
+            <h4>Analog Water Level Sensor ×1</h4>
+            <p>Detects the relative water level.</p>
         </div>
 
         <div class="component-card">
-            <img
-                src="OLED.png"
-                alt="SSD1306 OLED Display"
-            >
-
-            <h4>SSD1306 OLED Display (×1)</h4>
-
-            <p>
-                Displays the relative percentage
-                and classification status.
-            </p>
+            <img src="OLED.png" alt="128×64 I²C OLED (SH1106) ×1">
+            <h4>128×64 I²C OLED (SH1106) ×1</h4>
+            <p>Displays water level and status.</p>
         </div>
 
         <div class="component-card">
-            <img
-                src="Red LED.png"
-                alt="Red LED"
-            >
-
-            <h4>Red LED (×1)</h4>
-
-            <p>
-                Indicates MODERATE
-                and LOUD conditions.
-            </p>
+            <img src="Buzzer.png" alt="Active Buzzer ×1">
+            <h4>Active Buzzer ×1</h4>
+            <p>Provides an audible high-level alert.</p>
         </div>
 
         <div class="component-card">
-            <img
-                src="220 Ohm Resistor.png"
-                alt="220 Ohm Resistor"
-            >
-
-            <h4>220Ω Resistor (×1)</h4>
-
-            <p>
-                Limits current flowing
-                through the red LED.
-            </p>
+            <img src="Breadboard.png" alt="Breadboard ×1">
+            <h4>Breadboard ×1</h4>
+            <p>Supports circuit assembly.</p>
         </div>
 
         <div class="component-card">
-            <img
-                src="Breadboard.png"
-                alt="Breadboard"
-            >
-
-            <h4>Breadboard (×1)</h4>
-
-            <p>
-                Used for assembling
-                the circuit.
-            </p>
-        </div>
-
-        <div class="component-card">
-            <img
-                src="Jumper Wires.png"
-                alt="Jumper Wires"
-            >
-
+            <img src="Jumper Wires.png" alt="Jumper Wires">
             <h4>Jumper Wires</h4>
-
-            <p>
-                Used to connect the sensor,
-                OLED and LED circuit.
-            </p>
+            <p>Connects the components.</p>
         </div>
 
-    </div>
-
-    <div class="note">
-        <strong>Required Arduino Libraries:</strong>
-
-        <ul>
-            <li>WiFi.h</li>
-            <li>WebServer.h</li>
-            <li>Wire.h</li>
-            <li>U8g2lib.h</li>
-        </ul>
-
-        <p>
-            Install the ESP32 board support
-            package and U8g2 library
-            before compiling the sketch.
-        </p>
     </div>
 
 </section>
 
-<!-- =========================================
-     CIRCUIT CONNECTIONS
-========================================= -->
+<!-- CONNECTIONS -->
 <section class="section" id="connections">
 
     <h2>Circuit Connections</h2>
 
-    <h3>Analog Sound Sensor</h3>
-
     <div class="table-wrap">
+
         <table>
+
             <thead>
                 <tr>
-                    <th>Sensor Pin</th>
+                    <th>Component / Pin</th>
                     <th>ESP32 Connection</th>
+                    <th>Purpose</th>
                 </tr>
             </thead>
 
             <tbody>
-                <tr><td>VCC</td><td>3V3</td></tr>
-                <tr><td>GND</td><td>GND</td></tr>
-                <tr><td>AO / Analog Output</td><td>GPIO34</td></tr>
-            </tbody>
-        </table>
-    </div>
 
-    <h3>SSD1306 OLED Display</h3>
-
-    <div class="table-wrap">
-        <table>
-            <thead>
                 <tr>
-                    <th>OLED Pin</th>
-                    <th>ESP32 Connection</th>
+                    <td>Water Sensor VCC</td>
+                    <td>3.3V</td>
+                    <td>Power</td>
                 </tr>
-            </thead>
 
-            <tbody>
-                <tr><td>VCC</td><td>3V3</td></tr>
-                <tr><td>GND</td><td>GND</td></tr>
-                <tr><td>SDA</td><td>GPIO21</td></tr>
-                <tr><td>SCL</td><td>GPIO22</td></tr>
-            </tbody>
-        </table>
-    </div>
-
-    <h3>Red LED and Resistor</h3>
-
-    <div class="table-wrap">
-        <table>
-            <thead>
                 <tr>
-                    <th>Component</th>
-                    <th>Connection</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                <tr>
-                    <td>GPIO2</td>
-                    <td>One end of 220Ω resistor</td>
-                </tr>
-                <tr>
-                    <td>Other end of resistor</td>
-                    <td>Red LED anode (+)</td>
-                </tr>
-                <tr>
-                    <td>Red LED cathode (−)</td>
+                    <td>Water Sensor GND</td>
                     <td>GND</td>
+                    <td>Common ground</td>
                 </tr>
-            </tbody>
-        </table>
-    </div>
 
-    <h3>Configuration Summary</h3>
-
-    <div class="table-wrap">
-        <table>
-            <thead>
                 <tr>
-                    <th>Parameter</th>
-                    <th>Value</th>
+                    <td>Water Sensor SIG / AO</td>
+                    <td>GPIO34</td>
+                    <td>Analog input</td>
                 </tr>
-            </thead>
 
-            <tbody>
-                <tr><td>Analog Sensor</td><td>GPIO34</td></tr>
-                <tr><td>LED Output</td><td>GPIO2</td></tr>
-                <tr><td>Current-Limiting Resistor</td><td>220Ω</td></tr>
-                <tr><td>OLED SDA</td><td>GPIO21</td></tr>
-                <tr><td>OLED SCL</td><td>GPIO22</td></tr>
-                <tr><td>OLED Address</td><td>0x3C (module-dependent)</td></tr>
-                <tr><td>QUIET</td><td>0–30%</td></tr>
-                <tr><td>MODERATE</td><td>31–65%</td></tr>
-                <tr><td>LOUD</td><td>66–100%</td></tr>
-                <tr><td>LED ON</td><td>31% and above</td></tr>
-                <tr><td>HTTP Port</td><td>80</td></tr>
+                <tr>
+                    <td>OLED VCC</td>
+                    <td>3.3V</td>
+                    <td>Power</td>
+                </tr>
+
+                <tr>
+                    <td>OLED GND</td>
+                    <td>GND</td>
+                    <td>Common ground</td>
+                </tr>
+
+                <tr>
+                    <td>OLED SDA</td>
+                    <td>GPIO21</td>
+                    <td>I²C data</td>
+                </tr>
+
+                <tr>
+                    <td>OLED SCL</td>
+                    <td>GPIO22</td>
+                    <td>I²C clock</td>
+                </tr>
+
+                <tr>
+                    <td>Buzzer +</td>
+                    <td>GPIO25</td>
+                    <td>Alert output</td>
+                </tr>
+
+                <tr>
+                    <td>Buzzer −</td>
+                    <td>GND</td>
+                    <td>Common ground</td>
+                </tr>
+
             </tbody>
+
         </table>
+
     </div>
 
     <div class="note">
-        <strong>Hardware Precautions:</strong>
-
-        <p>
-            GPIO34 is an input-only ADC1 pin.
-            It is suitable for analog input
-            while Wi-Fi is active.
-        </p>
-
-        <p>
-            Confirm that the sound sensor
-            supports 3.3V operation and
-            does not output a voltage
-            above 3.3V to GPIO34.
-        </p>
-
-        <p>
-            The 220Ω resistor must be
-            connected in series with the LED.
-            GPIO2 is also a boot-strapping pin,
-            so check that the LED circuit
-            does not interfere with startup.
-        </p>
+        Use a 3.3V active buzzer rated for direct GPIO drive.
+        A higher-current buzzer requires a suitable driver circuit.
+        Use the OLED constructor matching your display module.
     </div>
 
 </section>
 
-<!-- =========================================
-     CIRCUIT DIAGRAM
-========================================= -->
+<!-- CIRCUIT -->
 <section class="section" id="circuit">
 
     <h2>Circuit Diagram</h2>
 
-    <img
-        src="Wi-Fi Sound Level Indicator Circuit.png"
-        alt="Wi-Fi Sound Level Indicator Circuit Diagram"
-        class="circuit-img"
-    >
+    <img class="circuit-img"
+         src="Wi-Fi Water-Level Alert Circuit.png"
+         alt="Wi-Fi Water-Level Alert circuit diagram">
 
 </section>
 
-<!-- =========================================
-     WORKING PRINCIPLE
-========================================= -->
+<!-- WORKING -->
 <section class="section" id="working">
 
     <h2>Working Principle</h2>
 
     <div class="flow">
 
-        <div class="flow-step">
-            Sound Reaches Microphone Sensor
-        </div>
+        <div class="flow-step">Read Analog Water-Level Sensor</div>
 
         <div class="flow-arrow">↓</div>
 
-        <div class="flow-step">
-            Sensor Produces Analog Output
-        </div>
+        <div class="flow-step">Convert ADC Reading to 0–100%</div>
 
         <div class="flow-arrow">↓</div>
 
-        <div class="flow-step">
-            GPIO34 Reads ADC Signal
-        </div>
+        <div class="flow-step">Classify LOW / MEDIUM / HIGH</div>
 
         <div class="flow-arrow">↓</div>
 
-        <div class="flow-step">
-            ESP32 Averages Ten ADC Readings
-        </div>
+        <div class="flow-step">Update OLED and Buzzer</div>
 
         <div class="flow-arrow">↓</div>
 
-        <div class="flow-step">
-            Map ADC Reading to Relative Percentage
-        </div>
-
-        <div class="flow-arrow">↓</div>
-
-        <div class="flow-step">
-            Classify QUIET, MODERATE or LOUD
-        </div>
-
-        <div class="flow-arrow">↓</div>
-
-        <div class="flow-step">
-            Update SSD1306 OLED
-        </div>
-
-        <div class="flow-arrow">↓</div>
-
-        <div class="flow-step">
-            Set LED State According to Threshold
-        </div>
-
-        <div class="flow-arrow">↓</div>
-
-        <div class="flow-step">
-            Update Local Wi-Fi Dashboard
-        </div>
+        <div class="flow-step">Update Wi-Fi Dashboard</div>
 
     </div>
 
-    <h3>Analog Sensor Input</h3>
-
     <p>
-        The microphone module generates
-        an analog voltage. The ESP32
-        reads this voltage on GPIO34.
+        The analog water level sensor provides an output voltage
+        depending on the amount of water contacting its sensing traces.
+        The ESP32 reads this voltage through GPIO34 and converts
+        the ADC value into a relative water level percentage.
     </p>
 
-    <h3>ADC Sampling</h3>
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Water Level</th>
+                    <th>Status</th>
+                    <th>Buzzer</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr>
+                    <td>0–29%</td>
+                    <td>LOW</td>
+                    <td>OFF</td>
+                </tr>
+
+                <tr>
+                    <td>30–69%</td>
+                    <td>MEDIUM</td>
+                    <td>OFF</td>
+                </tr>
+
+                <tr>
+                    <td>70–100%</td>
+                    <td>HIGH</td>
+                    <td>ON</td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
 
     <p>
-        Ten successive ADC samples are
-        averaged to produce one reading.
-        The average is mapped to
-        a relative 0–100% scale.
-    </p>
-
-    <h3>Threshold Classification</h3>
-
-    <p>
-        The software divides the mapped
-        reading into QUIET, MODERATE
-        and LOUD categories.
-    </p>
-
-    <h3>LED Output</h3>
-
-    <p>
-        GPIO2 remains LOW for QUIET.
-        When the calculated value
-        reaches 31% or higher,
-        GPIO2 becomes HIGH.
-    </p>
-
-    <h3>OLED Display</h3>
-
-    <p>
-        The OLED displays the sensor
-        percentage and classification
-        through I²C communication.
-    </p>
-
-    <h3>Wi-Fi Dashboard</h3>
-
-    <p>
-        The ESP32 sends the current
-        ADC reading and classification
-        to a browser through the
-        /data endpoint.
+        The ESP32 updates the OLED and buzzer according to the
+        measured percentage. The Wi-Fi dashboard displays the
+        current water level, sensor value and alert status.
+        The displayed percentage represents a relative sensor
+        reading, not actual tank volume.
     </p>
 
 </section>
 
-<!-- =========================================
-     PROCEDURE
-========================================= -->
+<!-- PROCEDURE -->
 <section class="section" id="procedure">
 
     <h2>Procedure</h2>
 
     <ol>
-        <li>Arrange the ESP32 development board, sound sensor, OLED, red LED, 220Ω resistor, breadboard and jumper wires.</li>
-        <li>Connect the analog sound sensor VCC to 3V3.</li>
-        <li>Connect the sound sensor GND to GND.</li>
-        <li>Connect the analog sensor output to GPIO34.</li>
-        <li>Connect OLED VCC to 3V3.</li>
-        <li>Connect OLED GND to GND.</li>
-        <li>Connect OLED SDA to GPIO21.</li>
-        <li>Connect OLED SCL to GPIO22.</li>
-        <li>Connect GPIO2 to the red LED anode through a 220Ω resistor.</li>
-        <li>Connect the LED cathode to GND.</li>
-        <li>Verify all connections.</li>
-        <li>Open Arduino IDE.</li>
-        <li>Install the ESP32 board support package.</li>
-        <li>Install the U8g2 library.</li>
-        <li>Select the appropriate ESP32 board configuration.</li>
-        <li>Create a new sketch named WiFi_Sound_Level_Indicator.ino.</li>
-        <li>Copy the entire program from Explore the Code.</li>
-        <li>Replace the Wi-Fi SSID and password placeholders.</li>
-        <li>Verify and upload the sketch.</li>
-        <li>Open Serial Monitor at 115200 baud.</li>
-        <li>Note the IP address displayed after network connection.</li>
-        <li>Open that IP address in a browser on the same network.</li>
-        <li>Observe the OLED and Wi-Fi dashboard values.</li>
-        <li>Change the sound conditions around the microphone sensor.</li>
-        <li>Observe the sensor readings and classification.</li>
-        <li>Verify whether the LED responds at the configured threshold.</li>
-        <li>Adjust or recalibrate the sensing method if the ADC average does not respond meaningfully to changes in sound intensity.</li>
+
+        <li>
+            Connect the water level sensor, OLED and buzzer
+            according to the circuit connection table.
+        </li>
+
+        <li>
+            Open Arduino IDE and install the ESP32 board package.
+        </li>
+
+        <li>
+            Install the U8g2 library using Arduino IDE Library Manager.
+        </li>
+
+        <li>
+            Create a new sketch named
+            <code>WiFi_Water_Level_Alert.ino</code>.
+        </li>
+
+        <li>
+            Copy the complete Arduino code provided below.
+        </li>
+
+        <li>
+            Replace the Wi-Fi name and password placeholders
+            with your 2.4 GHz Wi-Fi credentials.
+        </li>
+
+        <li>
+            Select ESP32 Dev Module and the correct COM port.
+        </li>
+
+        <li>
+            Verify and upload the program to the ESP32.
+        </li>
+
+        <li>
+            Open the Serial Monitor at 115200 baud and note
+            the IP address displayed.
+        </li>
+
+        <li>
+            Connect your smartphone or computer to the same
+            Wi-Fi network and open the ESP32 IP address in a browser.
+        </li>
+
+        <li>
+            Gradually vary the water contact with the sensor's
+            sensing traces. Keep the electronic components dry.
+            Calibrate ADC_DRY and ADC_WET if required.
+            ADC_WET must be greater than ADC_DRY.
+        </li>
+
+        <li>
+            Observe the water level percentage on the OLED
+            display and Wi-Fi dashboard.
+        </li>
+
+        <li>
+            Verify that the buzzer activates at 70% or above
+            and switches OFF below 70%.
+        </li>
+
     </ol>
 
 </section>
 
-<!-- =========================================
-     EXPLORE THE CODE
-========================================= -->
+<!-- CODE -->
 <section class="section" id="code">
 
-    <p class="eyebrow">
-        ESP32 Experiment · Code Review
-    </p>
+    <p class="eyebrow">ESP32 Experiment · Code Review</p>
 
-    <h2 class="lesson-title">
-        Explore the Code
-    </h2>
+    <h2 class="lesson-title">Explore the Code</h2>
 
     <p class="intro">
-        Click any explanation tab to highlight
-        its complete matching source-code
-        section. The Copy Code button
-        copies the entire Arduino sketch.
+        Click an explanation tab to highlight its matching Arduino
+        source block. Copy Code copies the complete
+        <code>WiFi_Water_Level_Alert.ino</code> program.
     </p>
 
     <div class="code-layout">
@@ -1365,21 +607,21 @@ footer strong {
             <div class="code-top">
 
                 <span class="filename">
-                    WiFi_Sound_Level_Indicator.ino
+                    WiFi_Water_Level_Alert.ino
                 </span>
 
-                <button
-                    type="button"
-                    class="copy-button"
-                    onclick="copyCode()"
-                >
+                <button type="button"
+                        class="copy-button"
+                        onclick="copyCode()">
                     Copy Code
                 </button>
 
             </div>
 
             <div class="code-body" id="code-body">
+
                 <code id="code-lines"></code>
+
             </div>
 
         </article>
@@ -1389,97 +631,29 @@ footer strong {
             <h2>Understand it step by step</h2>
 
             <p>
-                Select a topic to highlight
-                its complete corresponding
-                source-code section.
+                Select a tab to highlight the corresponding source section.
             </p>
 
             <div class="steps" id="steps-list"></div>
 
-            <div
-                class="explanation"
-                id="explanation"
-                aria-live="polite"
-            ></div>
+            <div class="explanation"
+                 id="explanation"
+                 aria-live="polite">
+            </div>
 
             <details>
-                <summary>Explore More: Analog Microphone</summary>
 
-                <p>
-                    The microphone module
-                    converts sound vibrations
-                    into an electrical signal.
-                    Different modules may have
-                    different output circuits.
-                </p>
-            </details>
-
-            <details>
-                <summary>Explore More: ADC</summary>
-
-                <p>
-                    The ESP32 ADC converts
-                    analog voltage into
-                    a digital reading.
-                    GPIO34 belongs to ADC1.
-                </p>
-            </details>
-
-            <details>
-                <summary>Explore More: Thresholds</summary>
-
-                <p>
-                    The original demonstration
-                    uses 31% and 66% as
-                    classification boundaries.
-                    The LED is ON from 31%.
-                </p>
-            </details>
-
-            <details>
-                <summary>Explore More: Sound Measurement</summary>
-
-                <p>
-                    Averaging raw microphone
-                    samples does not necessarily
-                    measure loudness. More useful
-                    methods may calculate signal
-                    amplitude, peak-to-peak
-                    variation or RMS, with
-                    appropriate calibration.
-                </p>
-            </details>
-
-            <details>
-                <summary>Explore More: Web Dashboard</summary>
-
-                <p>
-                    The ESP32 hosts a web page
-                    and a JSON data endpoint.
-                    The browser updates the
-                    displayed measurements
-                    approximately once per second.
-                </p>
-            </details>
-
-            <details>
                 <summary>Check Your Understanding</summary>
 
-                <ol>
-                    <li>Which GPIO reads the sound sensor?</li>
-                    <li>Which GPIO controls the LED?</li>
-                    <li>Why is the 220Ω resistor required?</li>
-                    <li>Which GPIO pins connect to the OLED?</li>
-                    <li>At what mapped percentage does the LED turn ON?</li>
-                    <li>Does the displayed percentage represent decibels?</li>
-                </ol>
-
                 <p>
-                    <strong>Answers:</strong>
-                    GPIO34; GPIO2; to limit LED
-                    current; GPIO21 and GPIO22;
-                    31%; no.
+                    Water Level Sensor: GPIO34.
+                    Buzzer: GPIO25.
+                    OLED SDA: GPIO21.
+                    OLED SCL: GPIO22.
+                    High-level threshold: 70%.
+                    Dashboard refresh interval: 3 seconds.
                 </p>
+
             </details>
 
         </article>
@@ -1487,740 +661,721 @@ footer strong {
     </div>
 
     <p class="tip">
-        <strong>Try It:</strong>
-        Observe the ADC value with the
-        microphone in quiet conditions
-        and during different sounds.
-        Compare the changes and determine
-        whether calibration or a waveform
-        amplitude measurement is needed.
+        <strong>Calibration:</strong>
+        Adjust ADC_DRY and ADC_WET according to the actual sensor.
+        The program uses an SH1106 OLED by default. For SSD1306,
+        replace the OLED constructor with the commented alternative.
+        The OLED display and buzzer continue functioning without Wi-Fi.
     </p>
 
 </section>
 
-<!-- =========================================
-     EXPECTED OUTPUT
-========================================= -->
+<!-- OUTPUT -->
 <section class="section" id="output">
 
     <h2>Expected Output</h2>
 
-    <h3>Serial Monitor — Startup</h3>
-
-    <div class="output-box">
-<pre>Starting Wi-Fi Sound Level Indicator...
-
-OLED initialized.
-
-Connecting to Wi-Fi...
-
-Wi-Fi connected.
-
-IP Address: 192.168.x.x
-
-Web server started.
-
-Sound monitoring started.</pre>
-    </div>
-
-    <h3>Serial Monitor — Example Sensor Readings</h3>
-
-    <div class="output-box">
-<pre>ADC: 819 | Relative: 20% | QUIET | LED OFF
-
-ADC: 1843 | Relative: 45% | MODERATE | LED ON
-
-ADC: 3071 | Relative: 75% | LOUD | LED ON</pre>
-    </div>
-
-    <h3>OLED — QUIET</h3>
-
-    <div class="output-box">
-<pre>SOUND LEVEL
-
-20%
-
-QUIET</pre>
-    </div>
-
-    <h3>OLED — MODERATE</h3>
-
-    <div class="output-box">
-<pre>SOUND LEVEL
-
-45%
-
-MODERATE</pre>
-    </div>
-
-    <h3>OLED — LOUD</h3>
-
-    <div class="output-box">
-<pre>SOUND LEVEL
-
-75%
-
-LOUD</pre>
-    </div>
-
-    <h3>Dashboard Functions</h3>
-
     <div class="table-wrap">
+
         <table>
+
             <thead>
                 <tr>
-                    <th>Dashboard Element</th>
-                    <th>Expected Output</th>
+                    <th>Parameter</th>
+                    <th>Example Output</th>
                 </tr>
             </thead>
 
             <tbody>
+
                 <tr>
-                    <td>Relative Sensor Reading</td>
-                    <td>Percentage from 0 to 100%</td>
+                    <td>Raw Sensor Value</td>
+                    <td>1680</td>
                 </tr>
+
                 <tr>
-                    <td>Status</td>
-                    <td>QUIET / MODERATE / LOUD</td>
+                    <td>Relative Water Level</td>
+                    <td>41%</td>
                 </tr>
+
                 <tr>
-                    <td>Progress Bar</td>
-                    <td>Updates according to the mapped value</td>
+                    <td>Water Level Status</td>
+                    <td>MEDIUM</td>
                 </tr>
+
                 <tr>
-                    <td>Raw ADC</td>
-                    <td>Current averaged analog reading</td>
+                    <td>Buzzer</td>
+                    <td>OFF</td>
                 </tr>
+
                 <tr>
-                    <td>LED State</td>
-                    <td>ON / OFF</td>
+                    <td>Wi-Fi Status</td>
+                    <td>CONNECTED</td>
                 </tr>
-                <tr>
-                    <td>Device IP</td>
-                    <td>ESP32 local network address</td>
-                </tr>
+
             </tbody>
+
         </table>
+
     </div>
 
-    <div class="note">
-        These percentages and ADC values
-        are illustrative and are not
-        calibrated sound measurements.
-        The real output depends on the
-        microphone module and signal characteristics.
+    <div class="output-box">
+
+<pre>Connecting to WiFi...
+WiFi Connected!
+IP Address: 192.168.1.107
+Web Server Started
+
+Sensor: 650 | Level: 15% | Status: LOW | Buzzer: OFF
+Sensor: 1680 | Level: 41% | Status: MEDIUM | Buzzer: OFF
+Sensor: 3250 | Level: 79% | Status: HIGH | Buzzer: ON</pre>
+
     </div>
+
+    <p>
+        The IP address and sensor readings shown above are examples.
+        Actual readings depend on the sensor calibration and water level.
+    </p>
 
 </section>
 
-<!-- =========================================
-     DASHBOARD
-========================================= -->
+<!-- DASHBOARD -->
 <section class="section" id="dashboard">
 
     <h2>Dashboard</h2>
 
     <div class="dashboard-image">
 
-        <img
-            src="Wi-Fi Sound Level Indicator Dashboard.png"
-            alt="Wi-Fi Sound Level Indicator Dashboard"
-        >
+        <img src="Wi-Fi Water-Level Alert Dashboard.png"
+             alt="Wi-Fi Water-Level Alert Dashboard">
 
     </div>
 
+    <p>
+        The dashboard reference shows real-time water level monitoring
+        with a circular percentage gauge, water tank visualization,
+        sensor value, buzzer status, Wi-Fi connection status and
+        ESP32 IP address. The implemented dashboard provides these
+        features using a simplified design and automatically refreshes
+        every three seconds.
+    </p>
+
 </section>
 
-<!-- =========================================
-     RESULT
-========================================= -->
+<!-- RESULT -->
 <section class="section" id="result">
 
     <h2>Result</h2>
 
     <p>
-        The Wi-Fi Sound Level Indicator
-        demonstrates analog microphone
-        interfacing, relative ADC reading,
-        threshold classification, OLED
-        display output, LED control
-        and wireless dashboard monitoring.
-    </p>
-
-    <p>
-        The program classifies the mapped
-        sensor voltage as QUIET,
-        MODERATE or LOUD, and activates
-        the LED when the configured
-        percentage reaches 31% or more.
-    </p>
-
-    <p>
-        The displayed measurement
-        represents an ADC-based
-        demonstration value rather
-        than calibrated sound intensity.
+        The experiment demonstrates relative water level monitoring
+        using an ESP32 DevKitC and analog water level sensor.
+        The OLED displays the water level percentage and status,
+        while the buzzer activates when the high-level threshold
+        is reached. The Wi-Fi dashboard allows wireless monitoring
+        of sensor readings and alert conditions.
     </p>
 
 </section>
 
-<!-- =========================================
-     WHAT YOU LEARN
-========================================= -->
+<!-- LEARN -->
 <section class="section" id="learn">
 
     <h2>What You Learn</h2>
 
     <ul>
-        <li>Interfacing an analog microphone module.</li>
-        <li>Reading analog data using GPIO34.</li>
-        <li>Understanding ADC1 on the ESP32.</li>
-        <li>Using 12-bit analog conversion.</li>
-        <li>Averaging analog sensor readings.</li>
-        <li>Mapping ADC values to relative percentages.</li>
-        <li>Understanding measurement calibration.</li>
-        <li>Creating threshold-based classifications.</li>
-        <li>Controlling an LED through GPIO2.</li>
-        <li>Using a 220Ω LED current-limiting resistor.</li>
-        <li>Interfacing an SSD1306 OLED.</li>
-        <li>Using GPIO21 and GPIO22 for I²C.</li>
-        <li>Connecting the ESP32 to Wi-Fi.</li>
-        <li>Creating an HTTP web server.</li>
-        <li>Building a live browser dashboard.</li>
-        <li>Sending sensor readings as JSON.</li>
-        <li>Understanding limitations of raw microphone ADC averages.</li>
+
+        <li>
+            Interfacing an analog water level sensor with ESP32.
+        </li>
+
+        <li>
+            Reading analog sensor values using the ESP32 ADC.
+        </li>
+
+        <li>
+            Converting analog readings into relative water level percentages.
+        </li>
+
+        <li>
+            Interfacing and programming an I²C OLED display.
+        </li>
+
+        <li>
+            Implementing threshold-based buzzer alerts.
+        </li>
+
+        <li>
+            Creating a local Wi-Fi web server using ESP32.
+        </li>
+
+        <li>
+            Developing a real-time IoT monitoring dashboard.
+        </li>
+
     </ul>
 
 </section>
 
 </main>
 
-<!-- =========================================
-     FOOTER
-========================================= -->
+<!-- FOOTER -->
 <footer>
+
     <strong>SIMUDIY Exploration Kit</strong>
-    <div>Wi-Fi Sound Level Indicator</div>
+
+    <div>Wi-Fi Water-Level Alert</div>
+
 </footer>
 
-<!-- =========================================
-     COMPLETE ESP32 ARDUINO PROGRAM
-     8 INTERACTIVE CODE SECTIONS
-========================================= -->
-<textarea id="esp32-program" hidden>
-// [01] LOAD LIBRARIES
+<!-- COMPLETE ARDUINO PROGRAM -->
+<textarea id="python-program" hidden>
+#include &lt;WiFi.h&gt;
+#include &lt;WebServer.h&gt;
+#include &lt;Wire.h&gt;
+#include &lt;U8g2lib.h&gt;
 
-#include <WiFi.h>
-#include <WebServer.h>
-#include <Wire.h>
-#include <U8g2lib.h>
+const int WATER_PIN = 34;
+const int BUZZER_PIN = 25;
 
-// [END 01]
+const int ADC_DRY = 0;
+const int ADC_WET = 4095;
 
+const unsigned long SAMPLE_INTERVAL = 1000;
 
-// [02] CONFIGURE WIFI AND HARDWARE
+const char* WIFI_SSID = "YOUR_WIFI_NAME";
+const char* WIFI_PASSWORD = "YOUR_WIFI_PASSWORD";
 
-const char* WIFI_SSID =
-    "YOUR_WIFI_NAME";
+U8G2_SH1106_128X64_NONAME_F_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE);
 
-const char* WIFI_PASSWORD =
-    "YOUR_WIFI_PASSWORD";
-
-#define SENSOR_PIN 34
-#define LED_PIN 2
-
-#define OLED_SDA 21
-#define OLED_SCL 22
+// For SSD1306, replace the above line with:
+// U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE);
 
 WebServer server(80);
 
-U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(
-    U8G2_R0,
-    U8X8_PIN_NONE
-);
-
 int rawValue = 0;
-int percent = 0;
+int waterLevel = 0;
 
-String statusText = "QUIET";
-bool ledActive = false;
+const char* levelStatus = "LOW";
 
-unsigned long lastUpdate = 0;
+bool buzzerOn = false;
 
-const unsigned long UPDATE_INTERVAL =
-    200UL;
+unsigned long lastSample = 0;
 
-// These ranges follow the original
-// ADC percentage demonstration.
+// Read water sensor and classify level
+void readWaterLevel() {
 
-const int QUIET_LIMIT = 31;
-const int MODERATE_LIMIT = 66;
+    rawValue = analogRead(WATER_PIN);
 
-// [END 02]
-
-
-// [03] READ SOUND SENSOR AND CONTROL LED
-
-void updateSensor() {
-
-    long total = 0;
-
-    for (int i = 0; i < 10; i++) {
-
-        total += analogRead(
-            SENSOR_PIN
-        );
-
-        delay(2);
-    }
-
-    rawValue = total / 10;
-
-    percent = constrain(
-        map(
-            rawValue,
-            0,
-            4095,
-            0,
-            100
-        ),
-        0,
-        100
+    waterLevel = constrain(
+        map(rawValue, ADC_DRY, ADC_WET, 0, 100),
+        0, 100
     );
 
-    if (percent < QUIET_LIMIT) {
+    if (waterLevel &gt;= 70) {
 
-        statusText = "QUIET";
+        levelStatus = "HIGH";
+        buzzerOn = true;
 
-    } else if (
-        percent < MODERATE_LIMIT
-    ) {
+    } else if (waterLevel &gt;= 30) {
 
-        statusText = "MODERATE";
+        levelStatus = "MEDIUM";
+        buzzerOn = false;
 
     } else {
 
-        statusText = "LOUD";
+        levelStatus = "LOW";
+        buzzerOn = false;
+
     }
 
-    ledActive =
-        percent >= QUIET_LIMIT;
-
     digitalWrite(
-        LED_PIN,
-        ledActive ? HIGH : LOW
+        BUZZER_PIN,
+        buzzerOn ? HIGH : LOW
     );
 
-    Serial.print("ADC: ");
-    Serial.print(rawValue);
-
-    Serial.print(" | Relative: ");
-    Serial.print(percent);
-
-    Serial.print("% | ");
-    Serial.print(statusText);
-
-    Serial.print(" | LED ");
-    Serial.println(
-        ledActive ? "ON" : "OFF"
+    Serial.printf(
+        "Sensor: %d | Level: %d%% | Status: %s | Buzzer: %s\n",
+        rawValue,
+        waterLevel,
+        levelStatus,
+        buzzerOn ? "ON" : "OFF"
     );
+
 }
 
-// [END 03]
-
-
-// [04] UPDATE OLED DISPLAY
-
+// Update OLED display
 void updateOLED() {
 
     oled.clearBuffer();
 
-    oled.setFont(
-        u8g2_font_6x10_tr
-    );
+    oled.setFont(u8g2_font_6x10_tf);
+    oled.drawStr(0, 10, "WATER LEVEL");
 
-    oled.drawStr(
-        0,
-        12,
-        "SOUND LEVEL"
-    );
+    oled.setFont(u8g2_font_logisoso24_tf);
 
-    oled.setFont(
-        u8g2_font_logisoso24_tr
-    );
+    oled.setCursor(12, 38);
 
-    String value =
-        String(percent) + "%";
+    oled.print(waterLevel);
+    oled.print("%");
 
-    oled.drawStr(
-        0,
-        44,
-        value.c_str()
-    );
+    oled.setFont(u8g2_font_6x10_tf);
 
-    oled.setFont(
-        u8g2_font_6x10_tr
-    );
+    oled.setCursor(0, 51);
 
-    oled.drawStr(
-        0,
-        60,
-        statusText.c_str()
+    oled.print("Status: ");
+    oled.print(levelStatus);
+
+    oled.setCursor(0, 63);
+
+    oled.print(
+        buzzerOn ? "ALERT! BUZZER ON" : "Buzzer: OFF"
     );
 
     oled.sendBuffer();
+
 }
 
-// [END 04]
+// Local Wi-Fi dashboard
+const char DASHBOARD[] PROGMEM = R"rawliteral(
+&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
 
+&lt;head&gt;
 
-// [05] CREATE WIFI WEB DASHBOARD
+&lt;meta charset="UTF-8"&gt;
 
-const char dashboardHTML[] PROGMEM = R"rawliteral(
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
->
-<title>Wi-Fi Sound Level Indicator</title>
+&lt;meta name="viewport" content="width=device-width,initial-scale=1"&gt;
 
-<style>
-* {
-    box-sizing: border-box;
+&lt;title&gt;Wi-Fi Water-Level Alert&lt;/title&gt;
+
+&lt;style&gt;
+
+*{
+    box-sizing:border-box;
 }
 
-body {
-    margin: 0;
-    padding: 20px;
-    background: #0c172b;
-    color: white;
-    font-family: Arial, Helvetica, sans-serif;
+body{
+    margin:0;
+    padding:22px;
+    background:#062541;
+    color:#fff;
+    font:16px Arial,sans-serif;
 }
 
-.container {
-    max-width: 760px;
-    margin: auto;
+main{
+    max-width:560px;
+    margin:auto;
 }
 
-.header {
-    text-align: center;
-    margin-bottom: 25px;
+header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
 }
 
-.header h1 {
-    margin: 0 0 10px;
-    color: #bfdbfe;
-    font-size: 28px;
+h1{
+    font-size:26px;
+    margin:0;
 }
 
-.header p {
-    margin: 0;
-    color: #94a3b8;
+h1 span{
+    color:#22d3ee;
 }
 
-.card {
-    padding: 25px;
-    margin-bottom: 18px;
-    background: #17263d;
-    border: 1px solid #334155;
-    border-radius: 16px;
-    text-align: center;
+header p{
+    color:#b6d9ef;
+    margin:5px 0 18px;
 }
 
-.percentage {
-    font-size: 65px;
-    color: #93c5fd;
-    font-weight: bold;
+#connection{
+    color:#4ade80;
+    font-size:12px;
+    font-weight:bold;
 }
 
-.level {
-    margin: 15px 0;
-    font-size: 24px;
-    font-weight: bold;
+.panel{
+    padding:18px;
+    background:#083654;
+    border:1px solid #0e7490;
+    border-radius:20px;
 }
 
-.quiet {
-    color: #4ade80;
+.visual{
+    display:flex;
+    align-items:center;
+    justify-content:space-around;
+    gap:15px;
+    padding:12px 0;
 }
 
-.moderate {
-    color: #facc15;
+.gauge{
+    --level:0%;
+    --accent:#fbbf24;
+    width:220px;
+    aspect-ratio:1;
+    border-radius:50%;
+    background:conic-gradient(
+        var(--accent) var(--level),
+        #42617c 0
+    );
+    display:grid;
+    place-items:center;
 }
 
-.loud {
-    color: #f87171;
+.gauge-center{
+    width:84%;
+    height:84%;
+    background:#062541;
+    border-radius:50%;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
 }
 
-.meter {
-    width: 100%;
-    height: 25px;
-    background: #0b1325;
-    border-radius: 20px;
-    overflow: hidden;
+.gauge-center strong{
+    font-size:54px;
 }
 
-.meter-bar {
-    width: 0%;
-    height: 100%;
-    background: #2563eb;
-    transition: width .3s;
+.gauge-center small{
+    color:#b6d9ef;
 }
 
-.info {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    padding: 14px 0;
-    border-bottom: 1px solid #334155;
-    text-align: left;
+.tank{
+    height:200px;
+    width:108px;
+    border:5px solid #7699b0;
+    border-radius:22px;
+    overflow:hidden;
+    position:relative;
+    background:#092b49;
 }
 
-.info span {
-    color: #94a3b8;
+.water{
+    position:absolute;
+    bottom:0;
+    width:100%;
+    height:0;
+    background:linear-gradient(#22d3ee,#0284c7);
+    transition:height .4s;
 }
 
-.info strong {
-    text-align: right;
-    overflow-wrap: anywhere;
+.scale{
+    height:195px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    color:#b6d9ef;
+    font-size:12px;
 }
 
-.note {
-    color: #94a3b8;
-    font-size: 13px;
-    margin-top: 15px;
+.tank-wrap{
+    display:flex;
+    align-items:center;
+    gap:6px;
 }
 
-@media(max-width:500px) {
-
-    body {
-        padding: 12px;
-    }
-
-    .card {
-        padding: 17px;
-    }
-
-    .header h1 {
-        font-size: 23px;
-    }
-
-    .percentage {
-        font-size: 50px;
-    }
+#status{
+    text-align:center;
+    padding:17px;
+    border-radius:14px;
+    margin:14px 0;
+    font-size:24px;
+    font-weight:bold;
+    background:#64748b;
 }
-</style>
-</head>
 
-<body>
+.cards{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+}
 
-<div class="container">
+.card{
+    background:#0b4567;
+    border:1px solid #17678b;
+    border-radius:12px;
+    padding:17px;
+    overflow-wrap:anywhere;
+}
 
-    <div class="header">
+.card small{
+    display:block;
+    color:#b6d9ef;
+    margin-bottom:7px;
+}
 
-        <h1>
-            Wi-Fi Sound Level Indicator
-        </h1>
+.card strong{
+    font-size:20px;
+}
 
-        <p>
-            Relative Analog Sound Sensor Monitoring
-        </p>
+footer{
+    text-align:center;
+    color:#b6d9ef;
+    font-size:13px;
+    margin-top:20px;
+    line-height:1.9;
+}
 
-    </div>
+@media(max-width:420px){
 
-    <div class="card">
+    body{padding:12px}
 
-        <h2>Relative Sensor Reading</h2>
+    .panel{padding:12px}
 
-        <div
-            class="percentage"
-            id="percentage"
-        >
-            --%
-        </div>
+    .gauge{width:155px}
 
-        <div
-            class="level"
-            id="level"
-        >
-            Connecting...
-        </div>
+    .gauge-center strong{font-size:38px}
 
-        <div class="meter">
+    .tank{width:75px;height:150px}
 
-            <div
-                class="meter-bar"
-                id="bar"
-            ></div>
+    .scale{height:145px}
 
-        </div>
+    .card{padding:12px}
 
-        <p class="note">
-            ADC-based relative indication;
-            not a calibrated dB measurement.
-        </p>
+    .card strong{font-size:16px}
 
-    </div>
+    h1{font-size:21px}
 
-    <div class="card">
+}
 
-        <h2>System Information</h2>
+&lt;/style&gt;
 
-        <div class="info">
-            <span>Connection</span>
-            <strong id="connection">Checking</strong>
-        </div>
+&lt;/head&gt;
 
-        <div class="info">
-            <span>ADC Value</span>
-            <strong id="raw">--</strong>
-        </div>
+&lt;body&gt;
 
-        <div class="info">
-            <span>Classification</span>
-            <strong id="status">--</strong>
-        </div>
+&lt;main&gt;
 
-        <div class="info">
-            <span>Red LED</span>
-            <strong id="led">OFF</strong>
-        </div>
+    &lt;header&gt;
 
-        <div class="info">
-            <span>Device IP</span>
-            <strong id="ip">Loading</strong>
-        </div>
+        &lt;div&gt;
 
-    </div>
+            &lt;h1&gt;Water Level &lt;span&gt;Monitor&lt;/span&gt;&lt;/h1&gt;
 
-</div>
+            &lt;p&gt;ESP32 Wi-Fi Water-Level Alert&lt;/p&gt;
 
-<script>
-async function refreshData() {
+        &lt;/div&gt;
+
+        &lt;span id="connection"&gt;CONNECTING&lt;/span&gt;
+
+    &lt;/header&gt;
+
+    &lt;div class="panel"&gt;
+
+        &lt;div class="visual"&gt;
+
+            &lt;div class="gauge" id="gauge"&gt;
+
+                &lt;div class="gauge-center"&gt;
+
+                    &lt;strong id="level"&gt;--%&lt;/strong&gt;
+
+                    &lt;small&gt;WATER LEVEL&lt;/small&gt;
+
+                &lt;/div&gt;
+
+            &lt;/div&gt;
+
+            &lt;div class="tank-wrap"&gt;
+
+                &lt;div class="tank"&gt;
+
+                    &lt;div class="water" id="water"&gt;&lt;/div&gt;
+
+                &lt;/div&gt;
+
+                &lt;div class="scale"&gt;
+
+                    &lt;span&gt;100%&lt;/span&gt;
+
+                    &lt;span&gt;75%&lt;/span&gt;
+
+                    &lt;span&gt;50%&lt;/span&gt;
+
+                    &lt;span&gt;25%&lt;/span&gt;
+
+                    &lt;span&gt;0%&lt;/span&gt;
+
+                &lt;/div&gt;
+
+            &lt;/div&gt;
+
+        &lt;/div&gt;
+
+        &lt;div id="status"&gt;WAITING FOR DATA&lt;/div&gt;
+
+        &lt;div class="cards"&gt;
+
+            &lt;div class="card"&gt;
+
+                &lt;small&gt;SENSOR VALUE&lt;/small&gt;
+
+                &lt;strong id="sensor"&gt;--&lt;/strong&gt;
+
+            &lt;/div&gt;
+
+            &lt;div class="card"&gt;
+
+                &lt;small&gt;BUZZER&lt;/small&gt;
+
+                &lt;strong id="buzzer"&gt;--&lt;/strong&gt;
+
+            &lt;/div&gt;
+
+            &lt;div class="card"&gt;
+
+                &lt;small&gt;Wi-Fi STATUS&lt;/small&gt;
+
+                &lt;strong id="wifi"&gt;--&lt;/strong&gt;
+
+            &lt;/div&gt;
+
+            &lt;div class="card"&gt;
+
+                &lt;small&gt;ESP32 IP&lt;/small&gt;
+
+                &lt;strong id="ip"&gt;--&lt;/strong&gt;
+
+            &lt;/div&gt;
+
+        &lt;/div&gt;
+
+    &lt;/div&gt;
+
+    &lt;footer&gt;
+
+        Last Update: &lt;span id="updated"&gt;--&lt;/span&gt;
+
+        &lt;br&gt;
+
+        Auto refresh every 3 seconds
+
+    &lt;/footer&gt;
+
+&lt;/main&gt;
+
+&lt;script&gt;
+
+const el = id =&gt; document.getElementById(id);
+
+async function refresh() {
 
     try {
 
-        const response = await fetch(
-            "/data",
-            {cache: "no-store"}
-        );
+        const response = await fetch('/data', {
+
+            cache:'no-store',
+
+            signal:AbortSignal.timeout(2500)
+
+        });
 
         if (!response.ok) {
-            throw new Error(
-                "Data unavailable"
-            );
+
+            throw new Error('Unavailable');
+
         }
 
-        const data = await response.json();
+        const d = await response.json();
 
-        document.getElementById(
-            "percentage"
-        ).textContent =
-            data.percent + "%";
+        const color = d.status === 'HIGH'
+            ? '#dc2626'
+            : d.status === 'MEDIUM'
+            ? '#b77908'
+            : '#15803d';
 
-        const level =
-            document.getElementById("level");
+        el('level').textContent = d.level + '%';
 
-        level.textContent =
-            data.status;
+        el('gauge').style.setProperty(
+            '--level',
+            d.level + '%'
+        );
 
-        level.className =
-            "level " +
-            data.status.toLowerCase();
+        el('gauge').style.setProperty(
+            '--accent',
+            color
+        );
 
-        document.getElementById(
-            "bar"
-        ).style.width =
-            data.percent + "%";
+        el('water').style.height = d.level + '%';
 
-        document.getElementById(
-            "raw"
-        ).textContent =
-            data.raw;
+        el('status').textContent =
+            d.status + ' LEVEL' + (d.buzzer ? ' - ALERT!' : '');
 
-        document.getElementById(
-            "status"
-        ).textContent =
-            data.status;
+        el('status').style.background = color;
 
-        document.getElementById(
-            "led"
-        ).textContent =
-            data.led ? "ON" : "OFF";
+        el('sensor').textContent = d.raw;
 
-        document.getElementById(
-            "ip"
-        ).textContent =
-            data.ip;
+        el('buzzer').textContent =
+            d.buzzer ? 'ON' : 'OFF';
 
-        document.getElementById(
-            "connection"
-        ).textContent =
-            "CONNECTED";
+        el('wifi').textContent = 'CONNECTED';
+
+        el('connection').textContent = 'CONNECTED';
+
+        el('connection').style.color = '#4ade80';
+
+        el('ip').textContent = d.ip;
+
+        el('updated').textContent =
+            new Date().toLocaleTimeString();
 
     } catch (error) {
 
-        document.getElementById(
-            "connection"
-        ).textContent =
-            "OFFLINE";
+        el('wifi').textContent = 'DISCONNECTED';
+
+        el('connection').textContent = 'DISCONNECTED';
+
+        el('connection').style.color = '#f87171';
+
+        el('status').textContent =
+            'OFFLINE - LAST READINGS';
+
+        el('status').style.background = '#64748b';
+
+    } finally {
+
+        setTimeout(refresh, 3000);
+
     }
+
 }
 
-refreshData();
+refresh();
 
-setInterval(
-    refreshData,
-    1000
-);
-</script>
+&lt;/script&gt;
 
-</body>
-</html>
+&lt;/body&gt;
+
+&lt;/html&gt;
 )rawliteral";
 
-
+// Web server routes
 void handleRoot() {
 
     server.send_P(
         200,
-        "text/html; charset=utf-8",
-        dashboardHTML
+        "text/html",
+        DASHBOARD
     );
+
 }
-
-// [END 05]
-
-
-// [06] SEND SENSOR DATA AS JSON
 
 void handleData() {
 
-    String json = "{";
+    String json = "{\"raw\":" + String(rawValue);
 
-    json += "\"raw\":";
-    json += String(rawValue);
+    json += ",\"level\":" + String(waterLevel);
 
-    json += ",\"percent\":";
-    json += String(percent);
+    json += ",\"status\":\"" + String(levelStatus) + "\"";
 
-    json += ",\"status\":\"";
-    json += statusText;
-    json += "\"";
+    json += ",\"buzzer\":";
 
-    json += ",\"led\":";
-    json += ledActive
-        ? "true"
-        : "false";
+    json += buzzerOn ? "true" : "false";
 
-    json += ",\"ip\":\"";
-    json += WiFi.localIP().toString();
-    json += "\"";
-
-    json += "}";
+    json += ",\"ip\":\"" + WiFi.localIP().toString() + "\"}";
 
     server.sendHeader(
         "Cache-Control",
@@ -2232,556 +1387,363 @@ void handleData() {
         "application/json",
         json
     );
+
 }
 
-// [END 06]
-
-
-// [07] INITIALIZE ESP32 OLED AND WIFI
-
+// Initialize hardware and Wi-Fi
 void setup() {
 
     Serial.begin(115200);
 
-    delay(500);
+    pinMode(BUZZER_PIN, OUTPUT);
 
-    Serial.println(
-        "Starting Wi-Fi Sound Level Indicator..."
-    );
-
-    pinMode(
-        SENSOR_PIN,
-        INPUT
-    );
-
-    pinMode(
-        LED_PIN,
-        OUTPUT
-    );
-
-    digitalWrite(
-        LED_PIN,
-        LOW
-    );
+    digitalWrite(BUZZER_PIN, LOW);
 
     analogReadResolution(12);
 
-    Wire.begin(
-        OLED_SDA,
-        OLED_SCL
-    );
+    Wire.begin(21, 22);
 
     oled.begin();
 
-    oled.setI2CAddress(
-        0x3C * 2
-    );
+    readWaterLevel();
 
-    Serial.println(
-        "OLED initialized."
-    );
+    updateOLED();
 
     WiFi.mode(WIFI_STA);
+
+    WiFi.setAutoReconnect(true);
 
     WiFi.begin(
         WIFI_SSID,
         WIFI_PASSWORD
     );
 
-    Serial.println(
-        "Connecting to Wi-Fi..."
-    );
+    Serial.println("Connecting to WiFi...");
 
-    unsigned long started = millis();
+    server.on("/", handleRoot);
 
-    while (
-        WiFi.status() != WL_CONNECTED &&
-        millis() - started < 20000UL
-    ) {
-
-        delay(500);
-        Serial.print(".");
-    }
-
-    Serial.println();
-
-    if (
-        WiFi.status() == WL_CONNECTED
-    ) {
-
-        Serial.println(
-            "Wi-Fi connected."
-        );
-
-        Serial.print(
-            "IP Address: "
-        );
-
-        Serial.println(
-            WiFi.localIP()
-        );
-
-    } else {
-
-        Serial.println(
-            "Wi-Fi connection failed."
-        );
-
-        Serial.println(
-            "Local display remains available."
-        );
-    }
-
-    server.on(
-        "/",
-        HTTP_GET,
-        handleRoot
-    );
-
-    server.on(
-        "/data",
-        HTTP_GET,
-        handleData
-    );
+    server.on("/data", handleData);
 
     server.begin();
 
-    Serial.println(
-        "Web server started."
-    );
-
-    Serial.println(
-        "Sound monitoring started."
-    );
 }
 
-// [END 07]
-
-
-// [08] MONITOR SOUND SENSOR CONTINUOUSLY
-
+// Main loop
 void loop() {
 
-    if (
-        WiFi.status() == WL_CONNECTED
-    ) {
+    static bool wasConnected = false;
+
+    bool connected = WiFi.status() == WL_CONNECTED;
+
+    if (connected &amp;&amp; !wasConnected) {
+
+        Serial.println("WiFi Connected!");
+
+        Serial.print("IP Address: ");
+
+        Serial.println(WiFi.localIP());
+
+        Serial.println("Web Server Started");
+
+    }
+
+    wasConnected = connected;
+
+    if (connected) {
 
         server.handleClient();
+
     }
 
-    if (
-        millis() - lastUpdate >=
-        UPDATE_INTERVAL
-    ) {
+    if (millis() - lastSample &gt;= SAMPLE_INTERVAL) {
 
-        lastUpdate = millis();
+        lastSample = millis();
 
-        updateSensor();
+        readWaterLevel();
 
         updateOLED();
+
     }
 
-    delay(2);
 }
-
-// [END 08]
 </textarea>
 
-<!-- =========================================
-     INTERACTIVE CODE EXPLORER JAVASCRIPT
-========================================= -->
+<!-- INTERACTIVE CODE EXPLORER -->
 <script>
 
-/* READ FULL ARDUINO PROGRAM */
-
 const program = document
-    .getElementById("esp32-program")
+    .getElementById("python-program")
     .value
     .trim();
 
 const lines = program.split("\n");
 
-/* EXPLANATION STEPS */
-
 const steps = [
 
     {
         number: "01",
-        label: "LOAD LIBRARIES",
-        title: "Load Libraries",
-        text:
-            "Loads Wi-Fi, HTTP server, " +
-            "I2C and U8g2 OLED support."
+        title: "Libraries and Pins",
+        marker: "#include <WiFi.h>",
+        text: "Loads the required libraries and defines the water level sensor pin, buzzer pin, ADC calibration values, OLED display and Wi-Fi settings."
     },
 
     {
         number: "02",
-        label: "CONFIGURE WIFI AND HARDWARE",
-        title: "Configure Hardware",
-        text:
-            "Defines Wi-Fi credentials, " +
-            "sensor GPIO34, LED GPIO2, " +
-            "OLED GPIO21/22 and thresholds."
+        title: "Read Water Level",
+        marker: "// Read water sensor and classify level",
+        text: "Reads the analog water level sensor, calculates the relative percentage and classifies the water level as LOW, MEDIUM or HIGH. Activates the buzzer when the water level reaches 70% or above."
     },
 
     {
         number: "03",
-        label: "READ SOUND SENSOR AND CONTROL LED",
-        title: "Read Sensor and Control LED",
-        text:
-            "Averages ten analog samples, " +
-            "maps the reading to a percentage, " +
-            "selects a classification and " +
-            "controls the red LED."
+        title: "OLED Display",
+        marker: "// Update OLED display",
+        text: "Displays the current water level percentage, water level status and buzzer condition on the OLED display."
     },
 
     {
         number: "04",
-        label: "UPDATE OLED DISPLAY",
-        title: "Update OLED",
-        text:
-            "Displays the relative sensor " +
-            "percentage and classification " +
-            "on the SSD1306 screen."
+        title: "Web Dashboard",
+        marker: "// Local Wi-Fi dashboard",
+        text: "Creates the responsive web dashboard containing the circular water level gauge, tank visualization, sensor value, buzzer condition, Wi-Fi status and automatic refresh functionality."
     },
 
     {
         number: "05",
-        label: "CREATE WIFI WEB DASHBOARD",
-        title: "Create Web Dashboard",
-        text:
-            "Defines the complete HTML, CSS " +
-            "and JavaScript dashboard " +
-            "for browser monitoring."
+        title: "Web Routes",
+        marker: "// Web server routes",
+        text: "Serves the dashboard HTML page and sends real-time water level readings, sensor values, buzzer status and ESP32 IP address in JSON format."
     },
 
     {
         number: "06",
-        label: "SEND SENSOR DATA AS JSON",
-        title: "Send Sensor Data",
-        text:
-            "Returns ADC reading, mapped " +
-            "percentage, status, LED state " +
-            "and IP address as JSON."
+        title: "Setup",
+        marker: "// Initialize hardware and Wi-Fi",
+        text: "Initializes the sensor, buzzer, OLED display, serial communication, Wi-Fi connection and local web server."
     },
 
     {
         number: "07",
-        label: "INITIALIZE ESP32 OLED AND WIFI",
-        title: "Initialize System",
-        text:
-            "Initializes GPIO, ADC, OLED, " +
-            "Wi-Fi and the HTTP server."
-    },
-
-    {
-        number: "08",
-        label: "MONITOR SOUND SENSOR CONTINUOUSLY",
-        title: "Monitor Continuously",
-        text:
-            "Handles dashboard requests, " +
-            "reads the analog sound sensor " +
-            "and updates the OLED and LED."
+        title: "Main Loop",
+        marker: "// Main loop",
+        text: "Continuously handles incoming browser requests and updates the water level readings, OLED display and buzzer every second."
     }
 
 ];
 
-/* ESCAPE SOURCE CODE FOR DISPLAY */
-
 function escapeHtml(value) {
 
     return value
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
-}
 
-/* DISPLAY SOURCE CODE WITH LINE NUMBERS */
+        .replace(/&/g, "&amp;")
+
+        .replace(/</g, "&lt;")
+
+        .replace(/>/g, "&gt;");
+
+}
 
 function displayCode() {
 
-    const container =
-        document.getElementById(
-            "code-lines"
-        );
+    const container = document.getElementById("code-lines");
 
-    container.innerHTML = lines.map(
-        function(line, index) {
+    container.innerHTML = lines.map(function(line, index) {
 
-            return (
-                '<span class="code-line" id="line-' +
-                (index + 1) +
-                '">' +
+        return (
+
+            '<span class="code-line" id="line-' + (index + 1) + '">' +
 
                 '<span class="line-number">' +
-                (index + 1) +
+
+                    (index + 1) +
+
                 '</span>' +
 
                 '<span>' +
-                escapeHtml(line) +
+
+                    escapeHtml(line) +
+
                 '</span>' +
 
-                '</span>'
-            );
-        }
-    ).join("");
-}
+            '</span>'
 
-/* FIND EXACT SOURCE MARKER */
+        );
+
+    }).join("");
+
+}
 
 function findMarker(marker) {
 
-    return lines.findIndex(
-        function(line) {
+    return lines.findIndex(function(line) {
 
-            return line.trim() === marker;
-        }
-    );
+        return line.trim() === marker;
+
+    });
+
 }
 
-/* FIND EACH COMPLETE CODE RANGE */
+const ranges = steps.map(function(step, index) {
 
-const ranges = steps.map(
-    function(step) {
+    const start = lines.indexOf(step.marker);
 
-        const start = findMarker(
-            "// [" +
-            step.number +
-            "] " +
-            step.label
-        );
+    const next = index + 1 < steps.length
 
-        const end = findMarker(
-            "// [END " +
-            step.number +
-            "]"
-        );
+        ? lines.indexOf(steps[index + 1].marker)
 
-        return {
+        : lines.length;
 
-            start: start,
-            end: end,
+    const end = next - 1;
 
-            valid:
-                start >= 0 &&
-                end >= start
-        };
-    }
-);
+    return {
 
-/* CREATE EXPLANATION BUTTONS */
+        start: start,
+
+        end: end,
+
+        valid: start >= 0 && end >= start
+
+    };
+
+});
 
 function createSteps() {
 
-    const container =
-        document.getElementById(
-            "steps-list"
-        );
+    const container = document.getElementById("steps-list");
 
-    steps.forEach(
-        function(step, index) {
+    steps.forEach(function(step, index) {
 
-            const button =
-                document.createElement(
-                    "button"
-                );
+        const button = document.createElement("button");
 
-            button.type = "button";
-            button.className = "step";
+        button.type = "button";
 
-            const number =
-                document.createElement(
-                    "span"
-                );
+        button.className = "step";
 
-            number.className =
-                "step-number";
+        const number = document.createElement("span");
 
-            number.textContent =
-                step.number;
+        number.className = "step-number";
 
-            const title =
-                document.createElement(
-                    "span"
-                );
+        number.textContent = step.number;
 
-            title.textContent =
-                step.title;
+        const title = document.createElement("span");
 
-            button.append(
-                number,
-                title
-            );
+        title.textContent = step.title;
 
-            button.addEventListener(
-                "click",
-                function() {
+        button.append(number, title);
 
-                    showStep(index);
-                }
-            );
+        button.addEventListener("click", function() {
 
-            container.appendChild(
-                button
-            );
-        }
-    );
+            showStep(index);
+
+        });
+
+        container.appendChild(button);
+
+    });
+
 }
-
-/* HIGHLIGHT COMPLETE MATCHING SECTION */
 
 function showStep(index) {
 
-    document.querySelectorAll(
-        ".step"
-    ).forEach(
-        function(button, i) {
+    document.querySelectorAll(".step").forEach(function(button, i) {
 
-            button.classList.toggle(
-                "active",
-                i === index
-            );
-        }
-    );
+        button.classList.toggle("active", i === index);
 
-    document.querySelectorAll(
-        ".code-line"
-    ).forEach(
-        function(line) {
+    });
 
-            line.classList.remove(
-                "selected"
-            );
-        }
-    );
+    document.querySelectorAll(".code-line").forEach(function(line) {
+
+        line.classList.remove("selected");
+
+    });
 
     const step = steps[index];
 
     const range = ranges[index];
 
-    const explanation =
-        document.getElementById(
-            "explanation"
-        );
+    const explanation = document.getElementById("explanation");
 
     explanation.replaceChildren();
 
-    const heading =
-        document.createElement(
-            "h3"
-        );
+    const heading = document.createElement("h3");
 
-    heading.textContent =
-        (index + 1) +
-        ". " +
-        step.title;
+    heading.textContent = (index + 1) + ". " + step.title;
 
-    const paragraph =
-        document.createElement(
-            "p"
-        );
+    const paragraph = document.createElement("p");
 
-    paragraph.textContent =
-        step.text;
+    paragraph.textContent = step.text;
 
-    explanation.append(
-        heading,
-        paragraph
-    );
+    explanation.append(heading, paragraph);
 
     if (!range.valid) {
 
-        paragraph.textContent =
-            "Matching source-code markers not found.";
+        paragraph.textContent = "Matching code markers not found.";
 
         return;
+
     }
 
-    for (
-        let i = range.start;
-        i <= range.end;
-        i++
-    ) {
+    for (let i = range.start; i <= range.end; i++) {
 
-        const element =
-            document.getElementById(
-                "line-" + (i + 1)
-            );
+        const element = document.getElementById("line-" + (i + 1));
 
         if (element) {
 
-            element.classList.add(
-                "selected"
-            );
+            element.classList.add("selected");
+
         }
+
     }
 
-    const firstLine =
-        document.getElementById(
-            "line-" + (range.start + 1)
-        );
+    const firstLine = document.getElementById("line-" + (range.start + 1));
 
-    const codeBody =
-        document.getElementById(
-            "code-body"
-        );
+    const codeBody = document.getElementById("code-body");
 
     if (firstLine && codeBody) {
 
         const offset =
+
             firstLine.getBoundingClientRect().top -
+
             codeBody.getBoundingClientRect().top;
 
         codeBody.scrollTo({
 
-            top:
-                codeBody.scrollTop +
-                offset -
-                20,
+            top: codeBody.scrollTop + offset - 20,
 
             behavior: "smooth"
-        });
-    }
-}
 
-/* COPY COMPLETE SKETCH */
+        });
+
+    }
+
+}
 
 async function copyCode() {
 
-    const button =
-        document.querySelector(
-            ".code-top .copy-button"
-        );
+    const button = document.querySelector(".copy-button");
 
     function copied() {
 
-        button.textContent =
-            "Copied!";
+        button.textContent = "Copied!";
 
-        setTimeout(
-            function() {
+        setTimeout(function() {
 
-                button.textContent =
-                    "Copy Code";
-            },
-            1500
-        );
+            button.textContent = "Copy Code";
+
+        }, 1500);
+
     }
 
     function fallback() {
 
-        const field =
-            document.createElement(
-                "textarea"
-            );
+        const field = document.createElement("textarea");
 
         field.value = program;
 
-        field.style.position =
-            "fixed";
+        field.style.position = "fixed";
 
-        field.style.opacity =
-            "0";
+        field.style.opacity = "0";
 
         document.body.appendChild(field);
 
@@ -2791,14 +1753,12 @@ async function copyCode() {
 
         try {
 
-            success =
-                document.execCommand(
-                    "copy"
-                );
+            success = document.execCommand("copy");
 
         } catch (error) {
 
             success = false;
+
         }
 
         field.remove();
@@ -2809,39 +1769,38 @@ async function copyCode() {
 
         } else {
 
-            button.textContent =
-                "Copy failed";
+            button.textContent = "Copy failed";
+
         }
+
     }
 
-    if (
-        navigator.clipboard &&
-        window.isSecureContext
-    ) {
+    if (navigator.clipboard && window.isSecureContext) {
 
         try {
 
-            await navigator.clipboard.writeText(
-                program
-            );
+            await navigator.clipboard.writeText(program);
 
             copied();
 
         } catch (error) {
 
             fallback();
+
         }
 
     } else {
 
         fallback();
+
     }
+
 }
 
-/* INITIALIZE CODE EXPLORER */
-
 displayCode();
+
 createSteps();
+
 showStep(0);
 
 </script>
