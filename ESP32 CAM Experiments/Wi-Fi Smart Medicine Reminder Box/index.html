@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Wi-Fi Smart Medicine Reminder Box</title>
+
+<style>
+*{box-sizing:border-box}
+
+html{scroll-behavior:smooth}
+
+body{
+    margin:0;
+    background:#f4f7fb;
+    color:#222;
+    font:16px/1.7 Arial,Helvetica,sans-serif;
+}
+
+/* HEADER */
+.header{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    min-height:230px;
+    padding:25px 0 0;
+    background:#2563eb;
+    color:white;
+    text-align:center;
+}
+
+.header-logo{
+    position:absolute;
+    top:15px;
+    left:20px;
+    width:135px;
+    max-height:75px;
+    height:auto;
+    padding:5px;
+    background:white;
+    border-radius:5px;
+    object-fit:contain;
+}
+
+.header-content{
+    margin:auto 0;
+    padding:35px 165px;
+}
+
+.header h1{
+    margin:0 0 8px;
+    font-size:34px;
+}
+
+.header p{
+    margin:0;
+    font-size:17px;
+}
+
+.header-buttons{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    padding:12px 25px;
+    background:rgba(0,0,0,.12);
+}
+
+.header-left-buttons,
+.header-right-buttons{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.header-nav-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:38px;
+    padding:9px 14px;
+    background:white;
+    color:#1e3a8a;
+    border:1px solid #dbeafe;
+    border-radius:7px;
+    font-size:13px;
+    font-weight:bold;
+    text-decoration:none;
+    white-space:nowrap;
+}
+
+.header-nav-btn:hover{background:#dbeafe}
+
+.home-icon-btn{
+    width:40px;
+    height:38px;
+    padding:8px;
+}
+
+.home-icon-btn svg{
+    width:21px;
+    height:21px;
+    fill:none;
+    stroke:currentColor;
+    stroke-width:2;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+}
+
+/* NAVIGATION */
+nav{
+    position:sticky;
+    top:0;
+    z-index:20;
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:16px;
+    padding:13px 15px;
+    background:white;
+    border-bottom:1px solid #ddd;
+}
+
+nav a{
+    color:#1e3a8a;
+    text-decoration:none;
+    font-size:14px;
+    font-weight:bold;
+}
+
+nav a:hover{color:#2563eb}
+
+/* MAIN CONTENT */
+.container{
+    width:90%;
+    max-width:1050px;
+    margin:35px auto;
+}
+
+.section{
+    margin-bottom:24px;
+    padding:28px;
+    background:white;
+    border:1px solid #ddd;
+    border-radius:10px;
+    box-shadow:0 4px 12px rgba(0,0,0,.06);
+    scroll-margin-top:100px;
+}
+
+.section h2{
+    margin:0 0 18px;
+    padding-bottom:8px;
+    color:#1e3a8a;
+    font-size:25px;
+    border-bottom:2px solid #dbeafe;
+}
+
+.section h3{color:#1e3a8a}
+ul,ol{padding-left:24px}
+li{margin-bottom:8px}
+
+/* THUMBNAIL */
+.project-thumbnail{
+    text-align:center;
+    padding:20px;
+}
+
+.project-thumbnail img{
+    display:block;
+    width:100%;
+    max-width:760px;
+    max-height:420px;
+    height:auto;
+    margin:0 auto;
+    object-fit:contain;
+    border-radius:10px;
+}
+
+/* COMPONENT CARDS */
+.components-grid{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    align-items:stretch;
+    gap:20px;
+    width:100%;
+}
+
+.component-card{
+    flex:0 0 calc((100% - 60px) / 4);
+    width:calc((100% - 60px) / 4);
+    min-width:0;
+    margin:0;
+    padding:20px;
+    background:white;
+    border:1px solid #e2e8f0;
+    border-radius:12px;
+    text-align:center;
+    box-shadow:0 2px 8px rgba(0,0,0,.04);
+}
+
+.component-card img{
+    display:block;
+    width:100%;
+    max-width:180px;
+    height:140px;
+    margin:0 auto 15px;
+    object-fit:contain;
+}
+
+.component-card h4{
+    margin:0 0 8px;
+    color:#1e3a8a;
+    font-size:17px;
+}
+
+.component-card p{
+    margin:0;
+    color:#475569;
+    font-size:14px;
+}
+
+/* TABLES */
+.table-wrap{overflow-x:auto}
+
+table{
+    width:100%;
+    min-width:600px;
+    border-collapse:collapse;
+}
+
+th,td{
+    padding:12px;
+    border:1px solid #ddd;
+    text-align:left;
+}
+
+th{
+    background:#2563eb;
+    color:white;
+}
+
+tr:nth-child(even){background:#f8fafc}
+
+.note{
+    margin-top:15px;
+    padding:14px 16px;
+    background:#eff6ff;
+    border-left:5px solid #2563eb;
+    border-radius:6px;
+}
+
+/* CIRCUIT */
+.circuit-img{
+    display:block;
+    width:100%;
+    max-width:760px;
+    height:auto;
+    margin:20px auto;
+    padding:10px;
+    border:1px solid #e2e8f0;
+    border-radius:10px;
+    object-fit:contain;
+}
+
+/* WORKING */
+.flow{
+    text-align:center;
+    color:#1e3a8a;
+    font-size:18px;
+    font-weight:bold;
+    line-height:2;
+}
+
+/* EXPLORE THE CODE */
+.eyebrow{
+    margin:0 0 4px;
+    color:#2563eb;
+    font-size:13px;
+    font-weight:bold;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+}
+
+.lesson-title{
+    margin:0 0 8px!important;
+    padding:0!important;
+    border:0!important;
+    color:#1e3a8a!important;
+    font-size:32px!important;
+}
+
+.intro{
+    margin:0 0 22px;
+    color:#526875;
+}
+
+.code-layout{
+    display:grid;
+    grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);
+    gap:20px;
+    align-items:start;
+}
+
+.code-panel{
+    min-width:0;
+    overflow:hidden;
+    background:white;
+    border:1px solid #bfdbfe;
+    border-radius:14px;
+    box-shadow:0 4px 14px rgba(37,99,235,.10);
+}
+
+.code-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:12px;
+    padding:15px 20px;
+    background:#2563eb;
+    color:white;
+}
+
+.filename{
+    font:bold 14px Consolas,Monaco,monospace;
+    overflow-wrap:anywhere;
+}
+
+.copy-button{
+    min-height:40px;
+    padding:8px 14px;
+    background:white;
+    color:#2563eb;
+    border:1px solid #bfdbfe;
+    border-radius:8px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.copy-button:hover{background:#eff6ff}
+
+.code-body{
+    height:600px;
+    padding:16px 0;
+    overflow:auto;
+    background:white;
+}
+
+.code-line{
+    display:flex;
+    min-width:max-content;
+    min-height:24px;
+    padding-right:20px;
+    white-space:pre;
+    font:13px/24px Consolas,Monaco,monospace;
+    color:#1e293b;
+    border-bottom:1px solid #f1f5f9;
+}
+
+.code-line.selected{
+    background:#dbeafe;
+    box-shadow:inset 4px 0 #2563eb;
+}
+
+.line-number{
+    min-width:52px;
+    padding-right:15px;
+    color:#64748b;
+    text-align:right;
+    user-select:none;
+}
+
+.guide{
+    min-width:0;
+    padding:22px;
+    background:white;
+    border:1px solid #dce6e9;
+    border-radius:14px;
+}
+
+.guide h2{
+    margin:0 0 8px;
+    padding:0;
+    border:0;
+    font-size:21px;
+}
+
+.guide>p{color:#526875}
+
+.steps{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+    margin:16px 0;
+}
+
+.step{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    min-height:65px;
+    padding:10px;
+    background:white;
+    color:#1e3a8a;
+    border:1px solid #dce6e9;
+    border-radius:9px;
+    font-size:13px;
+    font-weight:bold;
+    text-align:left;
+    cursor:pointer;
+}
+
+.step:hover{border-color:#60a5fa}
+
+.step.active{
+    background:#eff6ff;
+    border-color:#60a5fa;
+}
+
+.step-number{
+    color:#2563eb;
+    font-size:12px;
+    flex-shrink:0;
+}
+
+.explanation{
+    min-height:130px;
+    padding:16px;
+    background:#eff6ff;
+    border-radius:9px;
+}
+
+.explanation h3{
+    margin:0 0 7px;
+    color:#1e3a8a;
+    font-size:17px;
+}
+
+.explanation p{
+    margin:0;
+    color:#526875;
+}
+
+.guide details{
+    margin-top:15px;
+    border-top:1px solid #dce6e9;
+}
+
+.guide summary{
+    padding:13px 0;
+    color:#2563eb;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.tip{
+    margin-top:20px;
+    padding:14px 17px;
+    background:#eff6ff;
+    border-radius:9px;
+}
+
+/* OUTPUT */
+.output-box{
+    margin:15px 0;
+    padding:16px;
+    background:#f8fafc;
+    border:1px solid #dbeafe;
+    border-radius:9px;
+}
+
+.output-box pre{
+    margin:0;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+    font:14px/1.8 Consolas,Monaco,monospace;
+}
+
+/* DASHBOARD */
+.dashboard-image{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    width:100%;
+    padding:20px;
+}
+
+.dashboard-image img{
+    display:block;
+    width:100%;
+    max-width:550px;
+    height:auto;
+    margin:0 auto;
+    object-fit:contain;
+    border-radius:10px;
+}
+
+/* FOOTER */
+footer{
+    text-align:center;
+    padding:25px 20px;
+    background:#0f172a;
+    color:#cbd5e1;
+}
+
+footer strong{color:white}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+    .header-content{padding:65px 20px 35px}
+
+    .component-card{
+        flex-basis:calc((100% - 20px) / 2);
+        width:calc((100% - 20px) / 2);
+    }
+}
+
+@media(max-width:850px){
+    .code-layout{grid-template-columns:1fr}
+    .code-body{height:450px}
+}
+
+@media(max-width:600px){
+    .header{padding:15px 0 0}
+
+    .header-logo{
+        top:12px;
+        left:12px;
+        width:95px;
+        max-height:60px;
+    }
+
+    .header-content{padding:85px 12px 25px}
+    .header h1{font-size:25px}
+    .header p{font-size:15px}
+
+    .header-buttons{
+        padding:10px 8px;
+        gap:8px;
+    }
+
+    .header-left-buttons,
+    .header-right-buttons{gap:5px}
+
+    .header-nav-btn{
+        min-height:36px;
+        padding:8px 7px;
+        font-size:11px;
+    }
+
+    .container{width:92%}
+    .section{padding:20px}
+    .components-grid{gap:10px}
+
+    .component-card{
+        flex-basis:calc((100% - 10px) / 2);
+        width:calc((100% - 10px) / 2);
+        padding:10px;
+    }
+
+    .component-card img{height:100px}
+    nav{gap:11px}
+}
+</style>
+
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header class="header">
+
+    <img src="../../Simusoft logo white background.jpeg"
+         alt="SimuSoft Company Logo"
+         class="header-logo">
+
+    <div class="header-content">
+        <h1>SIMUDIY Exploration Kit</h1>
+        <p>Wi-Fi Smart Medicine Reminder Box</p>
+    </div>
+
+    <div class="header-buttons">
+
+        <div class="header-left-buttons">
+
+            <a href="../index.html" class="header-nav-btn">
+                ← Back
+            </a>
+
+            <a href="../../index.html"
+               class="header-nav-btn home-icon-btn"
+               title="Home"
+               aria-label="Home">
+
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 10.5L12 3l9 7.5"></path>
+                    <path d="M5 9.5V21h14V9.5"></path>
+                    <path d="M9 21v-7h6v7"></path>
+                </svg>
+
+            </a>
+
+        </div>
+
+        <div class="header-right-buttons">
+            <a href="../../Arduino Experiments/index.html"
+               class="header-nav-btn">Arduino</a>
+
+            <a href="../../ESP32 CAM Experiments/index.html"
+               class="header-nav-btn">ESP</a>
+
+            <a href="../../R-Pi Experiments/index.html"
+               class="header-nav-btn">R-Pi</a>
+        </div>
+
+    </div>
+
+</header>
+
+<!-- NAVIGATION -->
+<nav>
+    <a href="../index.html">← ESP32 Experiments</a>
+    <a href="#aim">Aim</a>
+    <a href="#about">About</a>
+    <a href="#components">Components</a>
+    <a href="#connections">Connections</a>
+    <a href="#circuit">Circuit</a>
+    <a href="#working">Working</a>
+    <a href="#procedure">Procedure</a>
+    <a href="#code">Code</a>
+    <a href="#output">Output</a>
+    <a href="#result">Result</a>
+    <a href="#dashboard">Dashboard</a>
+    <a href="#learn">Learn</a>
+</nav>
+
+<main class="container">
+
+<!-- THUMBNAIL -->
+<section class="section project-thumbnail">
+
+    <img src="Wi-Fi Smart Medicine Reminder Box.png"
+         alt="Wi-Fi Smart Medicine Reminder Box">
+
+</section>
+
+<!-- AIM -->
+<section class="section" id="aim">
+
+    <h2>Aim</h2>
+
+    <p>
+        To develop a Wi-Fi-enabled medicine reminder system
+        using an ESP32, OLED display, matrix keypad, buzzer,
+        LEDs and push buttons, with a local web dashboard
+        for monitoring and managing reminders.
+    </p>
+
+</section>
+
+<!-- ABOUT -->
+<section class="section" id="about">
+
+    <h2>About the Experiment</h2>
+
+    <p>
+        The Wi-Fi Smart Medicine Reminder Box uses an ESP32
+        development board to synchronize the current time
+        through NTP and generate medicine reminders.
+        The OLED displays the current time, medicine schedule
+        and reminder status.
+    </p>
+
+    <p>
+        When a reminder becomes active, the buzzer sounds
+        and the red LED turns ON. The Confirm button
+        acknowledges the reminder, while the Snooze button
+        postpones it for 15 minutes.
+    </p>
+
+    <p>
+        The ESP32 also hosts a Wi-Fi dashboard that allows
+        users to view reminder information and operate the
+        Confirm and Snooze controls.
+    </p>
+
+    <div class="note">
+        This experiment is an educational reminder prototype.
+        It does not dispense medicine or verify actual
+        medicine intake and should not be relied upon for
+        medication scheduling.
+    </div>
+
+</section>
+
+<!-- COMPONENTS -->
+<section class="section" id="components">
+
+    <h2>Components Required</h2>
+
+    <div class="components-grid">
+
+        <div class="component-card">
+            <img src="ESP32 Development Board.png"
+                 alt="ESP32 DevKit ×1">
+            <h4>ESP32 Development Board (×1)</h4>
+            <p>Controls the reminder system and Wi-Fi dashboard.</p>
+        </div>
+
+        <div class="component-card">
+            <img src="OLED.png"
+                 alt="SH1106 OLED Display ×1">
+            <h4>1.3-inch SH1106 OLED Display (×1)</h4>
+            <p>Displays time, schedule and reminder status.</p>
+        </div>
+
+        <div class="component-card">
+            <img src="4×4 Keypad.png"
+                 alt="4×4 Matrix Keypad ×1">
+            <h4>4×4 Matrix Keypad (×1)</h4>
+            <p>Used for navigating medicine details and menus.</p>
+        </div>
+
+        <div class="component-card">
+            <img src="Buzzer.png"
+                 alt="Passive Buzzer ×1">
+            <h4>Passive Buzzer (×1)</h4>
+            <p>Produces an audible reminder alert.</p>
+        </div>
+
+        <div class="component-card">
+            <img src="Push Button.png"
+                 alt="Push Button ×2">
+            <h4>Push Button (×2)</h4>
+            <p>Used for Confirm and Snooze operations.</p>
+        </div>
+
+        <div class="component-card">
+            <img src="Red LED.png"
+                 alt="Red LED ×1">
+            <h4>Red LED (×1)</h4>
+            <p>Indicates an active medicine reminder.</p>
+        </div>
+
+        <div class="component-card">
+            <img src="Green LED.png"
+                 alt="Green LED ×1">
+            <h4>Green LED (×1)</h4>
+            <p>Indicates reminder confirmation.</p>
+        </div>
+
+        <div class="component-card">
+            <img src="220 Ohm Resistor.png"
+                 alt="220 Ohm Resistor ×2">
+            <h4>220Ω Resistor (×2)</h4>
+            <p>Limits current flowing through the LEDs.</p>
+        </div>
+
+        <div class="component-card">
+            <img src="Breadboard.png"
+                 alt="Breadboard ×1">
+            <h4>Breadboard (×1)</h4>
+            <p>Used for assembling the circuit.</p>
+        </div>
+
+        <div class="component-card">
+            <img src="Jumper Wires.png"
+                 alt="Jumper Wires">
+            <h4>Jumper Wires</h4>
+            <p>Used for connecting all the components.</p>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- CONNECTIONS -->
+<section class="section" id="connections">
+
+    <h2>Circuit Connections</h2>
+
+    <h3>OLED Display Connections</h3>
+
+    <div class="table-wrap">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>OLED Pin</th>
+                    <th>ESP32 Pin</th>
+                    <th>Function</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr><td>VCC</td><td>3.3V</td><td>Power</td></tr>
+                <tr><td>GND</td><td>GND</td><td>Ground</td></tr>
+                <tr><td>SDA</td><td>GPIO 21</td><td>I2C Data</td></tr>
+                <tr><td>SCL</td><td>GPIO 22</td><td>I2C Clock</td></tr>
+            </tbody>
+        </table>
+
+    </div>
+
+    <h3>4×4 Matrix Keypad Connections</h3>
+
+    <div class="table-wrap">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Keypad Pin</th>
+                    <th>ESP32 Pin</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr><td>R1</td><td>GPIO 13</td></tr>
+                <tr><td>R2</td><td>GPIO 14</td></tr>
+                <tr><td>R3</td><td>GPIO 16</td></tr>
+                <tr><td>R4</td><td>GPIO 17</td></tr>
+                <tr><td>C1</td><td>GPIO 18</td></tr>
+                <tr><td>C2</td><td>GPIO 19</td></tr>
+                <tr><td>C3</td><td>GPIO 25</td></tr>
+                <tr><td>C4</td><td>GPIO 26</td></tr>
+            </tbody>
+        </table>
+
+    </div>
+
+    <h3>Alert and Control Connections</h3>
+
+    <div class="table-wrap">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Component</th>
+                    <th>ESP32 Connection</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <td>Passive Buzzer (+)</td>
+                    <td>GPIO 27</td>
+                </tr>
+                <tr>
+                    <td>Passive Buzzer (−)</td>
+                    <td>GND</td>
+                </tr>
+                <tr>
+                    <td>Confirm Push Button</td>
+                    <td>GPIO 32 and GND</td>
+                </tr>
+                <tr>
+                    <td>Snooze Push Button</td>
+                    <td>GPIO 33 and GND</td>
+                </tr>
+                <tr>
+                    <td>Red LED Anode</td>
+                    <td>GPIO 4 through 220Ω resistor</td>
+                </tr>
+                <tr>
+                    <td>Red LED Cathode</td>
+                    <td>GND</td>
+                </tr>
+                <tr>
+                    <td>Green LED Anode</td>
+                    <td>GPIO 5 through 220Ω resistor</td>
+                </tr>
+                <tr>
+                    <td>Green LED Cathode</td>
+                    <td>GND</td>
+                </tr>
+            </tbody>
+        </table>
+
+    </div>
+
+    <div class="note">
+        The push buttons use the ESP32 internal pull-up
+        resistors. Use a low-current 3.3V-compatible passive
+        buzzer. A higher-current buzzer requires an
+        appropriate driver circuit.
+    </div>
+
+</section>
+
+<!-- CIRCUIT -->
+<section class="section" id="circuit">
+
+    <h2>Circuit Diagram</h2>
+
+    <img class="circuit-img"
+         src="Wi-Fi Smart Medicine Reminder Box Circuit.png"
+         alt="Wi-Fi Smart Medicine Reminder Box Circuit Diagram">
+
+</section>
+
+<!-- WORKING -->
+<section class="section" id="working">
+
+    <h2>Working Principle</h2>
+
+    <div class="flow">
+        Connect ESP32 to Wi-Fi
+        <br>↓<br>
+        Synchronize Time Using NTP
+        <br>↓<br>
+        Generate Medicine Reminders
+        <br>↓<br>
+        Activate Buzzer and Red LED
+        <br>↓<br>
+        Confirm Dose or Snooze Reminder
+        <br>↓<br>
+        Update OLED and Wi-Fi Dashboard
+    </div>
+
+    <h3>Demonstration Reminder Schedule</h3>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Medicine</th>
+                    <th>Test Reminder Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>Medicine 1</td><td>After 3 minutes</td></tr>
+                <tr><td>Medicine 2</td><td>After 6 minutes</td></tr>
+                <tr><td>Medicine 3</td><td>After 9 minutes</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h3>Keypad Functions</h3>
+
+    <div class="table-wrap">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Key</th>
+                    <th>Function</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr><td>1</td><td>View Medicine 1</td></tr>
+                <tr><td>2</td><td>View Medicine 2</td></tr>
+                <tr><td>3</td><td>View Medicine 3</td></tr>
+                <tr><td>A</td><td>View Medicine Schedule</td></tr>
+                <tr><td>D</td><td>Open Menu</td></tr>
+                <tr><td>*</td><td>Return to Home Screen</td></tr>
+                <tr><td>#</td><td>Confirm Active Reminder</td></tr>
+            </tbody>
+        </table>
+
+    </div>
+
+</section>
+
+<!-- PROCEDURE -->
+<section class="section" id="procedure">
+
+    <h2>Procedure</h2>
+
+    <ol>
+        <li>Connect all components according to the circuit connection table.</li>
+
+        <li>Open Arduino IDE and install the ESP32 board package.</li>
+
+        <li>Install the U8g2 and Keypad libraries using Library Manager.</li>
+
+        <li>Select ESP32 Dev Module and the correct COM port.</li>
+
+        <li>Copy the ESP32 program provided below.</li>
+
+        <li>Enter your Wi-Fi network name and password in the program.</li>
+
+        <li>Verify and upload the code to the ESP32.</li>
+
+        <li>Open Serial Monitor at 115200 baud.</li>
+
+        <li>Wait for Wi-Fi connection and NTP time synchronization.</li>
+
+        <li>Note the ESP32 IP address displayed in Serial Monitor.</li>
+
+        <li>Connect your phone or computer to the same Wi-Fi network.</li>
+
+        <li>Enter the IP address in the web browser.</li>
+
+        <li>Observe the reminders after 3, 6 and 9 minutes.</li>
+
+        <li>Test the Confirm and Snooze buttons and dashboard controls.</li>
+    </ol>
+
+</section>
+
+<!-- CODE -->
+<section class="section" id="code">
+
+    <p class="eyebrow">ESP32 Experiment · Code Review</p>
+
+    <h2 class="lesson-title">Explore the Code</h2>
+
+    <p class="intro">
+        Click an explanation tab to highlight the corresponding
+        Arduino code section. Click Copy Code to copy the complete
+        ESP32 program.
+    </p>
+
+    <div class="code-layout">
+
+        <article class="code-panel">
+
+            <div class="code-top">
+
+                <span class="filename">
+                    WiFi_Smart_Medicine_Reminder_Box.ino
+                </span>
+
+                <button type="button"
+                        class="copy-button"
+                        onclick="copyCode()"
+                        disabled>
+                    Copy Code
+                </button>
+
+            </div>
+
+            <div class="code-body" id="code-body">
+                <code id="code-lines">Loading program...</code>
+            </div>
+
+        </article>
+
+        <article class="guide">
+
+            <h2>Understand it step by step</h2>
+
+            <p>
+                Select a tab to highlight the corresponding
+                source section.
+            </p>
+
+            <div class="steps" id="steps-list"></div>
+
+            <div class="explanation"
+                 id="explanation"
+                 aria-live="polite">
+            </div>
+
+            <details>
+                <summary>Check Your Understanding</summary>
+
+                <p>
+                    OLED SDA: GPIO 21.<br>
+                    OLED SCL: GPIO 22.<br>
+                    Confirm Button: GPIO 32.<br>
+                    Snooze Button: GPIO 33.<br>
+                    Buzzer: GPIO 27.<br>
+                    India NTP Offset: 19800 seconds.
+                </p>
+
+            </details>
+
+        </article>
+
+    </div>
+
+    <p class="tip">
+        <strong>Note:</strong>
+        Keep TEST_MODE enabled for this experiment.
+        The supplied program implements demonstration reminders,
+        not a recurring daily medication schedule.
+        Reminder state is lost when the ESP32 restarts.
+    </p>
+
+</section>
+
+<!-- OUTPUT -->
+<section class="section" id="output">
+
+    <h2>Expected Output</h2>
+
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Condition</th>
+                    <th>Expected Output</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <td>System Ready</td>
+                    <td>OLED displays current date and time.</td>
+                </tr>
+
+                <tr>
+                    <td>Reminder Active</td>
+                    <td>Red LED and buzzer turn ON.</td>
+                </tr>
+
+                <tr>
+                    <td>Confirm Button Pressed</td>
+                    <td>Alert stops and green LED briefly turns ON.</td>
+                </tr>
+
+                <tr>
+                    <td>Snooze Button Pressed</td>
+                    <td>Reminder is postponed for 15 minutes.</td>
+                </tr>
+
+                <tr>
+                    <td>Wi-Fi Dashboard</td>
+                    <td>Displays live time, schedule and reminder status.</td>
+                </tr>
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <h3>Example Serial Monitor Output</h3>
+
+    <div class="output-box">
+<pre>Connecting Wi-Fi...
+
+WIFI CONNECTED
+IP ADDRESS: 192.168.1.100
+
+NTP TIME SYNCHRONIZED
+
+WEB SERVER STARTED
+
+Medicine 1 = +3 minutes
+Medicine 2 = +6 minutes
+Medicine 3 = +9 minutes
+
+REMINDER: Medicine 1
+
+Dose confirmed.</pre>
+    </div>
+
+</section>
+
+<!-- RESULT -->
+<section class="section" id="result">
+
+    <h2>Result</h2>
+
+    <p>
+        The experiment demonstrates a Wi-Fi-enabled medicine
+        reminder prototype using ESP32, OLED display, keypad,
+        push buttons, LEDs and a buzzer. The reminder information
+        can be monitored and acknowledged through a local
+        Wi-Fi dashboard.
+    </p>
+
+</section>
+
+<!-- DASHBOARD -->
+<section class="section" id="dashboard">
+
+    <h2>Dashboard</h2>
+
+    <div class="dashboard-image">
+
+        <img src="Wi-Fi Smart Medicine Reminder Box Dashboard.png"
+             alt="Wi-Fi Smart Medicine Reminder Box Dashboard">
+
+    </div>
+
+    <p>
+        The dashboard displays the current date, local time,
+        medicine schedules, reminder status and Confirm
+        and Snooze controls.
+    </p>
+
+    <p>
+        The reference dashboard shows example daily schedules.
+        The demonstration program displays its actual test
+        reminder times.
+    </p>
+
+</section>
+
+<!-- LEARN -->
+<section class="section" id="learn">
+
+    <h2>What You Learn</h2>
+
+    <ul>
+        <li>Interfacing an SH1106 OLED display with ESP32.</li>
+        <li>Using a 4×4 matrix keypad for user input.</li>
+        <li>Synchronizing time using NTP.</li>
+        <li>Controlling LEDs and a passive buzzer.</li>
+        <li>Implementing confirmation and snooze functions.</li>
+        <li>Creating an ESP32 Wi-Fi web server.</li>
+        <li>Displaying live information on a web dashboard.</li>
+    </ul>
+
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+    <strong>SIMUDIY Exploration Kit</strong>
+    <div>Wi-Fi Smart Medicine Reminder Box</div>
+</footer>
+
+<script>
+
+let program = "";
+let lines = [];
+let ranges = [];
+
+const steps = [
+
+    {
+        number:"01",
+        title:"Libraries and Configuration",
+        marker:"#include <WiFi.h>",
+        text:"Configures Wi-Fi, NTP, OLED, keypad and ESP32 GPIO pins."
+    },
+
+    {
+        number:"02",
+        title:"Dashboard HTML",
+        marker:"// DASHBOARD HTML",
+        text:"Defines the dashboard layout, medicine cards and reminder controls."
+    },
+
+    {
+        number:"03",
+        title:"Setup and Loop",
+        marker:"// SETUP",
+        text:"Initializes all hardware and continuously handles reminders, buttons and dashboard requests."
+    },
+
+    {
+        number:"04",
+        title:"Wi-Fi and NTP",
+        marker:"// CONNECT WIFI",
+        text:"Connects ESP32 to Wi-Fi and synchronizes the current date and time."
+    },
+
+    {
+        number:"05",
+        title:"Test Schedule",
+        marker:"// CREATE TEST SCHEDULES",
+        text:"Creates demonstration reminders after 3, 6 and 9 minutes."
+    },
+
+    {
+        number:"06",
+        title:"Reminder Controls",
+        marker:"// CHECK REMINDERS",
+        text:"Activates reminders and manages Confirm and Snooze operations."
+    },
+
+    {
+        number:"07",
+        title:"Keypad Navigation",
+        marker:"void checkKeypad() {",
+        text:"Reads keypad inputs and opens the selected OLED screen."
+    },
+
+    {
+        number:"08",
+        title:"OLED Screens",
+        marker:"// OLED HOME SCREEN",
+        text:"Displays current time, medicine details, schedule and reminder messages."
+    },
+
+    {
+        number:"09",
+        title:"Web Server Routes",
+        marker:"// WEB ROOT",
+        text:"Serves the dashboard, status JSON and web-based reminder controls."
+    }
+
+];
+
+function displayCode(){
+
+    const container = document.getElementById("code-lines");
+
+    container.replaceChildren();
+
+    lines.forEach(function(line,index){
+
+        const row = document.createElement("span");
+        row.className = "code-line";
+        row.id = "line-" + (index + 1);
+
+        const number = document.createElement("span");
+        number.className = "line-number";
+        number.textContent = index + 1;
+
+        const source = document.createElement("span");
+        source.textContent = line || " ";
+
+        row.append(number,source);
+        container.appendChild(row);
+
+    });
+
+}
+
+function createSteps(){
+
+    const container = document.getElementById("steps-list");
+
+    container.replaceChildren();
+
+    steps.forEach(function(step,index){
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "step";
+
+        const number = document.createElement("span");
+        number.className = "step-number";
+        number.textContent = step.number;
+
+        const title = document.createElement("span");
+        title.textContent = step.title;
+
+        button.append(number,title);
+
+        button.addEventListener("click",function(){
+            showStep(index);
+        });
+
+        container.appendChild(button);
+
+    });
+
+}
+
+function showStep(index){
+
+    document.querySelectorAll(".step").forEach(function(button,i){
+        button.classList.toggle("active",i === index);
+    });
+
+    document.querySelectorAll(".code-line").forEach(function(line){
+        line.classList.remove("selected");
+    });
+
+    const step = steps[index];
+    const range = ranges[index];
+
+    const explanation = document.getElementById("explanation");
+
+    explanation.replaceChildren();
+
+    const heading = document.createElement("h3");
+    heading.textContent = (index + 1) + ". " + step.title;
+
+    const paragraph = document.createElement("p");
+    paragraph.textContent = step.text;
+
+    explanation.append(heading,paragraph);
+
+    if(!range || !range.valid){
+        paragraph.textContent += " Matching source section unavailable.";
+        return;
+    }
+
+    for(let i = range.start; i <= range.end; i++){
+
+        const line = document.getElementById("line-" + (i + 1));
+
+        if(line){
+            line.classList.add("selected");
+        }
+
+    }
+
+    const firstLine = document.getElementById(
+        "line-" + (range.start + 1)
+    );
+
+    const codeBody = document.getElementById("code-body");
+
+    if(firstLine){
+
+        const offset =
+            firstLine.getBoundingClientRect().top -
+            codeBody.getBoundingClientRect().top;
+
+        codeBody.scrollTo({
+            top:codeBody.scrollTop + offset - 20,
+            behavior:"smooth"
+        });
+
+    }
+
+}
+
+async function copyCode(){
+
+    if(!program) return;
+
+    const button = document.querySelector(".copy-button");
+
+    try{
+
+        if(navigator.clipboard && window.isSecureContext){
+
+            await navigator.clipboard.writeText(program);
+
+        }else{
+
+            const field = document.createElement("textarea");
+
+            field.value = program;
+            field.style.position = "fixed";
+            field.style.opacity = "0";
+
+            document.body.appendChild(field);
+
+            field.select();
+
+            const copied = document.execCommand("copy");
+
+            field.remove();
+
+            if(!copied) throw new Error("Copy failed");
+
+        }
+
+        button.textContent = "Copied!";
+
+    }catch(error){
+
+        button.textContent = "Copy failed";
+
+    }
+
+    setTimeout(function(){
+        button.textContent = "Copy Code";
+    },1500);
+
+}
+
+async function loadProgram(){
+
+    try{
+
+        const response = await fetch(
+            "WiFi_Smart_Medicine_Reminder_Box.ino"
+        );
+
+        if(!response.ok){
+            throw new Error("Program file not found");
+        }
+
+        program = await response.text();
+
+        lines = program.replace(/\r\n/g,"\n").split("\n");
+
+        ranges = steps.map(function(step,index){
+
+            const start = lines.findIndex(function(line){
+                return line.trim() === step.marker;
+            });
+
+            const next = index + 1 < steps.length
+                ? lines.findIndex(function(line){
+                    return line.trim() === steps[index + 1].marker;
+                })
+                : lines.length;
+
+            return {
+                start:start,
+                end:next - 1,
+                valid:start >= 0 && next > start
+            };
+
+        });
+
+        displayCode();
+        createSteps();
+        showStep(0);
+
+        document.querySelector(".copy-button").disabled = false;
+
+    }catch(error){
+
+        document.getElementById("code-lines").textContent =
+            "Upload WiFi_Smart_Medicine_Reminder_Box.ino " +
+            "into the same experiment folder.";
+
+    }
+
+}
+
+loadProgram();
+
+</script>
+
+</body>
+</html>
