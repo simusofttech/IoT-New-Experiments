@@ -1,0 +1,2235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wi-Fi Dual-Distance Monitor</title>
+
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#f4f7fb;color:#222;font:16px/1.7 Arial,Helvetica,sans-serif}
+
+/* HEADER */
+.header{position:relative;display:flex;flex-direction:column;min-height:230px;padding:25px 0 0;background:#2563eb;color:white;text-align:center}
+.header-logo{position:absolute;top:15px;left:20px;width:135px;max-height:75px;height:auto;padding:5px;background:white;border-radius:5px;object-fit:contain}
+.header-content{margin:auto 0;padding:35px 165px}
+.header h1{margin:0 0 8px;font-size:34px}
+.header p{margin:0;font-size:17px}
+.header-buttons{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:12px 25px;background:rgba(0,0,0,.12)}
+.header-left-buttons,.header-right-buttons{display:flex;align-items:center;gap:10px}
+.header-nav-btn{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:9px 14px;background:white;color:#1e3a8a;border:1px solid #dbeafe;border-radius:7px;font-size:13px;font-weight:bold;text-decoration:none;white-space:nowrap}
+.header-nav-btn:hover{background:#dbeafe}
+.home-icon-btn{width:40px;height:38px;padding:8px}
+.home-icon-btn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* NAVIGATION */
+nav{position:sticky;top:0;z-index:20;display:flex;justify-content:center;flex-wrap:wrap;gap:16px;padding:13px 15px;background:white;border-bottom:1px solid #ddd}
+nav a{color:#1e3a8a;text-decoration:none;font-size:14px;font-weight:bold}
+nav a:hover{color:#2563eb}
+
+/* MAIN CONTENT */
+.container{width:90%;max-width:1050px;margin:35px auto}
+.section{margin-bottom:24px;padding:28px;background:white;border:1px solid #ddd;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.06);scroll-margin-top:100px}
+.section h2{margin:0 0 18px;padding-bottom:8px;color:#1e3a8a;font-size:25px;border-bottom:2px solid #dbeafe}
+.section h3{color:#1e3a8a}
+ul,ol{padding-left:24px}
+li{margin-bottom:8px}
+
+/* THUMBNAIL */
+.project-thumbnail{text-align:center;padding:20px}
+.project-thumbnail img{display:block;width:100%;max-width:760px;max-height:420px;height:auto;margin:0 auto;object-fit:contain;border-radius:10px}
+
+/* COMPONENT CARDS */
+.components-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:20px;width:100%}
+.component-card{flex:0 0 calc((100% - 60px) / 4);min-width:0;padding:20px;background:white;border:1px solid #e2e8f0;border-radius:12px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.component-card img{display:block;width:100%;max-width:180px;height:140px;margin:0 auto 15px;object-fit:contain}
+.component-card h4{margin:0 0 8px;color:#1e3a8a;font-size:17px}
+.component-card p{margin:0;color:#475569;font-size:14px}
+
+/* TABLES */
+.table-wrap{overflow-x:auto}
+table{width:100%;min-width:600px;border-collapse:collapse}
+th,td{padding:12px;border:1px solid #ddd;text-align:left}
+th{background:#2563eb;color:white}
+tr:nth-child(even){background:#f8fafc}
+.note{margin-top:15px;padding:14px 16px;background:#eff6ff;border-left:5px solid #2563eb;border-radius:6px}
+
+/* CIRCUIT AND WORKING */
+.circuit-img{display:block;width:100%;max-width:760px;height:auto;margin:20px auto;padding:10px;border:1px solid #e2e8f0;border-radius:10px;object-fit:contain}
+.flow{text-align:center;color:#1e3a8a;font-size:18px;font-weight:bold;line-height:2}
+.flow-step{padding:5px 10px}
+.flow-arrow{color:#2563eb;font-size:22px}
+
+/* CODE EXPLORER */
+.eyebrow{margin:0 0 4px;color:#2563eb;font-size:13px;font-weight:bold;letter-spacing:.08em;text-transform:uppercase}
+.lesson-title{margin:0 0 8px!important;padding:0!important;border:0!important;color:#1e3a8a!important;font-size:32px!important}
+.intro{margin:0 0 22px;color:#526875}
+.code-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:20px;align-items:start}
+.code-panel{min-width:0;overflow:hidden;background:white;border:1px solid #bfdbfe;border-radius:14px;box-shadow:0 4px 14px rgba(37,99,235,.10)}
+.code-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:15px 20px;background:#2563eb;color:white}
+.filename{font:bold 14px Consolas,Monaco,monospace;overflow-wrap:anywhere}
+.copy-button{min-height:40px;padding:8px 14px;background:white;color:#2563eb;border:1px solid #bfdbfe;border-radius:8px;font-weight:bold;cursor:pointer}
+.copy-button:hover{background:#eff6ff}
+.code-body{height:600px;padding:16px 0;overflow:auto;background:white}
+.code-line{display:flex;min-width:max-content;min-height:24px;padding-right:20px;white-space:pre;font:13px/24px Consolas,Monaco,monospace;color:#1e293b;border-bottom:1px solid #f1f5f9}
+.code-line.selected{background:#dbeafe;box-shadow:inset 4px 0 #2563eb}
+.line-number{min-width:52px;padding-right:15px;color:#64748b;text-align:right;user-select:none}
+
+/* CODE EXPLANATION */
+.guide{min-width:0;padding:22px;background:white;border:1px solid #dce6e9;border-radius:14px}
+.guide h2{margin:0 0 8px;padding:0;border:0;font-size:21px}
+.guide>p{color:#526875}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}
+.step{display:flex;align-items:center;gap:8px;min-height:65px;padding:10px;background:white;color:#1e3a8a;border:1px solid #dce6e9;border-radius:9px;font-size:13px;font-weight:bold;text-align:left;cursor:pointer}
+.step:hover{border-color:#60a5fa}
+.step.active{background:#eff6ff;border-color:#60a5fa}
+.step-number{color:#2563eb;font-size:12px;flex-shrink:0}
+.explanation{min-height:130px;padding:16px;background:#eff6ff;border-radius:9px}
+.explanation h3{margin:0 0 7px;color:#1e3a8a;font-size:17px}
+.explanation p{margin:0;color:#526875}
+.guide details{margin-top:15px;border-top:1px solid #dce6e9}
+.guide summary{padding:13px 0;color:#2563eb;font-weight:bold;cursor:pointer}
+.tip{margin-top:20px;padding:14px 17px;background:#eff6ff;border-radius:9px}
+
+/* EXPECTED OUTPUT */
+.output-box{margin:15px 0;padding:16px;background:#f8fafc;border:1px solid #dbeafe;border-radius:9px}
+.output-box pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.8 Consolas,Monaco,monospace}
+
+/* DASHBOARD IMAGE */
+.dashboard-image{display:flex;justify-content:center;align-items:center;width:100%;padding:20px}
+.dashboard-image img{display:block;width:100%;max-width:100%;height:auto;margin:0 auto;object-fit:contain;border-radius:10px}
+
+/* FOOTER */
+footer{text-align:center;padding:25px 20px;background:#0f172a;color:#cbd5e1}
+footer strong{color:white}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+    .header-content{padding:65px 20px 35px}
+    .component-card{flex-basis:calc((100% - 20px) / 2)}
+}
+
+@media(max-width:850px){
+    .code-layout{grid-template-columns:1fr}
+    .code-body{height:450px}
+}
+
+@media(max-width:600px){
+    .header{padding:15px 0 0}
+    .header-logo{top:12px;left:12px;width:95px;max-height:60px}
+    .header-content{padding:85px 12px 25px}
+    .header h1{font-size:25px}
+    .header p{font-size:15px}
+    .header-buttons{padding:10px 8px;gap:8px}
+    .header-left-buttons,.header-right-buttons{gap:5px}
+    .header-nav-btn{min-height:36px;padding:8px 7px;font-size:11px}
+    .home-icon-btn{width:36px;height:36px;padding:7px}
+    .container{width:92%}
+    .section{padding:20px}
+    .steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .components-grid{gap:10px}
+    .component-card{flex-basis:calc((100% - 10px) / 2);padding:10px}
+    .component-card img{height:100px}
+    nav{gap:11px}
+}
+
+/* CENTER COMPONENT CARDS */
+#components .components-grid{
+    display:flex!important;
+    flex-wrap:wrap!important;
+    justify-content:center!important;
+    gap:20px!important;
+    width:100%;
+}
+
+#components .component-card{
+    flex:0 0 calc((100% - 60px) / 4)!important;
+    width:calc((100% - 60px) / 4)!important;
+    min-width:0!important;
+    max-width:none!important;
+    margin:0!important;
+    box-sizing:border-box!important;
+}
+
+@media(max-width:900px){
+    #components .component-card{
+        flex-basis:calc((100% - 20px) / 2)!important;
+        width:calc((100% - 20px) / 2)!important;
+    }
+}
+
+@media(max-width:600px){
+    #components .components-grid{
+        gap:10px!important;
+    }
+
+    #components .component-card{
+        flex-basis:calc((100% - 10px) / 2)!important;
+        width:calc((100% - 10px) / 2)!important;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header class="header">
+
+    <img src="../../Simusoft logo white background.jpeg"
+         alt="SimuSoft Company Logo"
+         class="header-logo">
+
+    <div class="header-content">
+
+        <h1>SIMUDIY Exploration Kit</h1>
+
+        <p>Wi-Fi Dual-Distance Monitor</p>
+
+    </div>
+
+    <div class="header-buttons">
+
+        <div class="header-left-buttons">
+
+            <a href="../index.html"
+               class="header-nav-btn">← Back</a>
+
+            <a href="../../index.html"
+               class="header-nav-btn home-icon-btn"
+               title="Home"
+               aria-label="Home">
+
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 10.5L12 3l9 7.5"></path>
+                    <path d="M5 9.5V21h14V9.5"></path>
+                    <path d="M9 21v-7h6v7"></path>
+                </svg>
+
+            </a>
+
+        </div>
+
+        <div class="header-right-buttons">
+
+            <a href="../../Arduino Experiments/index.html"
+               class="header-nav-btn">Arduino</a>
+
+            <a href="../../ESP32 CAM Experiments/index.html"
+               class="header-nav-btn">ESP</a>
+
+            <a href="../../R-Pi Experiments/index.html"
+               class="header-nav-btn">R-Pi</a>
+
+        </div>
+
+    </div>
+
+</header>
+
+<!-- NAVIGATION -->
+<nav>
+
+    <a href="../index.html">← ESP32 Experiments</a>
+    <a href="#aim">Aim</a>
+    <a href="#about">About</a>
+    <a href="#components">Components</a>
+    <a href="#connections">Connections</a>
+    <a href="#circuit">Circuit</a>
+    <a href="#working">Working</a>
+    <a href="#procedure">Procedure</a>
+    <a href="#code">Code</a>
+    <a href="#output">Output</a>
+    <a href="#result">Result</a>
+    <a href="#dashboard">Dashboard</a>
+    <a href="#learn">Learn</a>
+
+</nav>
+
+<main class="container">
+
+<!-- THUMBNAIL -->
+<section class="section project-thumbnail">
+
+    <img src="Wi-Fi Dual-Distance Monitor.png"
+         alt="Wi-Fi Dual-Distance Monitor thumbnail">
+
+</section>
+
+<!-- AIM -->
+<section class="section" id="aim">
+
+    <h2>Aim</h2>
+
+    <p>
+        To measure distance in two different directions using two
+        HC-SR04 ultrasonic sensors and an ESP32, display both distance
+        readings on an SH1106 OLED display and monitor them wirelessly
+        through a live Wi-Fi dashboard.
+    </p>
+
+</section>
+
+<!-- ABOUT -->
+<section class="section" id="about">
+
+    <h2>About the Experiment</h2>
+
+    <p>
+        The Wi-Fi Dual-Distance Monitor uses two ultrasonic sensors
+        connected to an ESP32 to measure the distance of objects
+        in two different directions.
+    </p>
+
+    <p>
+        The ESP32 calculates the distance using the time taken by
+        ultrasonic waves to travel towards an object and return
+        to the sensor. Both distance readings are displayed
+        simultaneously on the OLED display.
+    </p>
+
+    <p>
+        The ESP32 also hosts a local Wi-Fi dashboard that displays
+        the distance readings, obstacle detection status,
+        progress indicators and Wi-Fi connection status.
+    </p>
+
+</section>
+
+<!-- COMPONENTS -->
+<section class="section" id="components">
+
+    <h2>Components Required</h2>
+
+    <div class="components-grid">
+
+        <div class="component-card">
+            <img src="ESP32 Development Board.png" alt="ESP32 DevKitC V4 ×1">
+            <h4>ESP32 DevKitC V4 (×1)</h4>
+            <p>Reads both sensors and hosts the dashboard.</p>
+        </div>
+
+        <div class="component-card">
+            <img src="HC-SR04.png" alt="HC-SR04 Ultrasonic Sensor ×2">
+            <h4>HC-SR04 Ultrasonic Sensor (×2)</h4>
+            <p>Measures distance in two different directions.</p>
+        </div>
+
+        <div class="component-card">
+            <img src="OLED.png" alt="SH1106 OLED Display ×1">
+            <h4>1.3-inch SH1106 OLED Display (×1)</h4>
+            <p>Displays both distance readings.</p>
+        </div>
+
+        <div class="component-card">
+            <img src="1K ohm resistor.png" alt="1kΩ Resistor ×2">
+            <h4>1kΩ Resistor (×2)</h4>
+            <p>Upper resistor in each ECHO voltage divider.</p>
+        </div>
+
+        <div class="component-card">
+            <img src="2K ohm resistor.png" alt="2kΩ Resistor ×2">
+            <h4>2kΩ Resistor (×2)</h4>
+            <p>Lower resistor in each ECHO voltage divider.</p>
+        </div>
+
+        <div class="component-card">
+            <img src="Breadboard.png" alt="Breadboard ×1">
+            <h4>Breadboard (×1)</h4>
+            <p>Used for assembling the circuit.</p>
+        </div>
+
+        <div class="component-card">
+            <img src="Jumper Wires.png" alt="Jumper Wires">
+            <h4>Jumper Wires</h4>
+            <p>Used to connect the components.</p>
+        </div>
+
+    </div>
+
+    <div class="note">
+        The resistor pairs are required for conventional 5V HC-SR04
+        sensors. They may be omitted only when using verified
+        3.3V-compatible sensors or suitable level shifting.
+    </div>
+
+</section>
+
+<!-- CONNECTIONS -->
+<section class="section" id="connections">
+
+    <h2>Circuit Connections</h2>
+
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Component / Pin</th>
+                    <th>ESP32 Connection</th>
+                    <th>Purpose</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr>
+                    <td>Ultrasonic Sensor 1 VCC</td>
+                    <td>5V</td>
+                    <td>Power supply</td>
+                </tr>
+
+                <tr>
+                    <td>Ultrasonic Sensor 1 GND</td>
+                    <td>GND</td>
+                    <td>Common ground</td>
+                </tr>
+
+                <tr>
+                    <td>Ultrasonic Sensor 1 TRIG</td>
+                    <td>GPIO5</td>
+                    <td>Trigger pulse</td>
+                </tr>
+
+                <tr>
+                    <td>Ultrasonic Sensor 1 ECHO</td>
+                    <td>GPIO18 through voltage divider</td>
+                    <td>Echo input</td>
+                </tr>
+
+                <tr>
+                    <td>Ultrasonic Sensor 2 VCC</td>
+                    <td>5V</td>
+                    <td>Power supply</td>
+                </tr>
+
+                <tr>
+                    <td>Ultrasonic Sensor 2 GND</td>
+                    <td>GND</td>
+                    <td>Common ground</td>
+                </tr>
+
+                <tr>
+                    <td>Ultrasonic Sensor 2 TRIG</td>
+                    <td>GPIO19</td>
+                    <td>Trigger pulse</td>
+                </tr>
+
+                <tr>
+                    <td>Ultrasonic Sensor 2 ECHO</td>
+                    <td>GPIO17 through voltage divider</td>
+                    <td>Echo input</td>
+                </tr>
+
+                <tr>
+                    <td>OLED VCC</td>
+                    <td>3.3V</td>
+                    <td>Display power</td>
+                </tr>
+
+                <tr>
+                    <td>OLED GND</td>
+                    <td>GND</td>
+                    <td>Common ground</td>
+                </tr>
+
+                <tr>
+                    <td>OLED SDA</td>
+                    <td>GPIO21</td>
+                    <td>I²C data</td>
+                </tr>
+
+                <tr>
+                    <td>OLED SCL</td>
+                    <td>GPIO22</td>
+                    <td>I²C clock</td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="note">
+        <strong>Physical Hardware:</strong>
+        Connect each standard HC-SR04 ECHO output through a 1kΩ
+        resistor to its ESP32 GPIO junction. Connect a 2kΩ resistor
+        from that junction to GND.
+        Never connect a 5V ECHO output directly to an ESP32 GPIO.
+        The Wokwi diagram uses simulated 3.3V wiring and direct
+        ECHO connections; follow the table for physical hardware.
+    </div>
+
+</section>
+
+<!-- CIRCUIT -->
+<section class="section" id="circuit">
+
+    <h2>Circuit Diagram</h2>
+
+    <img class="circuit-img"
+         src="Wi-Fi Dual-Distance Monitor Circuit.png"
+         alt="Wi-Fi Dual-Distance Monitor circuit diagram">
+
+    <p>
+        The circuit image is the Wokwi simulation reference.
+        For physical hardware, follow the voltage-divider
+        instructions in the connection table.
+    </p>
+
+</section>
+
+<!-- WORKING -->
+<section class="section" id="working">
+
+    <h2>Working Principle</h2>
+
+    <div class="flow">
+
+        <div class="flow-step">
+            Trigger Ultrasonic Sensor 1
+        </div>
+
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-step">
+            Measure Echo Duration and Calculate Distance
+        </div>
+
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-step">
+            Trigger Ultrasonic Sensor 2 After a Short Delay
+        </div>
+
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-step">
+            Calculate Second Distance Reading
+        </div>
+
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-step">
+            Update OLED and Wi-Fi Dashboard
+        </div>
+
+    </div>
+
+    <p>
+        The ultrasonic sensors transmit sound waves and receive
+        the reflected waves from nearby objects. The ESP32 measures
+        the duration of each echo pulse and calculates the distance
+        using the following formula:
+    </p>
+
+    <div class="note">
+
+        <strong>Distance (cm) = Echo Duration (µs) × 0.0343 / 2</strong>
+
+    </div>
+
+    <p>
+        Both ultrasonic sensors are triggered separately to reduce
+        interference. The dashboard classifies each distance
+        reading using the following conditions:
+    </p>
+
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Distance</th>
+                    <th>Dashboard Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr>
+                    <td>No valid echo</td>
+                    <td>NO DATA</td>
+                </tr>
+
+                <tr>
+                    <td>Below 20 cm</td>
+                    <td>OBJECT VERY CLOSE</td>
+                </tr>
+
+                <tr>
+                    <td>20 cm to below 50 cm</td>
+                    <td>OBJECT NEAR</td>
+                </tr>
+
+                <tr>
+                    <td>50 cm or above</td>
+                    <td>AREA CLEAR</td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+<!-- PROCEDURE -->
+<section class="section" id="procedure">
+
+    <h2>Procedure</h2>
+
+    <ol>
+
+        <li>
+            Connect the two HC-SR04 ultrasonic sensors and SH1106
+            OLED according to the circuit connection table.
+        </li>
+
+        <li>
+            Protect the ECHO inputs of the ESP32 when using
+            standard 5V ultrasonic sensors.
+        </li>
+
+        <li>
+            Open Arduino IDE and install the ESP32 board package.
+        </li>
+
+        <li>
+            Install the U8g2 library using Library Manager.
+        </li>
+
+        <li>
+            Create a new sketch named
+            <code>WiFi_Dual_Distance_Monitor.ino</code>.
+        </li>
+
+        <li>
+            Copy the complete Arduino program provided below.
+        </li>
+
+        <li>
+            Set USE_WOKWI_WIFI to 0 and enter your actual
+            Wi-Fi credentials for physical hardware.
+            Set it to 1 for Wokwi simulation.
+        </li>
+
+        <li>
+            Select the correct ESP32 board and COM port.
+        </li>
+
+        <li>
+            Verify and upload the program to the ESP32.
+        </li>
+
+        <li>
+            Open Serial Monitor at 115200 baud and note the
+            IP address displayed after connecting to Wi-Fi.
+        </li>
+
+        <li>
+            Open the ESP32 IP address using a browser on
+            a device connected to the same Wi-Fi network.
+        </li>
+
+        <li>
+            Place objects at different distances in front of
+            both ultrasonic sensors and observe the readings
+            on the OLED display and Wi-Fi dashboard.
+        </li>
+
+    </ol>
+
+</section>
+
+<!-- CODE -->
+<section class="section" id="code">
+
+    <p class="eyebrow">ESP32 Experiment · Code Review</p>
+
+    <h2 class="lesson-title">Explore the Code</h2>
+
+    <p class="intro">
+        Click an explanation tab to highlight its matching Arduino
+        source block. Copy Code copies the complete
+        <code>WiFi_Dual_Distance_Monitor.ino</code> program.
+    </p>
+
+    <div class="code-layout">
+
+        <article class="code-panel">
+
+            <div class="code-top">
+
+                <span class="filename">
+                    WiFi_Dual_Distance_Monitor.ino
+                </span>
+
+                <button type="button"
+                        class="copy-button"
+                        onclick="copyCode()">
+                    Copy Code
+                </button>
+
+            </div>
+
+            <div class="code-body" id="code-body">
+
+                <code id="code-lines"></code>
+
+            </div>
+
+        </article>
+
+        <article class="guide">
+
+            <h2>Understand it step by step</h2>
+
+            <p>
+                Select a tab to highlight the corresponding source section.
+            </p>
+
+            <div class="steps" id="steps-list"></div>
+
+            <div class="explanation"
+                 id="explanation"
+                 aria-live="polite">
+            </div>
+
+            <details>
+
+                <summary>Check Your Understanding</summary>
+
+                <p>
+                    Sensor 1 TRIG: GPIO5.
+                    Sensor 1 ECHO: GPIO18.
+                    Sensor 2 TRIG: GPIO19.
+                    Sensor 2 ECHO: GPIO17.
+                    OLED SDA: GPIO21.
+                    OLED SCL: GPIO22.
+                    Sampling interval: 500 ms.
+                    Dashboard refresh: approximately 1 second.
+                </p>
+
+            </details>
+
+        </article>
+
+    </div>
+
+    <p class="tip">
+
+        <strong>Note:</strong>
+        An invalid echo is displayed as NO DATA instead of
+        indicating a clear area. The dashboard progress bars
+        use a 0–100 cm visual scale, not the complete sensor range.
+
+    </p>
+
+</section>
+
+<!-- OUTPUT -->
+<section class="section" id="output">
+
+    <h2>Expected Output</h2>
+
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Parameter</th>
+                    <th>Example Output</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr>
+                    <td>Sensor 1 Distance</td>
+                    <td>69.5 cm</td>
+                </tr>
+
+                <tr>
+                    <td>Sensor 2 Distance</td>
+                    <td>73.6 cm</td>
+                </tr>
+
+                <tr>
+                    <td>Sensor 1 Status</td>
+                    <td>AREA CLEAR</td>
+                </tr>
+
+                <tr>
+                    <td>Sensor 2 Status</td>
+                    <td>AREA CLEAR</td>
+                </tr>
+
+                <tr>
+                    <td>System Status</td>
+                    <td>LIVE MONITORING</td>
+                </tr>
+
+                <tr>
+                    <td>Wi-Fi Status</td>
+                    <td>CONNECTED</td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="output-box">
+
+<pre>Connecting to WiFi...
+WiFi Connected!
+IP Address: 192.168.x.x
+Dashboard Started
+
+Sensor 1: 69.5 cm | Sensor 2: 73.6 cm</pre>
+
+    </div>
+
+    <p>
+        The distances shown above are example readings.
+        Actual values depend on the positions of the objects
+        in front of the ultrasonic sensors.
+    </p>
+
+</section>
+
+<!-- RESULT -->
+<section class="section" id="result">
+
+    <h2>Result</h2>
+
+    <p>
+        The experiment demonstrates dual-direction distance
+        measurement using an ESP32 and two HC-SR04 ultrasonic
+        sensors. Both distance readings are displayed on the
+        SH1106 OLED, while the Wi-Fi dashboard provides
+        real-time distance monitoring and obstacle status.
+    </p>
+
+</section>
+
+<!-- DASHBOARD -->
+<section class="section" id="dashboard">
+
+    <h2>Dashboard</h2>
+
+    <div class="dashboard-image">
+
+        <img src="Wi-Fi Dual-Distance Monitor Dashboard.png"
+             alt="Wi-Fi Dual-Distance Monitor Dashboard">
+
+    </div>
+
+    <p>
+        The dashboard reference displays separate monitoring cards
+        for Sensor 1 and Sensor 2, distance readings, front and
+        side zone status, progress bars, system status,
+        last update time and Wi-Fi connection status.
+    </p>
+
+    <p>
+        The implemented dashboard provides these features in
+        a simplified matching design and refreshes approximately
+        every second.
+    </p>
+
+</section>
+
+<!-- LEARN -->
+<section class="section" id="learn">
+
+    <h2>What You Learn</h2>
+
+    <ul>
+
+        <li>
+            Interfacing two HC-SR04 ultrasonic sensors with ESP32.
+        </li>
+
+        <li>
+            Measuring distance using ultrasonic echo duration.
+        </li>
+
+        <li>
+            Reading multiple sensors sequentially.
+        </li>
+
+        <li>
+            Displaying multiple sensor readings on an SH1106 OLED.
+        </li>
+
+        <li>
+            Implementing threshold-based obstacle detection.
+        </li>
+
+        <li>
+            Creating a local Wi-Fi web server using ESP32.
+        </li>
+
+        <li>
+            Developing a real-time dual-distance monitoring dashboard.
+        </li>
+
+    </ul>
+
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+
+    <strong>SIMUDIY Exploration Kit</strong>
+
+    <div>Wi-Fi Dual-Distance Monitor</div>
+
+</footer>
+
+<!-- COMPLETE ARDUINO PROGRAM -->
+<textarea id="python-program" hidden>
+#include &lt;WiFi.h&gt;
+#include &lt;WebServer.h&gt;
+#include &lt;Wire.h&gt;
+#include &lt;U8g2lib.h&gt;
+
+// WIFI CONFIGURATION
+// Physical ESP32 = 0
+// Wokwi simulation = 1
+
+#define USE_WOKWI_WIFI 0
+
+#if USE_WOKWI_WIFI
+const char* ssid = "Wokwi-GUEST";
+const char* password = "";
+#else
+const char* ssid = "YOUR_WIFI_NAME";
+const char* password = "YOUR_WIFI_PASSWORD";
+#endif
+
+WebServer server(80);
+
+U8G2_SH1106_128X64_NONAME_F_HW_I2C oled(
+    U8G2_R0,
+    U8X8_PIN_NONE
+);
+
+// ULTRASONIC PINS
+
+#define TRIG1 5
+#define ECHO1 18
+
+#define TRIG2 19
+#define ECHO2 17
+
+// DISTANCE VARIABLES
+
+float distance1 = 0;
+float distance2 = 0;
+
+unsigned long lastOLED = 0;
+
+// READ DISTANCE
+float readDistance(int trigPin, int echoPin) {
+
+    digitalWrite(trigPin, LOW);
+
+    delayMicroseconds(2);
+
+    digitalWrite(trigPin, HIGH);
+
+    delayMicroseconds(10);
+
+    digitalWrite(trigPin, LOW);
+
+    unsigned long duration =
+        pulseIn(echoPin, HIGH, 30000);
+
+    if(duration == 0) {
+
+        return 0;
+
+    }
+
+    float distance = duration * 0.0343 / 2.0;
+
+    return (distance &gt;= 2 &amp;&amp; distance &lt;= 400)
+        ? distance
+        : 0;
+
+}
+
+// OLED
+void updateOLED() {
+
+    oled.clearBuffer();
+
+    oled.setFont(u8g2_font_6x10_tf);
+
+    oled.drawStr(20, 10, "DUAL DISTANCE");
+
+    oled.drawHLine(0, 13, 128);
+
+    oled.setFont(u8g2_font_6x12_tf);
+
+    oled.drawStr(0, 30, "S1:");
+
+    oled.drawStr(0, 50, "S2:");
+
+    oled.setFont(u8g2_font_7x13B_tf);
+
+    oled.setCursor(25, 30);
+
+    if(distance1 &gt; 0) {
+
+        oled.print(distance1, 1);
+
+        oled.print("cm");
+
+    } else {
+
+        oled.print("---");
+
+    }
+
+    oled.setCursor(25, 50);
+
+    if(distance2 &gt; 0) {
+
+        oled.print(distance2, 1);
+
+        oled.print("cm");
+
+    } else {
+
+        oled.print("---");
+
+    }
+
+    oled.setFont(u8g2_font_5x7_tf);
+
+    if(WiFi.status() == WL_CONNECTED) {
+
+        oled.drawStr(98, 62, "WiFi");
+
+    }
+
+    oled.sendBuffer();
+
+}
+
+// WEB DASHBOARD
+const char DASHBOARD[] PROGMEM = R"rawliteral(
+&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+
+&lt;head&gt;
+
+&lt;meta charset="UTF-8"&gt;
+
+&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+
+&lt;title&gt;Dual Distance Monitor&lt;/title&gt;
+
+&lt;style&gt;
+
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    min-height:100vh;
+    color:white;
+    font:16px Arial,Helvetica,sans-serif;
+    background:
+        radial-gradient(circle at 15% 20%,#123b67,transparent 35%),
+        radial-gradient(circle at 85% 30%,#25165a,transparent 35%),
+        linear-gradient(135deg,#020914,#061728);
+}
+
+header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:16px;
+    flex-wrap:wrap;
+    padding:24px 4%;
+    border-bottom:1px solid #0e7490;
+    background:#061423;
+}
+
+h1{
+    font-size:clamp(23px,4vw,36px);
+    margin:0;
+}
+
+h1 span{
+    color:#22d3ee;
+}
+
+header p{
+    margin:8px 0 0;
+    font-size:14px;
+    color:#91b8d7;
+}
+
+.top-status{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
+.status-card,.info-card{
+    padding:15px 18px;
+    border:1px solid #075985;
+    background:#0b1d30;
+    border-radius:13px;
+}
+
+.label{
+    display:block;
+    color:#8fb4d2;
+    font-size:12px;
+    margin-bottom:6px;
+}
+
+.live{
+    color:#00eab0;
+    font-weight:bold;
+}
+
+.container{
+    width:94%;
+    max-width:1200px;
+    margin:25px auto;
+}
+
+.sensor-grid,.info-grid{
+    display:grid;
+    gap:20px;
+}
+
+.sensor-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+}
+
+.sensor-card{
+    padding:24px;
+    border:1px solid #0891b2;
+    border-top:4px solid #00e9c0;
+    border-radius:20px;
+    background:linear-gradient(145deg,#102d43,#06131f);
+}
+
+.sensor-card:nth-child(2){
+    border-color:#a855f7;
+    background:linear-gradient(145deg,#241747,#0c1024);
+}
+
+.sensor-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+}
+
+.sensor-title{
+    font-size:20px;
+    font-weight:bold;
+}
+
+.sensor-subtitle{
+    font-size:12px;
+    color:#9ab7d5;
+    margin-top:6px;
+}
+
+.zone{
+    padding:7px 11px;
+    border:1px solid #0e7490;
+    color:#67e8f9;
+    border-radius:20px;
+    font-size:12px;
+}
+
+.gauge-area{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:25px;
+    margin:30px 0 18px;
+}
+
+.gauge{
+    position:relative;
+    width:220px;
+    height:110px;
+    border-radius:220px 220px 0 0;
+    overflow:hidden;
+    background:conic-gradient(
+        from 270deg at 50% 100%,
+        #00d7f5,
+        #00f59c,
+        #ffd342,
+        #ff5b55 180deg,
+        transparent 180deg
+    );
+}
+
+.gauge-value{
+    position:absolute;
+    inset:24px 18px 0;
+    background:#081b2e;
+    border-radius:180px 180px 0 0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+}
+
+.distance{
+    font-size:43px;
+    font-weight:bold;
+    color:#a5f3fc;
+}
+
+.cm{
+    font-size:14px;
+}
+
+.ultrasonic{
+    display:grid;
+    place-items:center;
+    gap:8px;
+}
+
+.sensor-device{
+    display:flex;
+    gap:12px;
+    padding:10px;
+    border:1px solid #8197a5;
+    border-radius:8px;
+    background:linear-gradient(#8197a5,#364959);
+}
+
+.eye{
+    width:34px;
+    height:34px;
+    border:5px double #a3b5bf;
+    border-radius:50%;
+    background:#101820;
+}
+
+.wave{
+    width:85px;
+    height:20px;
+    border-bottom:3px solid #00d4f5;
+    border-radius:50%;
+    box-shadow:0 8px 0 -4px #0e7490;
+}
+
+.area-status{
+    padding:13px 15px;
+    border:1px solid #0e7490;
+    background:#0b2a33;
+    border-radius:12px;
+}
+
+.status-main{
+    font-weight:bold;
+    color:#00eab0;
+}
+
+.status-sub{
+    font-size:12px;
+    color:#a2c2dd;
+    margin-top:5px;
+}
+
+.progress-row{
+    display:flex;
+    align-items:center;
+    gap:15px;
+    margin-top:18px;
+}
+
+.progress{
+    flex:1;
+    height:12px;
+    background:#26384a;
+    border-radius:10px;
+    overflow:hidden;
+}
+
+.progress-bar{
+    height:100%;
+    width:0;
+    background:linear-gradient(90deg,#00cdeb,#00f6a1);
+    transition:width .3s;
+}
+
+.sensor-card:nth-child(2) .progress-bar{
+    background:linear-gradient(90deg,#a54dff,#ff70dc);
+}
+
+.percent{
+    font-weight:bold;
+    min-width:42px;
+}
+
+.info-grid{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    margin-top:20px;
+}
+
+.footer{
+    text-align:center;
+    color:#78a2c0;
+    border-top:1px solid #163b52;
+    padding:18px;
+    margin-top:24px;
+    font-size:12px;
+}
+
+@media(max-width:730px){
+
+    .sensor-grid,.info-grid{
+        grid-template-columns:1fr;
+    }
+
+    .sensor-card{
+        padding:18px;
+    }
+
+    .gauge-area{
+        gap:10px;
+    }
+
+    .gauge{
+        width:180px;
+        height:90px;
+    }
+
+    .gauge-value{
+        inset:18px 14px 0;
+    }
+
+    .distance{
+        font-size:34px;
+    }
+
+    .eye{
+        width:26px;
+        height:26px;
+    }
+
+}
+
+&lt;/style&gt;
+
+&lt;/head&gt;
+
+&lt;body&gt;
+
+&lt;header&gt;
+
+    &lt;div&gt;
+
+        &lt;h1&gt;Dual &lt;span&gt;Distance Monitor&lt;/span&gt;&lt;/h1&gt;
+
+        &lt;p&gt;ESP32 Based Real-Time Ultrasonic Distance Monitoring&lt;/p&gt;
+
+    &lt;/div&gt;
+
+    &lt;div class="top-status"&gt;
+
+        &lt;div class="status-card"&gt;
+
+            &lt;span class="label"&gt;CONTROLLER&lt;/span&gt;
+
+            &lt;strong&gt;ESP32&lt;/strong&gt;
+
+        &lt;/div&gt;
+
+        &lt;div class="status-card"&gt;
+
+            &lt;span class="label"&gt;NETWORK&lt;/span&gt;
+
+            &lt;strong id="network" class="live"&gt;
+                Connecting...
+            &lt;/strong&gt;
+
+        &lt;/div&gt;
+
+    &lt;/div&gt;
+
+&lt;/header&gt;
+
+&lt;main class="container"&gt;
+
+    &lt;div class="sensor-grid"&gt;
+
+        &lt;!-- SENSOR 1 --&gt;
+
+        &lt;div class="sensor-card"&gt;
+
+            &lt;div class="sensor-header"&gt;
+
+                &lt;div&gt;
+
+                    &lt;div class="sensor-title"&gt;
+                        SENSOR 01
+                    &lt;/div&gt;
+
+                    &lt;div class="sensor-subtitle"&gt;
+                        Ultrasonic Sensor HC-SR04
+                    &lt;/div&gt;
+
+                &lt;/div&gt;
+
+                &lt;div class="zone"&gt;FRONT ZONE&lt;/div&gt;
+
+            &lt;/div&gt;
+
+            &lt;div class="gauge-area"&gt;
+
+                &lt;div class="gauge"&gt;
+
+                    &lt;div class="gauge-value"&gt;
+
+                        &lt;div class="distance" id="d1"&gt;--&lt;/div&gt;
+
+                        &lt;div class="cm"&gt;cm&lt;/div&gt;
+
+                    &lt;/div&gt;
+
+                &lt;/div&gt;
+
+                &lt;div class="ultrasonic"&gt;
+
+                    &lt;div class="sensor-device"&gt;
+
+                        &lt;div class="eye"&gt;&lt;/div&gt;
+
+                        &lt;div class="eye"&gt;&lt;/div&gt;
+
+                    &lt;/div&gt;
+
+                    &lt;div class="wave"&gt;&lt;/div&gt;
+
+                &lt;/div&gt;
+
+            &lt;/div&gt;
+
+            &lt;div class="area-status"&gt;
+
+                &lt;div class="status-main" id="s1"&gt;
+                    WAITING
+                &lt;/div&gt;
+
+                &lt;div class="status-sub" id="ss1"&gt;
+                    Waiting for sensor data
+                &lt;/div&gt;
+
+            &lt;/div&gt;
+
+            &lt;div class="progress-row"&gt;
+
+                &lt;div class="progress"&gt;
+
+                    &lt;div class="progress-bar" id="b1"&gt;&lt;/div&gt;
+
+                &lt;/div&gt;
+
+                &lt;div class="percent" id="p1"&gt;0%&lt;/div&gt;
+
+            &lt;/div&gt;
+
+        &lt;/div&gt;
+
+        &lt;!-- SENSOR 2 --&gt;
+
+        &lt;div class="sensor-card"&gt;
+
+            &lt;div class="sensor-header"&gt;
+
+                &lt;div&gt;
+
+                    &lt;div class="sensor-title"&gt;
+                        SENSOR 02
+                    &lt;/div&gt;
+
+                    &lt;div class="sensor-subtitle"&gt;
+                        Ultrasonic Sensor HC-SR04
+                    &lt;/div&gt;
+
+                &lt;/div&gt;
+
+                &lt;div class="zone"&gt;SIDE ZONE&lt;/div&gt;
+
+            &lt;/div&gt;
+
+            &lt;div class="gauge-area"&gt;
+
+                &lt;div class="gauge"&gt;
+
+                    &lt;div class="gauge-value"&gt;
+
+                        &lt;div class="distance" id="d2"&gt;--&lt;/div&gt;
+
+                        &lt;div class="cm"&gt;cm&lt;/div&gt;
+
+                    &lt;/div&gt;
+
+                &lt;/div&gt;
+
+                &lt;div class="ultrasonic"&gt;
+
+                    &lt;div class="sensor-device"&gt;
+
+                        &lt;div class="eye"&gt;&lt;/div&gt;
+
+                        &lt;div class="eye"&gt;&lt;/div&gt;
+
+                    &lt;/div&gt;
+
+                    &lt;div class="wave"&gt;&lt;/div&gt;
+
+                &lt;/div&gt;
+
+            &lt;/div&gt;
+
+            &lt;div class="area-status"&gt;
+
+                &lt;div class="status-main" id="s2"&gt;
+                    WAITING
+                &lt;/div&gt;
+
+                &lt;div class="status-sub" id="ss2"&gt;
+                    Waiting for sensor data
+                &lt;/div&gt;
+
+            &lt;/div&gt;
+
+            &lt;div class="progress-row"&gt;
+
+                &lt;div class="progress"&gt;
+
+                    &lt;div class="progress-bar" id="b2"&gt;&lt;/div&gt;
+
+                &lt;/div&gt;
+
+                &lt;div class="percent" id="p2"&gt;0%&lt;/div&gt;
+
+            &lt;/div&gt;
+
+        &lt;/div&gt;
+
+    &lt;/div&gt;
+
+    &lt;!-- SYSTEM INFORMATION --&gt;
+
+    &lt;div class="info-grid"&gt;
+
+        &lt;div class="info-card"&gt;
+
+            &lt;span class="label"&gt;SYSTEM STATUS&lt;/span&gt;
+
+            &lt;strong id="system" class="live"&gt;
+                WAITING
+            &lt;/strong&gt;
+
+        &lt;/div&gt;
+
+        &lt;div class="info-card"&gt;
+
+            &lt;span class="label"&gt;LAST UPDATE&lt;/span&gt;
+
+            &lt;strong id="time"&gt;--:--:--&lt;/strong&gt;
+
+        &lt;/div&gt;
+
+        &lt;div class="info-card"&gt;
+
+            &lt;span class="label"&gt;WI-FI STATUS&lt;/span&gt;
+
+            &lt;strong id="wifi" class="live"&gt;
+                CONNECTING
+            &lt;/strong&gt;
+
+        &lt;/div&gt;
+
+    &lt;/div&gt;
+
+    &lt;div class="footer"&gt;
+
+        ESP32 Dual Distance Monitor |
+        HC-SR04 x 2 |
+        Real-Time Monitoring
+
+        &lt;br&gt;
+
+        Progress: 0-100 cm display scale;
+        not sensor maximum range.
+
+    &lt;/div&gt;
+
+&lt;/main&gt;
+
+&lt;script&gt;
+
+const el = id =&gt; document.getElementById(id);
+
+// UPDATE INDIVIDUAL SENSOR
+
+function updateSensor(n,d) {
+
+    const valid =
+        Number.isFinite(d) &amp;&amp; d &gt; 0;
+
+    const percent =
+        valid ? Math.min(d,100) : 0;
+
+    el('d'+n).textContent =
+        valid ? d.toFixed(1) : '--';
+
+    el('b'+n).style.width =
+        percent+'%';
+
+    el('p'+n).textContent =
+        valid ? Math.round(percent)+'%' : '--';
+
+    let status;
+    let message;
+    let color;
+
+    if(!valid) {
+
+        status = 'NO DATA';
+
+        message = 'No valid echo';
+
+        color = '#a8b7c8';
+
+    } else if(d &lt; 20) {
+
+        status = 'OBJECT VERY CLOSE';
+
+        message = 'Obstacle detected';
+
+        color = '#ff6464';
+
+    } else if(d &lt; 50) {
+
+        status = 'OBJECT NEAR';
+
+        message = 'Object detected nearby';
+
+        color = '#ffcf52';
+
+    } else {
+
+        status = 'AREA CLEAR';
+
+        message = 'No obstacle within 50 cm';
+
+        color = '#00eab0';
+
+    }
+
+    el('s'+n).textContent = status;
+
+    el('s'+n).style.color = color;
+
+    el('ss'+n).textContent = message;
+
+}
+
+// UPDATE DASHBOARD
+
+async function updateData() {
+
+    try {
+
+        const response = await fetch('/data', {
+
+            cache:'no-store',
+
+            signal:AbortSignal.timeout(2500)
+
+        });
+
+        if(!response.ok) {
+
+            throw Error('Unavailable');
+
+        }
+
+        const data = await response.json();
+
+        updateSensor(
+            1,
+            Number(data.distance1)
+        );
+
+        updateSensor(
+            2,
+            Number(data.distance2)
+        );
+
+        el('network').textContent =
+            'Wi-Fi Connected';
+
+        el('system').textContent =
+            'LIVE MONITORING';
+
+        el('wifi').textContent =
+            'CONNECTED';
+
+        el('time').textContent =
+            new Date().toLocaleTimeString();
+
+    } catch(error) {
+
+        updateSensor(1,0);
+
+        updateSensor(2,0);
+
+        el('network').textContent =
+            'Offline';
+
+        el('system').textContent =
+            'CONNECTION LOST';
+
+        el('wifi').textContent =
+            'DISCONNECTED';
+
+    } finally {
+
+        setTimeout(updateData,1000);
+
+    }
+
+}
+
+updateData();
+
+&lt;/script&gt;
+
+&lt;/body&gt;
+
+&lt;/html&gt;
+)rawliteral";
+
+// WEB ROUTES
+void handleRoot() {
+
+    server.send_P(
+        200,
+        "text/html",
+        DASHBOARD
+    );
+
+}
+
+void handleData() {
+
+    String json =
+        "{\"distance1\":" + String(distance1,1);
+
+    json +=
+        ",\"distance2\":" + String(distance2,1) + "}";
+
+    server.sendHeader(
+        "Cache-Control",
+        "no-store"
+    );
+
+    server.send(
+        200,
+        "application/json",
+        json
+    );
+
+}
+
+// SETUP
+void setup() {
+
+    Serial.begin(115200);
+
+    // Configure Sensor 1
+
+    pinMode(TRIG1,OUTPUT);
+
+    pinMode(ECHO1,INPUT);
+
+    // Configure Sensor 2
+
+    pinMode(TRIG2,OUTPUT);
+
+    pinMode(ECHO2,INPUT);
+
+    digitalWrite(TRIG1,LOW);
+
+    digitalWrite(TRIG2,LOW);
+
+    // Initialize OLED
+
+    Wire.begin(21,22);
+
+    oled.begin();
+
+    oled.clearBuffer();
+
+    oled.setFont(u8g2_font_6x10_tf);
+
+    oled.drawStr(17,25,"DUAL DISTANCE");
+
+    oled.drawStr(30,42,"STARTING...");
+
+    oled.sendBuffer();
+
+    // Connect Wi-Fi
+
+    WiFi.mode(WIFI_STA);
+
+    WiFi.setAutoReconnect(true);
+
+    WiFi.begin(
+        ssid,
+        password
+    );
+
+    Serial.println("Connecting to WiFi...");
+
+    // Start Web Server
+
+    server.on("/",handleRoot);
+
+    server.on("/data",handleData);
+
+    server.begin();
+
+}
+
+// LOOP
+void loop() {
+
+    static bool wasConnected = false;
+
+    bool connected =
+        WiFi.status() == WL_CONNECTED;
+
+    if(connected &amp;&amp; !wasConnected) {
+
+        Serial.println("WiFi Connected!");
+
+        Serial.print("IP Address: ");
+
+        Serial.println(WiFi.localIP());
+
+        Serial.println("Dashboard Started");
+
+    }
+
+    wasConnected = connected;
+
+    if(connected) {
+
+        server.handleClient();
+
+    }
+
+    if(millis() - lastOLED &gt;= 500) {
+
+        lastOLED = millis();
+
+        // Read Sensor 1
+
+        distance1 = readDistance(
+            TRIG1,
+            ECHO1
+        );
+
+        // Reduce ultrasonic interference
+
+        delay(60);
+
+        // Read Sensor 2
+
+        distance2 = readDistance(
+            TRIG2,
+            ECHO2
+        );
+
+        // Display readings on Serial Monitor
+
+        Serial.printf(
+            "Sensor 1: %.1f cm | Sensor 2: %.1f cm\n",
+            distance1,
+            distance2
+        );
+
+        // Update OLED
+
+        updateOLED();
+
+    }
+
+}
+</textarea>
+
+<!-- INTERACTIVE CODE EXPLORER -->
+<script>
+
+const program = document
+    .getElementById("python-program")
+    .value
+    .trim();
+
+const lines = program.split("\n");
+
+const steps = [
+
+    {
+        number: "01",
+        title: "Libraries and Pins",
+        marker: "#include <WiFi.h>",
+        text: "Loads the required libraries and configures Wi-Fi credentials, OLED display, ultrasonic sensor GPIO pins and distance variables."
+    },
+
+    {
+        number: "02",
+        title: "Read Distance",
+        marker: "// READ DISTANCE",
+        text: "Sends a trigger pulse to an ultrasonic sensor, measures the duration of the echo pulse and calculates the distance in centimeters."
+    },
+
+    {
+        number: "03",
+        title: "OLED Display",
+        marker: "// OLED",
+        text: "Displays distance readings from Sensor 1 and Sensor 2 on the SH1106 OLED, along with the Wi-Fi connection indicator."
+    },
+
+    {
+        number: "04",
+        title: "Web Dashboard",
+        marker: "// WEB DASHBOARD",
+        text: "Creates the responsive dashboard containing two distance monitoring cards, obstacle detection status, progress bars and network information."
+    },
+
+    {
+        number: "05",
+        title: "Web Routes",
+        marker: "// WEB ROUTES",
+        text: "Serves the dashboard HTML page and sends both ultrasonic distance readings to the browser using JSON."
+    },
+
+    {
+        number: "06",
+        title: "Setup",
+        marker: "// SETUP",
+        text: "Initializes serial communication, both ultrasonic sensors, the OLED display, Wi-Fi connection and local web server."
+    },
+
+    {
+        number: "07",
+        title: "Main Loop",
+        marker: "// LOOP",
+        text: "Continuously handles web requests, reads both ultrasonic sensors sequentially, prints the distance readings and updates the OLED approximately every 500 milliseconds."
+    }
+
+];
+
+function escapeHtml(value) {
+
+    return value
+
+        .replace(/&/g, "&amp;")
+
+        .replace(/</g, "&lt;")
+
+        .replace(/>/g, "&gt;");
+
+}
+
+function displayCode() {
+
+    const container = document.getElementById("code-lines");
+
+    container.innerHTML = lines.map(function(line, index) {
+
+        return (
+
+            '<span class="code-line" id="line-' + (index + 1) + '">' +
+
+                '<span class="line-number">' +
+
+                    (index + 1) +
+
+                '</span>' +
+
+                '<span>' +
+
+                    escapeHtml(line) +
+
+                '</span>' +
+
+            '</span>'
+
+        );
+
+    }).join("");
+
+}
+
+function findMarker(marker) {
+
+    return lines.findIndex(function(line) {
+
+        return line.trim() === marker;
+
+    });
+
+}
+
+const ranges = steps.map(function(step, index) {
+
+    const start = lines.indexOf(step.marker);
+
+    const next = index + 1 < steps.length
+
+        ? lines.indexOf(steps[index + 1].marker)
+
+        : lines.length;
+
+    const end = next - 1;
+
+    return {
+
+        start: start,
+
+        end: end,
+
+        valid: start >= 0 && end >= start
+
+    };
+
+});
+
+function createSteps() {
+
+    const container = document.getElementById("steps-list");
+
+    steps.forEach(function(step, index) {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+
+        button.className = "step";
+
+        const number = document.createElement("span");
+
+        number.className = "step-number";
+
+        number.textContent = step.number;
+
+        const title = document.createElement("span");
+
+        title.textContent = step.title;
+
+        button.append(number, title);
+
+        button.addEventListener("click", function() {
+
+            showStep(index);
+
+        });
+
+        container.appendChild(button);
+
+    });
+
+}
+
+function showStep(index) {
+
+    document.querySelectorAll(".step").forEach(function(button, i) {
+
+        button.classList.toggle("active", i === index);
+
+    });
+
+    document.querySelectorAll(".code-line").forEach(function(line) {
+
+        line.classList.remove("selected");
+
+    });
+
+    const step = steps[index];
+
+    const range = ranges[index];
+
+    const explanation = document.getElementById("explanation");
+
+    explanation.replaceChildren();
+
+    const heading = document.createElement("h3");
+
+    heading.textContent = (index + 1) + ". " + step.title;
+
+    const paragraph = document.createElement("p");
+
+    paragraph.textContent = step.text;
+
+    explanation.append(heading, paragraph);
+
+    if (!range.valid) {
+
+        paragraph.textContent = "Matching code markers not found.";
+
+        return;
+
+    }
+
+    for (let i = range.start; i <= range.end; i++) {
+
+        const element = document.getElementById("line-" + (i + 1));
+
+        if (element) {
+
+            element.classList.add("selected");
+
+        }
+
+    }
+
+    const firstLine = document.getElementById(
+        "line-" + (range.start + 1)
+    );
+
+    const codeBody = document.getElementById("code-body");
+
+    if (firstLine && codeBody) {
+
+        const offset =
+            firstLine.getBoundingClientRect().top -
+            codeBody.getBoundingClientRect().top;
+
+        codeBody.scrollTo({
+
+            top: codeBody.scrollTop + offset - 20,
+
+            behavior: "smooth"
+
+        });
+
+    }
+
+}
+
+async function copyCode() {
+
+    const button = document.querySelector(".copy-button");
+
+    function copied() {
+
+        button.textContent = "Copied!";
+
+        setTimeout(function() {
+
+            button.textContent = "Copy Code";
+
+        }, 1500);
+
+    }
+
+    function fallback() {
+
+        const field = document.createElement("textarea");
+
+        field.value = program;
+
+        field.style.position = "fixed";
+
+        field.style.opacity = "0";
+
+        document.body.appendChild(field);
+
+        field.select();
+
+        let success = false;
+
+        try {
+
+            success = document.execCommand("copy");
+
+        } catch (error) {
+
+            success = false;
+
+        }
+
+        field.remove();
+
+        if (success) {
+
+            copied();
+
+        } else {
+
+            button.textContent = "Copy failed";
+
+        }
+
+    }
+
+    if (navigator.clipboard && window.isSecureContext) {
+
+        try {
+
+            await navigator.clipboard.writeText(program);
+
+            copied();
+
+        } catch (error) {
+
+            fallback();
+
+        }
+
+    } else {
+
+        fallback();
+
+    }
+
+}
+
+displayCode();
+
+createSteps();
+
+showStep(0);
+
+</script>
+
+</body>
+</html>
