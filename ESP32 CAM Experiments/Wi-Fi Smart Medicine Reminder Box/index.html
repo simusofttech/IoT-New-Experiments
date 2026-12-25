@@ -4218,10 +4218,12 @@ const steps = [
     },
 
     {
-        number:"07",
-        title:"Keypad Navigation",
-        marker:"void checkKeypad() {",
-        text:"Reads keypad inputs and opens the selected OLED screen."
+       {
+    number:"07",
+    title:"Keypad Navigation",
+    marker:"void checkKeypad()",
+    text:"Reads keypad inputs and opens the selected OLED screen."
+},
     },
 
     {
@@ -4407,18 +4409,58 @@ async function copyCode(){
 
 async function loadProgram(){
 
+   function loadProgram(){
+
     try{
 
-        const response = await fetch(
-            "WiFi_Smart_Medicine_Reminder_Box.ino"
-        );
+        program = document
+            .getElementById("arduino-program")
+            .value.trim();
 
-        if(!response.ok){
-            throw new Error("Program file not found");
+        if(!program){
+            throw new Error("Embedded program is empty");
         }
 
-        program = await response.text();
+        lines = program.replace(/\r\n/g,"\n").split("\n");
 
+        ranges = steps.map(function(step,index){
+
+            const start = lines.findIndex(function(line){
+                return line.trim() === step.marker;
+            });
+
+            const next = index + 1 < steps.length
+                ? lines.findIndex(function(line){
+                    return line.trim() === steps[index + 1].marker;
+                })
+                : lines.length;
+
+            return {
+                start:start,
+                end:next - 1,
+                valid:start >= 0 && next > start
+            };
+
+        });
+
+        displayCode();
+        createSteps();
+        showStep(0);
+
+        document.querySelector(".copy-button").disabled = false;
+
+    }catch(error){
+
+        console.error(error);
+
+        document.getElementById("code-lines").textContent =
+            "Unable to load the embedded ESP32 program.";
+
+    }
+
+}
+
+loadProgram();
         lines = program.replace(/\r\n/g,"\n").split("\n");
 
         ranges = steps.map(function(step,index){
